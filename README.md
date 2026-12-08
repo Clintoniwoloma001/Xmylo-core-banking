@@ -1,67 +1,82 @@
-# Xmylo Core Banking
+# Xmylo Core Banking — Mifos X / Apache Fineract Local MVP
 
-Xmylo is a multi-tenant Core Banking Software-as-a-Service platform designed to serve multiple banks and financial institutions through a secure, configurable and scalable banking infrastructure.
+30-minute local banking demonstration. Staff-facing banking UI via **Mifos X Web App** backed by **Apache Fineract**, orchestrated with **Docker Compose**.
 
-## Product Structure
+## Stack (pinned)
 
-### Xmylo Platform
-The central SaaS control plane, owned and operated by Xmylo.
+| Component | Version | Image |
+|---|---|---|
+| Apache Fineract (backend) | 1.12.1 | `apache/fineract:1.12.1` |
+| PostgreSQL | 16 (alpine) | `postgres:16-alpine` |
+| Mifos X Web App (staff UI) | master | `openmf/web-app:master` |
 
-Responsibilities:
-- Financial institution onboarding
-- Tenant provisioning and lifecycle management
-- Subscription plans and billing
-- Feature entitlements and usage limits
-- Platform administration
-- Platform monitoring and audit
+## Deviation from plan (important)
 
-### Banking Platform
-Each subscribed institution operates within its own isolated tenant environment.
+Requested **Fineract 1.16.1**, but it could not be deployed in this sprint:
+- No published Docker image for 1.16.1 (Docker Hub publishes only up to 1.12.1).
+- Fineract 1.16.1 requires Java 25 to build from source; this machine has Java 21.
 
-Core capabilities:
-- Customer management
-- Account management
-- Deposits, withdrawals and transfers
-- Savings and loan management
-- Double-entry general ledger
-- Transaction processing
-- Maker-checker approvals
-- Reconciliation
-- Regulatory and management reporting
-- Branch and staff administration
+Nearest verified compatible stable release deployed instead: **Fineract 1.12.1** (published image, Java 21 compatible). See `VERSION_LICENSE.md`.
 
-## Technology Foundation
+## Ports (host)
 
-- Java 21
-- Spring Boot
-- React and TypeScript
-- PostgreSQL
-- Redis
-- Keycloak / OpenID Connect
-- Docker Compose
-- Maven
+| Service | Host port | Container port | Notes |
+|---|---|---|---|
+| PostgreSQL | 5434 | 5432 | `fineract_tenants`, `fineract_default` |
+| Fineract (HTTPS) | 8443 | 8443 | Self-signed certificate — accept in browser |
+| Mifos Web | 4200 | 80 | Staff-facing UI |
 
-## Architecture Principles
+These ports were chosen because 5432, 5433, 8180, 6379 are already in use by other projects on this machine which are left untouched.
 
-- Tenant isolation by design
-- Secure identity and access management
-- Double-entry accounting
-- Immutable posted financial records
-- Idempotent financial commands
-- Controlled reversals
-- Maker-checker approval controls
-- Comprehensive audit trails
-- API-first integration
-- Progressive service separation
+## Start the stack
 
-## Development Status
+```bash
+cd ~/Developer/Xmylo-core-banking
+docker compose --env-file .env.fineract -p xmylo-banking up -d
+```
 
-Initial repository and local development environment setup.
+Wait for the `fineract` container to become healthy, then:
+1. Open **https://localhost:8443** once and accept the self-signed certificate.
+2. Open **http://localhost:4200**.
 
-This repository is not yet a functioning banking system. Banking capabilities will be implemented and tested in controlled milestones.
+## Stop / restart the stack
 
-## Local Development
+```bash
+# Stop (keeps volumes/data)
+docker compose --env-file .env.fineract -p xmylo-banking down
 
-Local infrastructure will be managed through Docker Compose.
+# Restart
+docker compose --env-file .env.fineract -p xmylo-banking up -d
+```
 
-See the documentation directory for architecture, security, database and financial-control decisions.
+Never run `docker compose down -v` — that destroys the PostgreSQL volume.
+
+## Login
+
+- URL: http://localhost:4200
+- Username: `mifos`
+- Password: `password`
+- Tenant: `default`
+
+## Fineract API
+
+- Base: https://localhost:8443/fineract-provider/api/v1
+- Auth: Basic `mifos` / `password`
+- Header: `Fineract-Platform-TenantId: default`
+- Example: `curl -k -u mifos:password -H "Fineract-Platform-TenantId: default" https://localhost:8443/fineract-provider/api/v1/offices`
+
+## Databases
+
+- `fineract_tenants` (tenant registry)
+- `fineract_default` (default/demo tenant data)
+- DB user: `postgres`
+
+## Verification
+
+See `mvp-verification-report.md` for the banking operations successfully tested.
+
+## Files kept out of Git
+
+- `.env` — existing keycloak stack secrets (untouched)
+- `.env.fineract` — fineract stack secrets (gitignored via `.env.*`)
+- `docker-data/` — bind mounts / local data (gitignored)

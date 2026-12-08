@@ -1,0 +1,110 @@
+name: xmylo-banking
+
+version: "3.8"
+
+# Xmylo Core Banking — Mifos X / Apache Fineract local MVP demonstration.
+#
+# Isolated stack (project: xmylo-banking, network: xmylo-banking-net).
+# Does NOT touch any other running project, container, network or volume.
+#
+# Services:
+#   db        - PostgreSQL 16 (host port 5434) — hosts fineract_tenants + fineract_default
+#   fineract  - Apache Fineract 1.12.1 (host port 8443, HTTPS, self-signed cert)
+#   web       - Mifos X Web App (host port 4200) — staff-facing banking UI
+#
+# Deviations vs the requested stack (see VERSION_LICENSE.md):
+#   * Fineract 1.16.1 requested, but it has NO published Docker image and requires
+#     Java 25 (this machine has Java 21). Deployed nearest verified compatible stable
+#     release: Fineract 1.12.1 (published image apache/fineract:1.12.1, Java 21).
+#
+services:
+  db:
+    container_name: xmylo-fineract-db
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: "${FINERACT_DB_PASSWORD}"
+      POSTGRES_DB: postgres
+      FINERACT_DB_USER: postgres
+      FINERACT_DB_PASS: "${FINERACT_DB_PASSWORD}"
+      FINERACT_TENANTS_DB_NAME: fineract_tenants
+      FINERACT_TENANT_DEFAULT_DB_NAME: fineract_default
+    volumes:
+      - xmylo-pgdata:/var/lib/postgresql/data
+      - ./docker/postgresql/01-init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+    ports:
+      - "5434:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -q -d postgres -U root"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    networks:
+      - xmylo-banking-net
+    restart: unless-stopped
+
+  fineract:
+    container_name: xmylo-fineract
+    image: apache/fineract:1.12.1
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8443:8443"
+    environment:
+      FINERACT_NODE_ID: "1"
+      FINERACT_HIKARI_DRIVER_SOURCE_CLASS_NAME: org.postgresql.Driver
+      FINERACT_HIKARI_JDBC_URL: jdbc:postgresql://db:5432/fineract_tenants
+      FINERACT_HIKARI_USERNAME: postgres
+      FINERACT_HIKARI_PASSWORD: "${FINERACT_DB_PASSWORD}"
+      FINERACT_SERVER_SSL_ENABLED: "true"
+      FINERACT_INSECURE_HTTP_CLIENT: "true"
+      FINERACT_DEFAULT_TENANTDB_IDENTIFIER: default
+      FINERACT_DEFAULT_TENANTDB_NAME: fineract_default
+      FINERACT_DEFAULT_TENANTDB_DESCRIPTION: "Default Demo Tenant"
+      FINERACT_DEFAULT_TENANTDB_HOSTNAME: db
+      FINERACT_DEFAULT_TENANTDB_PORT: 5432
+      FINERACT_DEFAULT_TENANTDB_UID: postgres
+      FINERACT_DEFAULT_TENANTDB_PWD: "${FINERACT_DB_PASSWORD}"
+      FINERACT_DEFAULT_MASTER_PASSWORD: fineract
+      FINERACT_MANAGEMENT_ENDPOINT_WEB_EXPOSURE_INCLUDE: health,info,prometheus
+      SPRING_PROFILES_ACTIVE: test,diagnostics
+      JAVA_TOOL_OPTIONS: "-Xmx1G -XX:MaxRAMPercentage=80 -XX:+UseContainerSupport -XX:+UseStringDeduplication"
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z localhost 8443"]
+      interval: 10s
+      timeout: 5s
+      retries: 60
+      start_period: 30s
+    volumes:
+      - xmylo-fineract-logs:/var/logs/fineract
+    networks:
+      - xmylo-banking-net
+    restart: unless-stopped
+
+  web:
+    container_name: xmylo-mifos-web
+    image: openmf/web-app:master
+    depends_on:
+      fineract:
+        condition: service_healthy
+    ports:
+      - "4200:80"
+    environment:
+      FINERACT_API_URL: https://localhost:8443
+      FINERACT_API_URLS: https://localhost:8443
+      FINERACT_API_PROVIDER: /fineract-provider/api
+      FINERACT_API_VERSION: /v1
+      FINERACT_PLATFORM_TENANT_IDENTIFIER: default
+      MIFOS_OAUTH_SERVER_ENABLED: "false"
+    networks:
+      - xmylo-banking-net
+    restart: unless-stopped
+
+volumes:
+  xmylo-pgdata:
+  xmylo-fineract-logs:
+
+networks:
+  xmylo-banking-net:
+    driver: bridge
