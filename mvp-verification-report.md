@@ -42,11 +42,11 @@ Auth: Basic `mifos` / `password`, header `Fineract-Platform-TenantId: default`
 |---|---|---|
 | 1 | Create test office | Not required — Head Office (id 1) already exists in default tenant |
 | 2 | Create test customer | ✅ Client 1 "Demo Customer" (externalId XMYLO-DEMO-001), activated |
-| 3 | Configure savings product | ✅ "Demo Savings" (shortName DEMO), USD, 2% p.a., id 1 |
-| 4 | Open savings account | ✅ Account 000000001, client 1, product 1 |
+| 3 | Configure savings product | ✅ "Demo Savings NGN" (shortName NGN1), NGN, 2% p.a., id 2 |
+| 4 | Open savings account | ✅ Account 000000002, client 1, product 2 |
 | 5 | Approve & activate account | ✅ Status: Active |
-| 6 | Post test deposit | ✅ Deposit 1000.00 USD posted |
-| 7 | Verify balance | ✅ accountBalance = 1000.0, availableBalance = 1000.0 |
+| 6 | Post test deposit | ✅ Deposit 50000.00 NGN posted |
+| 7 | Verify balance | ✅ accountBalance = 50000.0 NGN, availableBalance = 50000.0 NGN |
 | 8 | Inspect accounting entries | ⚠️ No GL entries generated — see limitations below |
 
 ## 10. Outstanding errors or limitations
