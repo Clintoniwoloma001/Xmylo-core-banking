@@ -1,0 +1,289 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="entity-list-container">
+  <!-- ── Toolbar (single line) ──────────────────────────────── -->
+  <div class="toolbar">
+    <div class="search m-r-60">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+      </svg>
+      <input
+        type="text"
+        #searchInput
+        placeholder="{{ 'labels.text.SearchByClient' | translate }}"
+        (input)="onSearchInput(searchInput.value)"
+        (keydown.enter)="search(searchInput.value)"
+        (compositionstart)="onCompositionStart()"
+        (compositionend)="onCompositionEnd(searchInput.value)"
+      />
+      @if (searchInput.value) {
+        <button
+          type="button"
+          class="search-clear"
+          (click)="clearSearch(searchInput)"
+          [attr.aria-label]="'labels.buttons.Clear' | translate"
+        >
+          ×
+        </button>
+      }
+    </div>
+
+    <mat-form-field class="status-filter" appearance="outline" subscriptSizing="dynamic">
+      <mat-label>{{ 'labels.inputs.Status' | translate }}</mat-label>
+      <mat-select
+        multiple
+        [value]="selectedStatuses"
+        (selectionChange)="onStatusFilterChange($event.value)"
+        [attr.aria-label]="'labels.inputs.Status' | translate"
+      >
+        @for (option of statusFilterOptions; track option.key) {
+          <mat-option [value]="option.key">{{ option.labelKey | translate }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    @if (selectedStatuses.length > 0) {
+      <button
+        type="button"
+        class="status-filter-clear"
+        (click)="clearStatusFilter()"
+        [attr.aria-label]="'labels.buttons.Clear status filter' | translate"
+      >
+        ×
+      </button>
+    }
+
+    @if (searchTooShort) {
+      <span class="search-hint" role="status">
+        {{ 'labels.text.Minimum search length' | translate: { count: minSearchLength } }}
+      </span>
+    }
+
+    @if (existsClientsToFilter && totalRows > 0) {
+      <span class="count-badge">
+        <strong>{{ totalRows | number }}</strong>
+        {{ 'labels.heading.Clients' | translate | lowercase }}
+      </span>
+    }
+
+    <div class="toolbar-spacer"></div>
+
+    <a
+      class="btn btn-ghost"
+      [routerLink]="['../', 'organization', 'bulk-import', 'Clients']"
+      *mifosxHasPermission="'CREATE_CLIENT'"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 3v12M7 10l5 5 5-5M5 21h14"></path>
+      </svg>
+      {{ 'labels.buttons.Import Client' | translate }}
+    </a>
+    <a class="btn btn-primary" [routerLink]="['create']" *mifosxHasPermission="'CREATE_CLIENT'">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 5v14M5 12h14"></path>
+      </svg>
+      {{ 'labels.buttons.Create Client' | translate }}
+    </a>
+  </div>
+
+  @if (isLoading) {
+    <mifosx-page-loader [message]="'labels.inputs.Loading clients' | translate"></mifosx-page-loader>
+  } @else if (loadError) {
+    <div class="empty-state" role="alert">
+      {{ 'labels.text.Failed to load' | translate }}
+      <button mat-button type="button" (click)="retryClients()">{{ 'labels.buttons.Retry' | translate }}</button>
+    </div>
+  }
+
+  <div [hidden]="!awaitingQuery" class="query-hint">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <circle cx="11" cy="11" r="8"></circle>
+      <path d="m21 21-4.3-4.3"></path>
+    </svg>
+    <h4>{{ 'labels.text.Search or select a status to see clients' | translate }}</h4>
+  </div>
+
+  <!-- ── List ───────────────────────────────────────────────── -->
+  <div [hidden]="!existsClientsToFilter || isLoading" class="list">
+    <div class="list-header">
+      <span></span>
+      <span></span>
+      <button
+        type="button"
+        class="sortable"
+        [class.active]="sortAttribute === 'displayName'"
+        [class.desc]="sortAttribute === 'displayName' && sortDirection === 'desc'"
+        (click)="setSort('displayName')"
+      >
+        {{ 'labels.inputs.name' | translate }}
+        <svg
+          class="sort-arrow"
+          viewBox="5 4.5 14 14"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M7 14l5-5 5 5"></path>
+        </svg>
+      </button>
+      <span>{{ 'labels.inputs.Status' | translate }}</span>
+      <button
+        type="button"
+        class="sortable"
+        [class.active]="sortAttribute === 'accountNumber'"
+        [class.desc]="sortAttribute === 'accountNumber' && sortDirection === 'desc'"
+        (click)="setSort('accountNumber')"
+      >
+        {{ 'labels.inputs.Account No' | translate }}
+        <svg
+          class="sort-arrow"
+          viewBox="5 4.5 14 14"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M7 14l5-5 5 5"></path>
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="sortable"
+        [class.active]="sortAttribute === 'externalId'"
+        [class.desc]="sortAttribute === 'externalId' && sortDirection === 'desc'"
+        (click)="setSort('externalId')"
+      >
+        {{ 'labels.inputs.External Id' | translate }}
+        <svg
+          class="sort-arrow"
+          viewBox="5 4.5 14 14"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M7 14l5-5 5 5"></path>
+        </svg>
+      </button>
+      <span>{{ 'labels.inputs.Office Name' | translate }}</span>
+    </div>
+
+    @for (row of dataSource.data; track row.id) {
+      <div class="list-row" [ngClass]="severity(row)" [routerLink]="[row.id, 'general']" mifosxEntityRowLink>
+        <div class="rail"></div>
+        <div
+          class="avatar"
+          [class.entity]="row.legalForm?.id === LegalFormId.ENTITY"
+          [class.muted]="severity(row) === 'closed' || severity(row) === 'rejected'"
+        >
+          {{ initials(row.displayName) }}
+        </div>
+        <div class="name-block">
+          <span class="name" [title]="displayedName(row)">{{ displayedName(row) }}</span>
+          @if (metaDate(row); as date) {
+            <span class="name-meta">
+              {{ legalFormLabel(row) | translate }} · {{ metaDateLabel(row) | translate }} {{ date | dateFormat }}
+            </span>
+          } @else {
+            <span class="name-meta">{{ legalFormLabel(row) | translate }}</span>
+          }
+        </div>
+        @if (row.status?.value) {
+          <span class="status-pill" [ngClass]="severity(row)" [title]="'labels.status.' + row.status.value | translate">
+            <span class="dot"></span>
+            <span class="label">{{ 'labels.status.' + row.status.value | translate }}</span>
+          </span>
+        } @else {
+          <span class="muted-dash">—</span>
+        }
+        <span class="mono" [title]="row.accountNumber || ''"
+          ><mifosx-account-number display="left" [accountNo]="row.accountNumber"></mifosx-account-number
+        ></span>
+        <span class="mono" [title]="row.externalId || ''">
+          @if (row.externalId) {
+            <mifosx-external-identifier display="left" [externalId]="row.externalId"></mifosx-external-identifier>
+          } @else {
+            <span class="muted-dash">—</span>
+          }
+        </span>
+        <span class="office" [title]="row.officeName || ''">{{ row.officeName }}</span>
+      </div>
+    }
+
+    <div class="list-footer">
+      <span>
+        {{ 'labels.text.Showing' | translate }}
+        <strong>{{ rangeStart() | number }}–{{ rangeEnd() | number }}</strong>
+        {{ 'labels.text.of' | translate }}
+        <strong>{{ totalRows | number }}</strong>
+      </span>
+      <div class="pager">
+        <span class="page-size">
+          {{ 'labels.text.Rows' | translate }}
+          <select [value]="pageSize" (change)="onPageSizeChange(+$any($event.target).value)">
+            @for (size of pageSizeOptions; track size) {
+              <option [value]="size">{{ size }}</option>
+            }
+          </select>
+        </span>
+        <span class="page-info">
+          {{ 'labels.text.Page' | translate }} {{ currentPage + 1 }} {{ 'labels.text.of' | translate }}
+          {{ totalPages() }}
+        </span>
+        <div class="page-nav">
+          <button
+            class="page-btn"
+            [disabled]="currentPage === 0"
+            (click)="goToPage(0)"
+            [attr.aria-label]="'labels.text.First Page' | translate"
+          >
+            «
+          </button>
+          <button
+            class="page-btn"
+            [disabled]="currentPage === 0"
+            (click)="goToPage(currentPage - 1)"
+            [attr.aria-label]="'labels.text.Previous Page' | translate"
+          >
+            ‹
+          </button>
+          <button
+            class="page-btn"
+            [disabled]="currentPage >= totalPages() - 1"
+            (click)="goToPage(currentPage + 1)"
+            [attr.aria-label]="'labels.text.Next Page' | translate"
+          >
+            ›
+          </button>
+          <button
+            class="page-btn"
+            [disabled]="currentPage >= totalPages() - 1"
+            (click)="goToPage(totalPages() - 1)"
+            [attr.aria-label]="'labels.text.Last Page' | translate"
+          >
+            »
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Empty state ────────────────────────────────────────── -->
+  <div [hidden]="!notExistsClientsToFilter" class="empty-state">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <circle cx="11" cy="11" r="8"></circle>
+      <path d="m21 21-4.3-4.3"></path>
+    </svg>
+    <h4>{{ 'labels.text.No client was found' | translate }}</h4>
+  </div>
+</div>

@@ -1,24 +1,37 @@
-FROM openmf/web-app:master
+FROM node:20-alpine
 
-# Apply Xmylo staff-facing configuration
+WORKDIR /app/mifos-web-app
+
+COPY third_party/mifos-web-app/package.json third_party/mifos-web-app/package-lock.json* ./
+RUN npm ci --ignore-scripts
+
+COPY third_party/mifos-web-app/src ./src
+COPY third_party/mifos-web-app/angular.json ./
+COPY third_party/mifos-web-app/tsconfig*.json ./
+
+RUN npx ng build --configuration production
+
+FROM nginx:alpine
+
+COPY --from=builder /app/dist/web-app /usr/share/nginx/html
+
 ENV MIFOS_DEFAULT_LANGUAGE=en-US
-ENV MIFOS_SUPPORTED_LANGUAGES=en-US
+ENV MIFOS_SUPPORTED_LANGUAGES=en-US,en
 ENV FINERACT_API_URL=https://localhost:8443
 ENV FINERACT_API_URLS=https://localhost:8443
 ENV FINERACT_API_PROVIDER=/fineract-provider/api
 ENV FINERACT_API_VERSION=/v1
 ENV FINERACT_PLATFORM_TENANT_IDENTIFIER=default
 ENV MIFOS_OAUTH_SERVER_ENABLED=false
+ENV MIFOS_DEFAULT_CHAR_DELIMITER=,
+ENV MIFOS_X_VERSION=1.0.0
 
-# Copy custom index.html that ensures staff-facing app is shown
-# The Angular app's initial route depends on configuration
-COPY xmylo-staff-index.html /usr/share/nginx/html/index.html
+RUN sed -i 's|<title>Mifos X</title>|<title>Xmylo Core Banking - Nigerian Microfinance Bank</title>|g' /usr/share/nginx/html/index.html
 
-# Add Xmylo favicon support
-COPY xmylo-favicon.png /usr/share/nginx/html/xmylo-favicon.ico
+COPY third_party/mifos-web-app/src/favicon.ico /usr/share/nginx/html
+COPY third_party/mifos-web-app/src/apple-touch-icon.png /usr/share/nginx/html
 
-# Add Xmylo branding meta
-RUN sed -i 's|<title>Banca Web Mifos</title>|<title>Xmylo Core Banking</title>|g' /usRUN sed -i 's|<title>Banca Web Mifos</title>|<title>Xmylo C="RUN sed -i 's|<title>Banca Web Mifos</OS.*"|<meta name="description" contRUN sed -i 's|<title>Banca WeerRUN sed -i 's|<title>Banca Web Mifos</tiginx/html/index.html
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD nginx -t || exit 1
 
-# Ensure the app loads with correct configuration
 CMD ["nginx", "-g", "daemon off;"]

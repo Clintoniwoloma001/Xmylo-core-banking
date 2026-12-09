@@ -1,0 +1,216 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+/** Angular Imports */
+import { ChangeDetectionStrategy, Component, OnInit, inject, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router, ActivatedRoute } from '@angular/router';
+
+/** Custom Models */
+import { Alert } from '../core/alert/alert.model';
+
+/** Custom Services */
+import { AuthenticationService } from '../core/authentication/authentication.service';
+import { AlertService } from '../core/alert/alert.service';
+import { ThemingService } from '../shared/theme-toggle/theming.service';
+import { TranslateService } from '@ngx-translate/core';
+
+/** Environment Imports */
+import { environment } from '../../environments/environment';
+import { SettingsService } from 'app/settings/settings.service';
+import { LanguageSelectorComponent } from '../shared/language-selector/language-selector.component';
+import { ThemeToggleComponent } from '../shared/theme-toggle/theme-toggle.component';
+import { ServerSelectorComponent } from '../shared/server-selector/server-selector.component';
+import { TenantSelectorComponent } from '../shared/tenant-selector/tenant-selector.component';
+import { LoginFormComponent } from './login-form/login-form.component';
+import { ResetPasswordComponent } from './reset-password/reset-password.component';
+import { TwoFactorAuthenticationComponent } from './two-factor-authentication/two-factor-authentication.component';
+import { MatMenuTrigger, MatMenu, MatMenuItem } from '@angular/material/menu';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { M3IconComponent } from '../shared/m3-ui/m3-icon/m3-icon.component';
+import { ConnectionCardComponent } from './connection-card/connection-card.component';
+
+import { sanitizeReturnUrl } from '../core/utils/return-url.utils';
+
+/**
+ * Login component.
+ */
+@Component({
+  selector: 'mifosx-login',
+  templateUrl: './login.component.html',
+  styleUrls: ['./login.component.scss'],
+  imports: [
+    ...STANDALONE_SHARED_IMPORTS,
+    LanguageSelectorComponent,
+    ThemeToggleComponent,
+    ServerSelectorComponent,
+    TenantSelectorComponent,
+    LoginFormComponent,
+    ResetPasswordComponent,
+    TwoFactorAuthenticationComponent,
+    MatMenuTrigger,
+    FaIconComponent,
+    MatMenu,
+    MatMenuItem,
+    M3IconComponent,
+    ConnectionCardComponent
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush
+})
+export class LoginComponent implements OnInit {
+  /** Whether to show the tenant selector dropdown */
+  showTenantSelector = true;
+  /** Show the Connection card if env allows */
+  displayBackendInfo = environment.displayBackEndInfo !== 'false';
+  /** Production mode - minimal hero with branding only */
+  productionMode = environment.productionMode === true;
+
+  private alertService = inject(AlertService);
+  private settingsService = inject(SettingsService);
+  private themingService = inject(ThemingService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+  private translateService = inject(TranslateService);
+  private destroyRef = inject(DestroyRef);
+  private authenticationService = inject(AuthenticationService);
+
+  public environment = environment;
+
+  /** Selected server, read on every check so a new selection shows up straight away. */
+  get server(): string {
+    return this.settingsService.server;
+  }
+
+  /** Selected tenant, read on every check so a new selection shows up straight away. */
+  get tenantIdentifier(): string {
+    return this.settingsService.tenantIdentifier;
+  }
+
+  /** True if password requires a reset. */
+  resetPassword = false;
+  /** True if user requires two factor authentication. */
+  twoFactorAuthenticationRequired = false;
+  logoPath = 'assets/images/default_home.png';
+  logoPathDark = 'assets/images/white-mifos.png';
+
+  themeDarkEnabled: boolean = false;
+
+  /**
+   * Subscribes to alert event of alert service and theme changes.
+   */
+  ngOnInit() {
+    if (this.authenticationService.isAuthenticated()) {
+      this.router.navigateByUrl(this.preservedReturnUrl(), { replaceUrl: true });
+      return;
+    }
+
+    this.showTenantSelector = this.calculateTenantSelectorVisibility();
+    this.updateLogo();
+    this.themeDarkEnabled = this.settingsService.themeDarkEnabled;
+    // Subscribe to theme changes
+    this.themingService.theme.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.themeDarkEnabled = this.settingsService.themeDarkEnabled;
+    });
+
+    // Initialize theme based on settings
+    this.themingService.setDarkMode(!!this.settingsService.themeDarkEnabled);
+
+    // Subscribe to alerts
+    this.alertService.alertEvent.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((alertEvent: Alert) => {
+      const alertType = alertEvent.type;
+      if (alertType === this.translateService.instant('errors.auth.passwordExpired.type')) {
+        this.twoFactorAuthenticationRequired = false;
+        this.resetPassword = true;
+      } else if (alertType === this.translateService.instant('errors.auth.twoFactor.type')) {
+        this.resetPassword = false;
+        this.twoFactorAuthenticationRequired = true;
+      } else if (alertType === this.translateService.instant('errors.auth.success.type')) {
+        this.resetPassword = false;
+        this.twoFactorAuthenticationRequired = false;
+        this.router.navigateByUrl(this.preservedReturnUrl(), { replaceUrl: true });
+      } else if (alertType === this.translateService.instant('errors.tenant.changed.type')) {
+        this.updateLogo();
+      }
+    });
+  }
+
+  /**
+   * Destination the authentication guard preserved before redirecting here.
+   * @returns {string} The requested route, or the dashboard when none is safe to restore.
+   */
+  private preservedReturnUrl(): string {
+    return sanitizeReturnUrl(this.route.snapshot.queryParamMap.get('returnUrl'));
+  }
+
+  reloadSettings(): void {
+    this.settingsService.setTenantIdentifier('');
+    this.settingsService.setTenantIdentifier(environment.fineractPlatformTenantId || 'default');
+    this.settingsService.setTenantIdentifiers(environment.fineractPlatformTenantIds.split(','));
+    this.settingsService.setServers(environment.baseApiUrls.split(','));
+    window.location.reload();
+  }
+
+  private calculateTenantSelectorVisibility(): boolean {
+    if (environment.oauth.enabled) {
+      return false;
+    }
+    if (environment.displayTenantSelector === 'false') {
+      return false;
+    }
+    // The configured list, plus any identifier tenant management has seen on this installation, so
+    // a deployment that registers tenants through the API does not have to also list them in the
+    // environment as well. Without that feature the second list is empty and this is the configured
+    // list unchanged.
+    const configured: string[] = environment.fineractPlatformTenantIds.split(',');
+    const known: string[] = this.settingsService.tenantIdentifiers ?? [];
+    const tenantIds = [
+      ...new Set([
+        ...configured,
+        ...known
+      ])
+    ]
+      .map((id: string) => id.trim())
+      .filter((id: string) => id.length > 0);
+    if (tenantIds.length === 0 || (tenantIds.length === 1 && tenantIds[0] === 'default')) {
+      return false;
+    }
+    return true;
+  }
+
+  allowServerSwitch(): boolean {
+    return environment.allowServerSwitch === 'false' ? false : true;
+  }
+
+  updateLogo(): void {
+    const tenant = this.settingsService.tenantIdentifier;
+    const isTenantSpecific = tenant && tenant !== 'default';
+
+    // Set light mode logo (env override takes priority)
+    if (environment.tenantLogoUrl && environment.tenantLogoUrl.trim() !== '') {
+      this.logoPath = environment.tenantLogoUrl;
+    } else {
+      this.logoPath = isTenantSpecific ? `assets/images/${tenant}_home.png` : 'assets/images/default_home.png';
+    }
+
+    // Set dark mode logo (env override takes priority)
+    if (environment.tenantLogoUrlDark && environment.tenantLogoUrlDark.trim() !== '') {
+      this.logoPathDark = environment.tenantLogoUrlDark;
+    } else {
+      this.logoPathDark = isTenantSpecific ? `assets/images/${tenant}_home_dark.png` : 'assets/images/white-mifos.png';
+    }
+  }
+
+  onLogoError(): void {
+    this.logoPath = 'assets/images/default_home.png';
+  }
+
+  onLogoErrorDark(): void {
+    this.logoPathDark = 'assets/images/white-mifos.png';
+  }
+}

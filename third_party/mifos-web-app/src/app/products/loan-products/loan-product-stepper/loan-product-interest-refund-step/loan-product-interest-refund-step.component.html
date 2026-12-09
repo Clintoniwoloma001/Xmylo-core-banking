@@ -1,0 +1,43 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<form [formGroup]="loanProductInterestRefundForm">
+  <div class="layout-row-wrap gap-2px responsive-column">
+    <mat-form-field class="flex-48">
+      <mat-label>{{ 'labels.inputs.Supported Interest Refund Types' | translate }}</mat-label>
+      <mat-select
+        multiple
+        formControlName="supportedInterestRefundTypes"
+        matTooltip="{{
+          'tooltips.Refund transactions where interest refund will automatically be calculated' | translate
+        }}"
+      >
+        @for (supportedTransaction of supportedInterestRefundTypesOptions; track supportedTransaction) {
+          <mat-option [value]="supportedTransaction.id">
+            {{ supportedTransaction.value | translateKey: 'catalogs' }}
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field class="flex-48">
+      <mat-label>{{ 'labels.inputs.Supported Fee Refund Types' | translate }}</mat-label>
+      <mat-select
+        multiple
+        formControlName="supportedFeeRefundTypes"
+        matTooltip="{{ 'tooltips.Refund transactions where fee refund will automatically be calculated' | translate }}"
+      >
+        @for (supportedTransaction of supportedFeeRefundTypesOptions; track supportedTransaction) {
+          <mat-option [value]="supportedTransaction.id">
+            {{ supportedTransaction.value | translateKey: 'catalogs' }}
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+</form>

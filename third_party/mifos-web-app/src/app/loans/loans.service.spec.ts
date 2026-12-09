@@ -1,0 +1,337 @@
+/**
+ * Copyright since 2026 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+import { TestBed } from '@angular/core/testing';
+import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { Dates } from 'app/core/utils/dates';
+import { SettingsService } from 'app/settings/settings.service';
+import { LoansService } from './loans.service';
+import { WorkingCapitalTransactionTemplateCommand } from './models/working-capital/working-capital-loan-account.model';
+import { CreditOriginationBoard } from './models/credit-origination-board.model';
+
+describe('LoansService - Working Capital transaction template', () => {
+  const businessDate = new Date(2026, 0, 10);
+  let service: LoansService;
+  let httpMock: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        LoansService,
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        {
+          provide: SettingsService,
+          useValue: { businessDate, dateFormat: 'dd MMMM yyyy', language: { code: 'en' } }
+        },
+        { provide: Dates, useValue: { formatDate: () => '10 January 2026' } }
+      ]
+    });
+    service = TestBed.inject(LoansService);
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => httpMock.verify());
+
+  it.each([
+    false,
+    true
+  ])('keeps rejection review amounts exact (working capital=%s)', (workingCapital) => {
+    const read = workingCapital
+      ? service.getWorkingCapitalLoanDetails('42', true)
+      : service.getLoanAccountDetails('42', true);
+    let result: any;
+    read.subscribe((data) => (result = data));
+    const req = httpMock.expectOne(
+      (request) => request.url === (workingCapital ? '/working-capital-loans/42' : '/loans/42')
+    );
+    expect(req.request.responseType).toBe('text');
+    req.flush('{"id":42,"principal":1234567890123.45,"proposedPrincipal":90071992547409.91}');
+    expect(result.principal).toBe('1234567890123.45');
+    expect(result.proposedPrincipal).toBe('90071992547409.91');
+  });
+
+  it('preserves the exact approval amount in an approval-template read', () => {
+    let response: any;
+    service.getLoanApprovalTemplate('42', true).subscribe((data) => (response = data));
+    const request = httpMock.expectOne((req) => req.url === '/loans/42/template');
+    expect(request.request.params.get('templateType')).toBe('approval');
+    expect(request.request.params.get('associations')).toBe('delinquency');
+    expect(request.request.responseType).toBe('text');
+    request.flush('{"approvalAmount":90071992547409.910001,"expectedDisbursementDate":[2026,9,30]}');
+    expect(response.approvalAmount).toBe('90071992547409.910001');
+    expect(response.expectedDisbursementDate).toEqual([
+      2026,
+      9,
+      30
+    ]);
+  });
+
+  it('keeps the existing JSON approval-template contract for other callers', () => {
+    let response: any;
+    service.getLoanApprovalTemplate('42').subscribe((data) => (response = data));
+    const request = httpMock.expectOne((req) => req.url === '/loans/42/template');
+    expect(request.request.responseType).toBe('json');
+    request.flush({ approvalAmount: 1200 });
+    expect(response.approvalAmount).toBe(1200);
+  });
+
+  it('gets the typed credit origination board from the WEB-1059 endpoint', () => {
+    const board: CreditOriginationBoard = {
+      creditApplicationId: 87,
+      clientId: 90,
+      loanId: 87,
+      prospectId: null,
+      currentStage: 'ONBOARDING',
+      stages: []
+    };
+
+    service.getCreditOriginationBoard(87).subscribe((result) => expect(result).toEqual(board));
+    const req = httpMock.expectOne('/v2/credit-applications/87/origination-board');
+
+    expect(req.request.method).toBe('GET');
+    req.flush(board);
+  });
+
+  it('omits unselected dashboard filters and sends the default paging', () => {
+    service.getCreditOriginationDashboard({ offset: 0, limit: 50 }).subscribe();
+    const req = httpMock.expectOne((r) => r.url === '/v2/credit-applications/origination-dashboard');
+
+    expect(req.request.method).toBe('GET');
+    expect(req.request.params.keys().sort()).toEqual([
+      'limit',
+      'offset'
+    ]);
+    expect(req.request.params.get('offset')).toBe('0');
+    expect(req.request.params.get('limit')).toBe('50');
+    req.flush({});
+  });
+
+  it('sends selected office and product identifiers and clamps paging to the backend bounds', () => {
+    service.getCreditOriginationDashboard({ officeId: 3, productId: 9, offset: 20000, limit: 500 }).subscribe();
+    const req = httpMock.expectOne((r) => r.url === '/v2/credit-applications/origination-dashboard');
+
+    expect(req.request.params.get('officeId')).toBe('3');
+    expect(req.request.params.get('productId')).toBe('9');
+    expect(req.request.params.get('offset')).toBe('10000');
+    expect(req.request.params.get('limit')).toBe('200');
+    req.flush({});
+  });
+
+  /**
+   * Issues the template request and returns the single outstanding HTTP request, so each test can assert on its params.
+   * @param command The template command to request.
+   * @returns The captured request.
+   */
+  function capture(command: WorkingCapitalTransactionTemplateCommand) {
+    service.getWorkingCapitalLoanTransactionTemplate('1', command).subscribe();
+    const req = httpMock.expectOne((r) => r.url === '/working-capital-loans/1/transactions/template');
+    req.flush({});
+    return req;
+  }
+
+  // The amount these quote comes from what the loan still owes, which is scoped to the date.
+  it.each([
+    'repayment',
+    'goodwillCredit',
+    'chargeOff',
+    'prepayLoan'
+  ])('sends the quote date for %s', (command) => {
+    const req = capture(command as WorkingCapitalTransactionTemplateCommand);
+
+    expect(req.request.params.get('transactionDate')).toBe('10 January 2026');
+    expect(req.request.params.get('dateFormat')).toBe('dd MMMM yyyy');
+    expect(req.request.params.get('locale')).toBe('en');
+  });
+
+  // creditBalanceRefund and recoveryPayment read what has been paid or recovered, which does not move with the date;
+  // disburse quotes the approved principal; the discount commands quote no amount at all.
+  it.each([
+    'disburse',
+    'creditBalanceRefund',
+    'recoveryPayment',
+    'discountFee',
+    'discountFeeAdjustment'
+  ])('sends no quote date for %s, whose amount cannot vary with it', (command) => {
+    const req = capture(command as WorkingCapitalTransactionTemplateCommand);
+
+    expect(req.request.params.get('transactionDate')).toBeNull();
+    expect(req.request.params.get('command')).toBe(command);
+  });
+
+  it('prefers an explicit quote date over the business date', () => {
+    service.getWorkingCapitalLoanTransactionTemplate('1', 'prepayLoan', '05 January 2026').subscribe();
+    const req = httpMock.expectOne((r) => r.url === '/working-capital-loans/1/transactions/template');
+    req.flush({});
+
+    expect(req.request.params.get('transactionDate')).toBe('05 January 2026');
+  });
+});
+
+describe('LoansService - loan request payload', () => {
+  let service: LoansService;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        LoansService,
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: SettingsService, useValue: { dateFormat: 'dd MMMM yyyy', language: { code: 'en' } } },
+        { provide: Dates, useValue: { formatDate: () => '06 October 2026' } }
+      ]
+    });
+    service = TestBed.inject(LoansService);
+  });
+
+  const build = (terms: { interestCalculationPeriodType: number; allowPartialPeriodInterestCalculation: boolean }) =>
+    service.buildLoanRequestPayload(
+      { principalAmount: 10000, disbursementData: [], ...terms },
+      { clientId: 1 },
+      [],
+      'en',
+      'dd MMMM yyyy'
+    );
+
+  it('sends "Calculate interest for exact days in partial period" as chosen', () => {
+    expect(
+      build({ interestCalculationPeriodType: 1, allowPartialPeriodInterestCalculation: true })
+        .allowPartialPeriodInterestCalculation
+    ).toBe(true);
+    expect(
+      build({ interestCalculationPeriodType: 1, allowPartialPeriodInterestCalculation: false })
+        .allowPartialPeriodInterestCalculation
+    ).toBe(false);
+  });
+
+  it('sends false when interest is calculated daily', () => {
+    expect(
+      build({ interestCalculationPeriodType: 0, allowPartialPeriodInterestCalculation: true })
+        .allowPartialPeriodInterestCalculation
+    ).toBe(false);
+  });
+
+  it('sends the principal typed in the form as a number', () => {
+    const payload = service.buildLoanRequestPayload(
+      { principalAmount: '1500.75', disbursementData: [] },
+      { clientId: 1 },
+      [],
+      'es',
+      'dd MMMM yyyy'
+    );
+
+    expect(payload.principal).toBe(1500.75);
+    expect(payload.principalAmount).toBeUndefined();
+  });
+});
+
+describe('LoansService - buildLoanRequestPayload with the semi-monthly frequency', () => {
+  let service: LoansService;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        LoansService,
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        {
+          provide: SettingsService,
+          useValue: { dateFormat: 'dd MMMM yyyy', language: { code: 'en' } }
+        },
+        { provide: Dates, useValue: { formatDate: () => '10 January 2026' } }
+      ]
+    });
+    service = TestBed.inject(LoansService);
+  });
+
+  const template = { clientId: 1, group: { id: 7 } };
+  const calendarOptions = [{ id: 42 }];
+
+  function loansAccount(overrides: Record<string, unknown>): any {
+    return { charges: [], disbursementData: [], syncRepaymentsWithMeeting: true, ...overrides };
+  }
+
+  it('links a monthly group loan to the meeting calendar', () => {
+    const payload = service.buildLoanRequestPayload(
+      loansAccount({ repaymentFrequencyType: 2 }),
+      template,
+      calendarOptions,
+      'en',
+      'dd MMMM yyyy'
+    );
+
+    expect(payload.calendarId).toBe(42);
+    expect(payload).not.toHaveProperty('syncRepaymentsWithMeeting');
+  });
+
+  it('never sends calendarId for a semi-monthly loan, which the backend rejects', () => {
+    const payload = service.buildLoanRequestPayload(
+      loansAccount({ repaymentFrequencyType: 6, firstRepaymentDayOfMonth: 10 }),
+      template,
+      calendarOptions,
+      'en',
+      'dd MMMM yyyy'
+    );
+
+    expect(payload).not.toHaveProperty('calendarId');
+    expect(payload).not.toHaveProperty('syncRepaymentsWithMeeting');
+    expect(payload.firstRepaymentDayOfMonth).toBe(10);
+  });
+});
+
+describe('LoansService.isDownPaymentEnabled', () => {
+  let service: LoansService;
+  let httpMock: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        LoansService,
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: SettingsService, useValue: {} },
+        { provide: Dates, useValue: {} }
+      ]
+    });
+    service = TestBed.inject(LoansService);
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => httpMock.verify());
+
+  function resolve(loan: Parameters<TestRequest['flush']>[0]): boolean | undefined {
+    let result: boolean | undefined;
+    service.isDownPaymentEnabled('7').subscribe((value) => (result = value));
+    httpMock.expectOne((r) => r.url === '/loans/7').flush(loan);
+    return result;
+  }
+
+  it('is true when down payment is enabled on the loan', () => {
+    expect(resolve({ enableDownPayment: true })).toBe(true);
+  });
+
+  // After skipDownPaymentFee the previous fees are inactive and GET /charges omits them, but the next
+  // disbursement still creates a fee from those inactive charge definitions.
+  it('is true even when there is no active down payment fee left', () => {
+    expect(resolve({ enableDownPayment: true, charges: [] })).toBe(true);
+  });
+
+  it('is false when down payment is not enabled on the loan', () => {
+    expect(resolve({ enableDownPayment: false })).toBe(false);
+  });
+
+  it('reports a failed lookup as an error, not as "disabled"', () => {
+    let result: boolean | undefined;
+    let failed = false;
+    service.isDownPaymentEnabled('7').subscribe({ next: (value) => (result = value), error: () => (failed = true) });
+    httpMock.expectOne((r) => r.url === '/loans/7').flush(null, { status: 500, statusText: 'Server Error' });
+    expect(failed).toBe(true);
+    expect(result).toBeUndefined();
+  });
+});
