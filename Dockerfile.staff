@@ -1,0 +1,24 @@
+FROM openmf/web-app:master
+
+# Apply Xmylo staff-facing configuration
+ENV MIFOS_DEFAULT_LANGUAGE=en-US
+ENV MIFOS_SUPPORTED_LANGUAGES=en-US
+ENV FINERACT_API_URL=https://localhost:8443
+ENV FINERACT_API_URLS=https://localhost:8443
+ENV FINERACT_API_PROVIDER=/fineract-provider/api
+ENV FINERACT_API_VERSION=/v1
+ENV FINERACT_PLATFORM_TENANT_IDENTIFIER=default
+ENV MIFOS_OAUTH_SERVER_ENABLED=false
+
+# Copy custom index.html that ensures staff-facing app is shown
+# The Angular app's initial route depends on configuration
+COPY xmylo-staff-index.html /usr/share/nginx/html/index.html
+
+# Add Xmylo favicon support
+COPY xmylo-favicon.png /usr/share/nginx/html/xmylo-favicon.ico
+
+# Add Xmylo branding meta
+RUN sed -i 's|<title>Banca Web Mifos</title>|<title>Xmylo Core Banking</title>|g' /usRUN sed -i 's|<title>Banca Web Mifos</title>|<title>Xmylo C="RUN sed -i 's|<title>Banca Web Mifos</OS.*"|<meta name="description" contRUN sed -i 's|<title>Banca WeerRUN sed -i 's|<title>Banca Web Mifos</tiginx/html/index.html
+
+# Ensure the app loads with correct configuration
+CMD ["nginx", "-g", "daemon off;"]
