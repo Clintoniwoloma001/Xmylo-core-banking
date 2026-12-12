@@ -68,7 +68,7 @@ p:not(:first-of-type) {
 
       .mdc-radio--selected .mdc-radio__outer-circle,
       .mdc-radio--selected .mdc-radio__inner-circle {
-        border-color: var(--md-sys-color-primary, #1074b9);
+        border-color: var(--md-sys-color-primary, #2e3c9e);
       }
     }
   }
@@ -98,7 +98,7 @@ p:not(:first-of-type) {
       }
 
       .mdc-line-ripple::after {
-        border-bottom-color: var(--md-sys-color-primary, #1074b9);
+        border-bottom-color: var(--md-sys-color-primary, #2e3c9e);
       }
 
       .mat-mdc-form-field-hint-wrapper {
@@ -131,7 +131,7 @@ p:not(:first-of-type) {
   }
 
   [mat-raised-button] {
-    background: var(--md-sys-color-primary, #1074b9);
+    background: var(--md-sys-color-primary, #2e3c9e);
     color: var(--md-sys-color-on-primary, #fff);
     box-shadow:
       0 1px 2px rgb(0 0 0 / 30%),
@@ -150,11 +150,11 @@ p:not(:first-of-type) {
   }
 
   [mat-button] {
-    color: var(--md-sys-color-primary, #1074b9);
+    color: var(--md-sys-color-primary, #2e3c9e);
     background: transparent;
 
     &:hover:not([disabled]) {
-      background: rgb(16 116 185 / 8%);
+      background: rgb(46 60 158 / 8%);
     }
   }
 

@@ -428,7 +428,8 @@ export class ViewRoleComponent implements OnInit {
     deleteRoleDialogRef.afterClosed().subscribe((response: any) => {
       if (response.delete) {
         this.systemService.deleteRole(this.roleId).subscribe(() => {
-          if (environment.OIDC.oidcServerEnabled) {
+          // Xmylo: only the Fineract OIDC plugin (oidcApiUrl set) mirrors users and roles; plain Keycloak does not.
+          if (environment.OIDC.oidcServerEnabled && !!environment.OIDC.oidcApiUrl) {
             this.authService.deleteRole(this.roleId);
           }
           this.router.navigate(['/system/roles-and-permissions']);

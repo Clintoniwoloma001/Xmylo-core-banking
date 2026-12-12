@@ -7,6 +7,7 @@
  */
 
 /** Angular Imports */
+import { environment } from 'environments/environment';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -88,13 +89,14 @@ export class SavingProductsComponent implements OnInit, AfterViewInit {
   loading = true;
   error: 'forbidden' | 'failed' | null = null;
   warning: 'unavailable' | 'forbidden' | null = null;
+  readonly policyEnabled = environment.savingsPolicyEnabled;
   displayedColumns = [
     'name',
     'shortName',
-    'classification',
+    ...(this.policyEnabled ? ['classification'] : []),
     'currency',
     'interest',
-    'status',
+    ...(this.policyEnabled ? ['status'] : []),
     'actions'
   ];
   dataSource = new MatTableDataSource<SavingsProductRow>([]);

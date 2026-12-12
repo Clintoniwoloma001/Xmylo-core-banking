@@ -7,7 +7,7 @@
  */
 
 .offices {
-  --offices-accent: var(--brand-primary-500, #1074b9);
+  --offices-accent: var(--brand-primary-500, #2e3c9e);
 
   padding-bottom: 24px;
 }
@@ -15,7 +15,7 @@
 // The dark theme reuses the light brand hue, which is too dim on the dark surface,
 // so lighten it toward the text colour.
 :host-context(.dark-theme) .offices {
-  --offices-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+  --offices-accent: color-mix(in srgb, var(--brand-primary-100, #93a0f0) 60%, var(--mat-app-text-color, #fff));
 }
 
 // ===== Page heading =====

@@ -37,12 +37,12 @@ $theme-picker-swatch-size: 36px;
 
   /* Keep the keyboard focus ring visible against any swatch colour. */
   &:focus-visible {
-    outline: 2px solid var(--md-sys-color-primary, #1074b9);
+    outline: 2px solid var(--md-sys-color-primary, #2e3c9e);
     outline-offset: 3px;
   }
 
   &.is-selected {
-    box-shadow: 0 0 0 2px var(--md-sys-color-primary, #1074b9);
+    box-shadow: 0 0 0 2px var(--md-sys-color-primary, #2e3c9e);
     border-color: transparent;
   }
 
@@ -76,7 +76,7 @@ $theme-picker-swatch-size: 36px;
   overflow: hidden;
 
   &:focus-within {
-    outline: 2px solid var(--md-sys-color-primary, #1074b9);
+    outline: 2px solid var(--md-sys-color-primary, #2e3c9e);
     outline-offset: 3px;
   }
 }

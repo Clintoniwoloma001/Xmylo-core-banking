@@ -9,6 +9,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, catchError, from, map, mergeMap, of, switchMap, throwError, toArray } from 'rxjs';
+import { environment } from 'environments/environment';
 import { ProductsService } from '../products.service';
 import {
   MetadataState,
@@ -46,6 +47,9 @@ export class SavingProductListService {
       switchMap((products) => {
         if (!products.length) {
           return of({ products: [], warning: null });
+        }
+        if (!environment.savingsPolicyEnabled) {
+          return of({ products: products.map((product) => toSavingsProductRow(product)), warning: null });
         }
         // Probe once: a missing plugin or denied policy read must not trigger one failed call per row.
         return this.http.get<{ classifications: string[] }>('/savingsproducts/policy/template').pipe(

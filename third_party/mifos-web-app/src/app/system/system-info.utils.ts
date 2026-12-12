@@ -139,7 +139,7 @@ export function formatDiagnostics(info: SystemInformation, status: DiagnosticsSt
     ? `${formatTimestamp(info.renderTime)} (${formatUtcOffset(info.renderTime)})`
     : MISSING_VALUE;
   return [
-    `Mifos X WebApp: ${versionWithHash(info.webApp)}`,
+    `Xmylo Staff Console: ${versionWithHash(info.webApp)}`,
     `Apache Fineract: ${versionWithHash(info.fineract)}`,
     `Server: ${orDash(info.server)}`,
     `Tenant: ${orDash(info.tenant)}`,

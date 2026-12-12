@@ -68,6 +68,16 @@
               }
             ],
             "styles": [
+              "node_modules/@fontsource/roboto/latin-300.css",
+              "node_modules/@fontsource/roboto/latin-400.css",
+              "node_modules/@fontsource/roboto/latin-500.css",
+              "node_modules/@fontsource/roboto/latin-700.css",
+              "node_modules/@fontsource/roboto/latin-ext-400.css",
+              "node_modules/@fontsource/roboto/latin-ext-500.css",
+              "node_modules/@fontsource/roboto/latin-ext-700.css",
+              "node_modules/@fontsource/roboto-mono/latin-300.css",
+              "node_modules/material-icons/iconfont/filled.css",
+              "node_modules/material-symbols/outlined.css",
               "node_modules/@fortawesome/fontawesome-free/css/all.css",
               "node_modules/@fortawesome/fontawesome-free/css/v4-shims.css",
               "node_modules/leaflet/dist/leaflet.css",

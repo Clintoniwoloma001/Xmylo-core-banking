@@ -14,7 +14,7 @@
 
   --origination-surface: var(--mat-card-elevated-container-color, #fff);
   --origination-ink: var(--mat-app-text-color, #252b33);
-  --origination-primary: var(--md-sys-color-primary, #1074b9);
+  --origination-primary: var(--md-sys-color-primary, #2e3c9e);
   --origination-border: color-mix(in srgb, var(--origination-ink) 16%, transparent);
   --origination-muted: color-mix(in srgb, var(--origination-ink) 72%, var(--origination-surface));
   --origination-success: #2e7d32;
@@ -24,7 +24,7 @@
 }
 
 :host-context(.dark-theme) {
-  --origination-primary: var(--brand-primary-100, #5ba2ec);
+  --origination-primary: var(--brand-primary-100, #93a0f0);
   --origination-success: #81c784;
   --origination-pending: #ffb74d;
   --origination-danger: #ef9a9a;

@@ -7,7 +7,7 @@
  */
 
 .coa {
-  --coa-accent: var(--brand-primary-500, #1074b9);
+  --coa-accent: var(--brand-primary-500, #2e3c9e);
   --coa-asset: #0f766e;
   --coa-liability: #c2410c;
   --coa-equity: #6d28d9;
@@ -20,7 +20,7 @@
 // The dark theme reuses the light brand hue, which is too dim on the dark surface,
 // so lighten it toward the text colour the same way the loan product accent does.
 :host-context(.dark-theme) .coa {
-  --coa-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+  --coa-accent: color-mix(in srgb, var(--brand-primary-100, #93a0f0) 60%, var(--mat-app-text-color, #fff));
   --coa-asset: #2dd4bf;
   --coa-liability: #fb923c;
   --coa-equity: #a78bfa;

@@ -8,12 +8,14 @@
 
 /** Angular Imports */
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpErrorResponse, HttpParams } from '@angular/common/http';
 
 /** rxjs Imports */
-import { Observable } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 
 /** Custom Imports. */
+import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
 import { SettingsService } from 'app/settings/settings.service';
 
 /**
@@ -926,10 +928,18 @@ export class OrganizationService {
   }
 
   /**
+   * Fineract releases without loan originators answer 404, which means there are none to offer.
    * @returns {Observable<any>} Loan Originators data
    */
   getLoanOriginators(): Observable<any> {
-    return this.http.get('/loan-originators');
+    const context = new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true);
+    return this.http
+      .get('/loan-originators', { context })
+      .pipe(
+        catchError((error: unknown) =>
+          error instanceof HttpErrorResponse && error.status === 404 ? of([]) : throwError(() => error)
+        )
+      );
   }
 
   /**

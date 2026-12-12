@@ -33,16 +33,8 @@ export type DocumentationPage =
   | 'currencyConfiguration'
   | 'manageOffices'
   | 'manageFunds'
-  | 'mifosHome'
-  | 'mifosCommunity'
-  | 'mifosVolunteer'
   | 'fineractFunctionalSpecs'
   | 'fineractContributorZone'
-  | 'mifosUserGroup'
-  | 'mifosDeveloperGroup'
-  | 'mifosIrc'
-  | 'sourceforgeMifos'
-  | 'mifosDonate'
   | 'cronmaker';
 
 export const DOCUMENTATION_PATHS: Record<DocumentationPage, string> = {
@@ -73,16 +65,8 @@ export const DOCUMENTATION_PATHS: Record<DocumentationPage, string> = {
   manageOffices: 'spaces/docs/pages/67141727/Manage+Offices',
   manageFunds: 'spaces/docs/pages/67141736/Manage+Funds',
   // External links (full URLs)
-  mifosHome: 'https://mifos.org/',
-  mifosCommunity: 'https://mifos.org/resources/community/',
-  mifosVolunteer: 'https://mifos.org/take-action/volunteer/',
   fineractFunctionalSpecs:
     'https://cwiki.apache.org/confluence/display/FINERACT/Apache+Fineract+1.0+Functional+Specifications',
   fineractContributorZone: 'https://cwiki.apache.org/confluence/display/FINERACT/Contributor%27s+Zone',
-  mifosUserGroup: 'https://groups.google.com/forum/#!forum/mifosusers',
-  mifosDeveloperGroup: 'https://groups.google.com/forum/#!forum/mifosdeveloper',
-  mifosIrc: 'https://mifos.org/resources/community/communications/#mifos-irc',
-  sourceforgeMifos: 'https://sourceforge.net/projects/mifos/',
-  mifosDonate: 'https://mifos.org/donate/',
   cronmaker: 'http://www.cronmaker.com/'
 };

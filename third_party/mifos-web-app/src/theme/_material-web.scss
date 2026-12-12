@@ -62,7 +62,7 @@ md-filled-tonal-button {
   --md-filled-tonal-button-trailing-space: 24px;
 
   // Apply theme colors using Material Design tokens
-  --md-sys-color-primary: #1074b9;
+  --md-sys-color-primary: #2e3c9e;
   --md-sys-color-on-primary: #fff;
   --md-sys-color-surface-container-highest: #e1e2ec;
   --md-sys-color-on-surface: #303135;
@@ -70,7 +70,7 @@ md-filled-tonal-button {
 
   // ========== FILLED BUTTON ==========
   // Normal state
-  --md-filled-button-container-color: #1074b9;
+  --md-filled-button-container-color: #2e3c9e;
   --md-filled-button-label-text-color: #fff;
 
   // Hover state
@@ -93,20 +93,20 @@ md-filled-tonal-button {
 
   // ========== OUTLINED BUTTON ==========
   // Normal state
-  --md-outlined-button-outline-color: #1074b9;
-  --md-outlined-button-label-text-color: #1074b9;
+  --md-outlined-button-outline-color: #2e3c9e;
+  --md-outlined-button-label-text-color: #2e3c9e;
   --md-outlined-button-outline-width: 1px;
 
   // Hover state
-  --md-outlined-button-hover-state-layer-color: #1074b9;
+  --md-outlined-button-hover-state-layer-color: #2e3c9e;
   --md-outlined-button-hover-state-layer-opacity: 8%;
 
   // Focus state
-  --md-outlined-button-focus-state-layer-color: #1074b9;
+  --md-outlined-button-focus-state-layer-color: #2e3c9e;
   --md-outlined-button-focus-state-layer-opacity: 12%;
 
   // Pressed state
-  --md-outlined-button-pressed-state-layer-color: #1074b9;
+  --md-outlined-button-pressed-state-layer-color: #2e3c9e;
   --md-outlined-button-pressed-state-layer-opacity: 12%;
 
   // Disabled state
@@ -118,21 +118,21 @@ md-filled-tonal-button {
   // ========== ELEVATED BUTTON ==========
   // Normal state
   --md-elevated-button-container-color: #f5f5f5;
-  --md-elevated-button-label-text-color: #1074b9;
+  --md-elevated-button-label-text-color: #2e3c9e;
   --md-elevated-button-container-elevation: 1;
 
   // Hover state
-  --md-elevated-button-hover-state-layer-color: #1074b9;
+  --md-elevated-button-hover-state-layer-color: #2e3c9e;
   --md-elevated-button-hover-state-layer-opacity: 8%;
   --md-elevated-button-hover-container-elevation: 2;
 
   // Focus state
-  --md-elevated-button-focus-state-layer-color: #1074b9;
+  --md-elevated-button-focus-state-layer-color: #2e3c9e;
   --md-elevated-button-focus-state-layer-opacity: 12%;
   --md-elevated-button-focus-container-elevation: 1;
 
   // Pressed state
-  --md-elevated-button-pressed-state-layer-color: #1074b9;
+  --md-elevated-button-pressed-state-layer-color: #2e3c9e;
   --md-elevated-button-pressed-state-layer-opacity: 12%;
   --md-elevated-button-pressed-container-elevation: 1;
 
@@ -145,18 +145,18 @@ md-filled-tonal-button {
 
   // ========== TEXT BUTTON ==========
   // Normal state
-  --md-text-button-label-text-color: #1074b9;
+  --md-text-button-label-text-color: #2e3c9e;
 
   // Hover state
-  --md-text-button-hover-state-layer-color: #1074b9;
+  --md-text-button-hover-state-layer-color: #2e3c9e;
   --md-text-button-hover-state-layer-opacity: 8%;
 
   // Focus state
-  --md-text-button-focus-state-layer-color: #1074b9;
+  --md-text-button-focus-state-layer-color: #2e3c9e;
   --md-text-button-focus-state-layer-opacity: 12%;
 
   // Pressed state
-  --md-text-button-pressed-state-layer-color: #1074b9;
+  --md-text-button-pressed-state-layer-color: #2e3c9e;
   --md-text-button-pressed-state-layer-opacity: 12%;
 
   // Disabled state
@@ -165,19 +165,19 @@ md-filled-tonal-button {
 
   // ========== TONAL BUTTON ==========
   // Normal state
-  --md-filled-tonal-button-container-color: #d1e4ff;
-  --md-filled-tonal-button-label-text-color: #001d36;
+  --md-filled-tonal-button-container-color: #dfe3fb;
+  --md-filled-tonal-button-label-text-color: #11143a;
 
   // Hover state
-  --md-filled-tonal-button-hover-state-layer-color: #001d36;
+  --md-filled-tonal-button-hover-state-layer-color: #11143a;
   --md-filled-tonal-button-hover-state-layer-opacity: 8%;
 
   // Focus state
-  --md-filled-tonal-button-focus-state-layer-color: #001d36;
+  --md-filled-tonal-button-focus-state-layer-color: #11143a;
   --md-filled-tonal-button-focus-state-layer-opacity: 12%;
 
   // Pressed state
-  --md-filled-tonal-button-pressed-state-layer-color: #001d36;
+  --md-filled-tonal-button-pressed-state-layer-color: #11143a;
   --md-filled-tonal-button-pressed-state-layer-opacity: 12%;
 
   // Disabled state
@@ -202,26 +202,26 @@ md-filled-tonal-button {
   md-elevated-button,
   md-text-button,
   md-filled-tonal-button {
-    --md-sys-color-primary: #5ba2ec;
-    --md-sys-color-on-primary: #001d36;
+    --md-sys-color-primary: #93a0f0;
+    --md-sys-color-on-primary: #11143a;
     --md-sys-color-surface-container-highest: #42464e;
     --md-sys-color-on-surface: #424242;
     --md-sys-color-on-surface-variant: #c4c6d0;
     // ========== FILLED BUTTON DARK ==========
     // Normal state
-    --md-filled-button-container-color: #5ba2ec;
+    --md-filled-button-container-color: #93a0f0;
     --md-filled-button-label-text-color: #fff;
 
     // Hover state
-    --md-filled-button-hover-state-layer-color: #001d36;
+    --md-filled-button-hover-state-layer-color: #11143a;
     --md-filled-button-hover-state-layer-opacity: 8%;
 
     // Focus state
-    --md-filled-button-focus-state-layer-color: #001d36;
+    --md-filled-button-focus-state-layer-color: #11143a;
     --md-filled-button-focus-state-layer-opacity: 12%;
 
     // Pressed state
-    --md-filled-button-pressed-state-layer-color: #001d36;
+    --md-filled-button-pressed-state-layer-color: #11143a;
     --md-filled-button-pressed-state-layer-opacity: 12%;
 
     // Disabled state
@@ -232,19 +232,19 @@ md-filled-tonal-button {
 
     // ========== OUTLINED BUTTON DARK ==========
     // Normal state
-    --md-outlined-button-outline-color: #5ba2ec;
-    --md-outlined-button-label-text-color: #5ba2ec;
+    --md-outlined-button-outline-color: #93a0f0;
+    --md-outlined-button-label-text-color: #93a0f0;
 
     // Hover state
-    --md-outlined-button-hover-state-layer-color: #5ba2ec;
+    --md-outlined-button-hover-state-layer-color: #93a0f0;
     --md-outlined-button-hover-state-layer-opacity: 8%;
 
     // Focus state
-    --md-outlined-button-focus-state-layer-color: #5ba2ec;
+    --md-outlined-button-focus-state-layer-color: #93a0f0;
     --md-outlined-button-focus-state-layer-opacity: 12%;
 
     // Pressed state
-    --md-outlined-button-pressed-state-layer-color: #5ba2ec;
+    --md-outlined-button-pressed-state-layer-color: #93a0f0;
     --md-outlined-button-pressed-state-layer-opacity: 12%;
 
     // Disabled state
@@ -256,20 +256,20 @@ md-filled-tonal-button {
     // ========== ELEVATED BUTTON DARK ==========
     // Normal state
     --md-elevated-button-container-color: #2c2f36;
-    --md-elevated-button-label-text-color: #5ba2ec;
+    --md-elevated-button-label-text-color: #93a0f0;
     --md-elevated-button-container-elevation: 1;
 
     // Hover state
-    --md-elevated-button-hover-state-layer-color: #5ba2ec;
+    --md-elevated-button-hover-state-layer-color: #93a0f0;
     --md-elevated-button-hover-state-layer-opacity: 8%;
     --md-elevated-button-hover-container-elevation: 2;
 
     // Focus state
-    --md-elevated-button-focus-state-layer-color: #5ba2ec;
+    --md-elevated-button-focus-state-layer-color: #93a0f0;
     --md-elevated-button-focus-state-layer-opacity: 12%;
 
     // Pressed state
-    --md-elevated-button-pressed-state-layer-color: #5ba2ec;
+    --md-elevated-button-pressed-state-layer-color: #93a0f0;
     --md-elevated-button-pressed-state-layer-opacity: 12%;
 
     // Disabled state
@@ -281,18 +281,18 @@ md-filled-tonal-button {
 
     // ========== TEXT BUTTON DARK ==========
     // Normal state
-    --md-text-button-label-text-color: #5ba2ec;
+    --md-text-button-label-text-color: #93a0f0;
 
     // Hover state
-    --md-text-button-hover-state-layer-color: #5ba2ec;
+    --md-text-button-hover-state-layer-color: #93a0f0;
     --md-text-button-hover-state-layer-opacity: 8%;
 
     // Focus state
-    --md-text-button-focus-state-layer-color: #5ba2ec;
+    --md-text-button-focus-state-layer-color: #93a0f0;
     --md-text-button-focus-state-layer-opacity: 12%;
 
     // Pressed state
-    --md-text-button-pressed-state-layer-color: #5ba2ec;
+    --md-text-button-pressed-state-layer-color: #93a0f0;
     --md-text-button-pressed-state-layer-opacity: 12%;
 
     // Disabled state
@@ -302,18 +302,18 @@ md-filled-tonal-button {
     // ========== TONAL BUTTON DARK ==========
     // Normal state
     --md-filled-tonal-button-container-color: #003a6b;
-    --md-filled-tonal-button-label-text-color: #d1e4ff;
+    --md-filled-tonal-button-label-text-color: #dfe3fb;
 
     // Hover state
-    --md-filled-tonal-button-hover-state-layer-color: #d1e4ff;
+    --md-filled-tonal-button-hover-state-layer-color: #dfe3fb;
     --md-filled-tonal-button-hover-state-layer-opacity: 8%;
 
     // Focus state
-    --md-filled-tonal-button-focus-state-layer-color: #d1e4ff;
+    --md-filled-tonal-button-focus-state-layer-color: #dfe3fb;
     --md-filled-tonal-button-focus-state-layer-opacity: 12%;
 
     // Pressed state
-    --md-filled-tonal-button-pressed-state-layer-color: #d1e4ff;
+    --md-filled-tonal-button-pressed-state-layer-color: #dfe3fb;
     --md-filled-tonal-button-pressed-state-layer-opacity: 12%;
 
     // Disabled state

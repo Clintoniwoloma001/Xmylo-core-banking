@@ -558,7 +558,7 @@
   [class.print-active]="printMode === 'receipt' && !!receiptDocument"
   aria-label="{{ 'transactionHistory.sections.receipt' | translate }}"
 >
-  <img class="receipt-logo" src="assets/images/MifosX_logo.png" alt="Mifos X" />
+  <img class="receipt-logo" src="assets/images/xmylo-mark.svg" alt="Xmylo" />
   @if (receiptDocument && printMode === 'receipt') {
     <mifosx-transaction-history-receipt [document]="receiptDocument" />
   }

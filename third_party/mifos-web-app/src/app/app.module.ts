@@ -82,7 +82,9 @@ import { CustomMissingTranslationHandler } from './core/translation/missing-tran
     AuthService,
     {
       provide: HTTP_INTERCEPTORS,
-      useClass: !environment.OIDC.oidcServerEnabled ? TokenInterceptor : ZitadelTokenInterceptor,
+      // Xmylo: the Zitadel interceptor is for the Fineract OIDC plugin and stamps Fineract headers on every request,
+      // the identity provider's included. Without the plugin the usual interceptor sends the token to Fineract only.
+      useClass: environment.OIDC.oidcServerEnabled && environment.OIDC.oidcApiUrl ? ZitadelTokenInterceptor : TokenInterceptor,
       multi: true
     },
     provideLottieOptions({

@@ -80,7 +80,7 @@ export class DepositReceiptExportService {
       parent.appendChild(node);
       return node;
     };
-    append(page, 'h1', 'Mifos X', 'font-size:24px;margin:0;');
+    append(page, 'h1', 'Xmylo', 'font-size:24px;margin:0;');
     append(page, 'h2', title, 'font-size:18px;margin:8px 0;');
     append(page, 'p', amount, 'font-size:32px;font-weight:600;margin:0 0 24px;overflow-wrap:anywhere;');
     const details = append(page, 'dl', '', 'margin:0;');

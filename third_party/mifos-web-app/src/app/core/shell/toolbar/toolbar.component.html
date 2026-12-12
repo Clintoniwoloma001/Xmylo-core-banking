@@ -263,12 +263,14 @@
 
 <!-- Application User Help Menu -->
 <mat-menu #applicationMenu="matMenu" class="mifosx-toolbar-menu mifosx-toolbar-icon-menu" [overlapTrigger]="false">
-  <button mat-menu-item (click)="help()" tabindex="0">
-    <mat-icon matListIcon>
-      <fa-icon icon="question-circle" size="sm"></fa-icon>
-    </mat-icon>
-    <span>{{ 'labels.menus.Help' | translate }}</span>
-  </button>
+  @if (helpAvailable) {
+    <button mat-menu-item (click)="help()" tabindex="0">
+      <mat-icon matListIcon>
+        <fa-icon icon="question-circle" size="sm"></fa-icon>
+      </mat-icon>
+      <span>{{ 'labels.menus.Help' | translate }}</span>
+    </button>
+  }
   <button mat-menu-item [routerLink]="['/system', 'system-information']" tabindex="0">
     <mat-icon>
       <fa-icon icon="info-circle" size="sm"></fa-icon>

@@ -91,6 +91,9 @@
   // Hide client data (mask names)
   window['env']['complianceHideClientData'] = '';
 
+  // Savings product "unified policy" screens. Needs a Fineract plugin that is not part of Apache Fineract.
+  window['env']['savingsPolicyEnabled'] = 'false';
+
   // Interbank Transfers Environment variables
   window['env']['mifosInterbankTransfersApiUrl'] = '';
   window['env']['mifosInterbankTransfersApiProvider'] = '';
@@ -152,5 +155,7 @@
   window['env']['oidcClientId'] = '';
   window['env']['oidcApiUrl'] = '';
   window['env']['oidcFrontUrl'] = '';
+  window['env']['oidcScope'] = '';
+  window['env']['oidcPrompt'] = '';
 
 })(this);

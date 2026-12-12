@@ -12,7 +12,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpClient, HttpErrorResponse, HttpParams, HttpHeaders } from '@angular/common/http';
 import { Router } from '@angular/router';
 /** rxjs Imports */
-import { BehaviorSubject, Observable, of, from } from 'rxjs';
+import { BehaviorSubject, Observable, of, from, firstValueFrom } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
 
 /** 3rd party Imports */
@@ -31,7 +31,7 @@ import { environment } from '../../../environments/environment';
 
 /** Custom Models */
 import { LoginContext } from './login-context.model';
-import { Credentials } from './credentials.model';
+import { Credentials, isCustomerLogin } from './credentials.model';
 import { getOAuthConfig, getActiveAuthMode, AuthMode } from './oauth.config';
 import {
   TENANT_MASTER_CREDENTIALS_KEY,
@@ -76,6 +76,24 @@ export class AuthenticationService {
    */
   changePassword(userId: string, passwordObj: any) {
     return this.http.put(`/users/${userId}`, passwordObj);
+  }
+
+  /** Xmylo: true when an OIDC provider (Keycloak) signs people in, so passwords are changed there. */
+  get passwordsManagedByProvider(): boolean {
+    return this.authMode === AuthMode.OIDC;
+  }
+
+  /**
+   * Xmylo: sends the user to the OIDC provider to change their password (Keycloak's UPDATE_PASSWORD
+   * action asks for the current password and code first), then back to their profile.
+   */
+  changePasswordWithProvider(): void {
+    this.discoveryDocumentLoaded.then((loaded) => {
+      if (loaded) {
+        this.storeOAuthReturnUrl('/profile');
+        this.oauthService.initCodeFlow('', { kc_action: 'UPDATE_PASSWORD' });
+      }
+    });
   }
 
   private userLoggedIn$: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
@@ -396,6 +414,13 @@ export class AuthenticationService {
       })
       .pipe(
         map((credentials: Credentials) => {
+          if (isCustomerLogin(credentials)) {
+            this.alertService.alert({
+              type: this.translateService.instant('errors.auth.notStaff.type'),
+              message: this.translateService.instant('errors.auth.notStaff.message')
+            });
+            return false;
+          }
           this.onLoginSuccess(credentials);
           return true;
         })
@@ -408,6 +433,20 @@ export class AuthenticationService {
    */
   private async getUserDetails(): Promise<void> {
     const accessToken = this.oauthService.getAccessToken();
+
+    if (this.authMode === AuthMode.OIDC && !environment.OIDC.oidcApiUrl) {
+      // Xmylo: no Fineract OIDC plugin; Fineract checks the provider's token itself.
+      const credentials = await this.fineractUserDetails(accessToken);
+      if (isCustomerLogin(credentials)) {
+        this.alertService.alert({
+          type: this.translateService.instant('errors.auth.notStaff.type'),
+          message: this.translateService.instant('errors.auth.notStaff.message')
+        });
+        throw new Error('Internet banking customers cannot use the staff console.');
+      }
+      this.onLoginSuccess(credentials);
+      return;
+    }
 
     return new Promise((resolve, reject) => {
       if (this.authMode === AuthMode.OIDC) {
@@ -440,6 +479,47 @@ export class AuthenticationService {
         });
       }
     });
+  }
+
+  /**
+   * Xmylo: reads the signed-in user from Fineract when an OIDC provider such as Keycloak signs people in.
+   * Fineract's `GET /userdetails` lists the token's scopes as `permissions`, so the user's real Fineract
+   * permissions are collected from their roles instead (staff roles need READ_ROLE for this).
+   * The provider has already checked the password and the authenticator code, and owns password
+   * changes, so Fineract's own two-factor and password-expiry flags do not apply.
+   * @param {string} accessToken Access token from the OIDC provider.
+   * @returns {Promise<Credentials>} Credentials for the signed-in user.
+   */
+  private async fineractUserDetails(accessToken: string): Promise<Credentials> {
+    const headers = new HttpHeaders().set('Authorization', `Bearer ${accessToken}`);
+    const details = await firstValueFrom(this.http.get<Credentials>('/userdetails', { headers }));
+    const roles: { id: number }[] = Array.isArray(details.roles) ? details.roles : [];
+    const grants = await Promise.all(
+      roles.map((role) =>
+        firstValueFrom(
+          this.http.get<{ permissionUsageData?: { code: string; selected: boolean }[] }>(
+            `/roles/${role.id}/permissions`,
+            { headers }
+          )
+        )
+      )
+    );
+    const permissions = new Set<string>();
+    for (const grant of grants) {
+      for (const permission of grant.permissionUsageData ?? []) {
+        if (permission.selected) {
+          permissions.add(permission.code);
+        }
+      }
+    }
+    return {
+      ...details,
+      accessToken,
+      authenticated: true,
+      permissions: [...permissions],
+      isTwoFactorAuthenticationRequired: false,
+      shouldRenewPassword: false
+    };
   }
 
   /**

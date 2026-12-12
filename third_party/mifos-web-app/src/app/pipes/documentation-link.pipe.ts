@@ -14,7 +14,7 @@ import { DocumentationPage } from 'app/shared/constants/documentation-links';
 export class DocumentationLinkPipe implements PipeTransform {
   private documentationLinks = inject(DocumentationLinksService);
 
-  transform(page: DocumentationPage): string {
+  transform(page: DocumentationPage): string | null {
     return this.documentationLinks.getUrl(page);
   }
 }

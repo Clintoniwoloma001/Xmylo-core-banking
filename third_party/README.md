@@ -2,9 +2,9 @@
 
 This directory contains vendored source code from external projects used by Xmylo Core Banking.
 
-## Mifos X Staff Web Application
+## Mifos X Staff Web Application (Xmylo staff console)
 
-- **Upstream repository**: https://github.com/openMF/web-app**
+- **Upstream repository**: https://github.com/openMF/web-app
 - **Integrated commit**: e9d7a7ee76d6eef85502cb80d7d22a282fbfb940 (dev branch)
 - **Version**: 1.0.0 (as per package.json)
 - **License**: MPL-2.0 (Mozilla Public License Version 2.0)
@@ -16,6 +16,25 @@ This directory contains vendored source code from external projects used by Xmyl
   # Or git subtree add/pull if using git subtree
   # Update third_party/README.md with new commit SHA and date
   ```
+
+### Xmylo changes to the vendored source
+
+The copy in `third_party/mifos-web-app` is modified. Under MPL-2.0 the modified files stay MPL-2.0 and their licence headers are kept.
+
+- **Branding.** Visible text says Xmylo: `APP_NAME` and related strings in all 14 translation files (values only, keys unchanged), page title, manifest, robots, login page, indigo default theme, Xmylo logo, favicon and loading animation. Mifos images were removed. Documentation and Help links are hidden. About and System Information are trimmed; the licence credit stays on System Information.
+- **No external requests.** Roboto, Roboto Mono, Material Icons and Material Symbols come from npm packages (`@fontsource/*`, `material-icons`, `material-symbols`) instead of Google Fonts. The cover image was recompressed (2.9 MB to 164 KB).
+- **Fineract 1.12 compatibility.** `products.service.ts` falls back to `/loanproducts` when `/loanproducts/basic-details` is missing, and `organization.service.ts` treats a missing `/loan-originators` as an empty list, so loan creation works. The savings-product policy screens are behind a `savingsPolicyEnabled` flag (`SAVINGS_POLICY_ENABLED`, default `false`) because those endpoints don't exist in this release.
+- **Staff only.** `authentication.service.ts` refuses logins whose only role is Self Service User (`isCustomerLogin` in `credentials.model.ts`, message `errors.auth.notStaff`).
+- **Keycloak sign-in without Fineract's OIDC plugin.** The console runs in OIDC mode (`FINERACT_PLUGIN_OIDC_ENABLED=true`) against plain Keycloak, with `oidcApiUrl` left empty. Each change is marked `Xmylo:` in the code.
+  - `authentication.service.ts`: after the code exchange, reads `/userdetails` and each role's `/roles/{id}/permissions` from Fineract with the access token, because Fineract puts token scopes, not permissions, in `/userdetails`. Customer logins are refused as before. Password changes from Profile open Keycloak's own page (`changePasswordWithProvider`, used by `profile.component.ts`).
+  - `authentication.interceptor.ts`: sends `Authorization: Bearer` in OIDC mode.
+  - `oauth.config.ts`, `environment.ts`, `environment.prod.ts`, `assets/env.template.js`, `assets/env.js`: scope and `prompt` come from `FINERACT_PLUGIN_OIDC_SCOPE` / `FINERACT_PLUGIN_OIDC_PROMPT`; HTTPS is required only for remote issuers in production builds.
+  - `app.module.ts`, `users-routing.module.ts`, `withdrawal.component.ts`, and the add, edit and view role components: upstream switches to its Zitadel/plugin code whenever OIDC is on. Here that happens only when `oidcApiUrl` is set; otherwise the console keeps its normal interceptor (which adds Fineract headers only to Fineract calls, so Keycloak's discovery request isn't blocked by CORS) and its normal user and role screens.
+- **Small UI fixes.** Home shows the username without the tenant and a sized logo; toolbar icon contrast.
+- **Runtime config.** `src/assets/env.template.js` is filled in at container start by `docker/nginx/40-staff-env.sh`. The `MIFOS_*` variable names are upstream's and were kept.
+- Unit specs were updated to match (system info label, indigo theme, savings flag, new `credentials.model.spec.ts`).
+
+**Updating from upstream overwrites these changes.** Pull upstream into a branch, then re-apply the list above (`git diff` against the integrated commit shows each change) before merging.
 
 ### MPL-2.0 Licence Summary
 
@@ -72,9 +91,10 @@ The Mifos X Web App requires Node.js >= 20.19.0 and npm >= 10.0.0 (as specified 
    git commit -m "docs: update vendored Mifos web application to <SHA>"
    ```
 
-5. Rebuild the Docker staff application:
+5. Re-apply the Xmylo changes listed above, then rebuild and restart the staff console:
    ```bash
-   docker build -f Dockerfile.staff -t xmylo/staff .
+   ./scripts/xmylo.sh build staff
+   ./scripts/xmylo.sh up
    ```
 
 6. Update the docker-compose.yml if needed (e.g., change image tags or environment variables).

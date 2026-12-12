@@ -921,7 +921,7 @@
       "reason": "Důvod"
     }
   },
-  "APP_NAME": "Mifos® X WebApp",
+  "APP_NAME": "Xmylo Core Banking",
   "Logged in as": "Přihlášen jako",
   "Remember me": "Zapamatuj si mě",
   "error.resource.notImplemented.type": "Nenaimplementovaná chyba",
@@ -1310,6 +1310,10 @@
       "callbackError": {
         "type": "Chyba ověření",
         "message": "Během ověřování došlo k chybě. Zkuste to prosím znovu."
+      },
+      "notStaff": {
+        "type": "Authentication Failed",
+        "message": "This login is for internet banking. Staff accounts only."
       }
     },
     "hooks": {
@@ -1501,7 +1505,7 @@
     },
     "version": {
       "Tenant": "Instanci",
-      "Mifos WebApp": "Mifos® WebApp",
+      "Mifos WebApp": "Xmylo Staff Console",
       "Apache Fineract": "Apache Fineract®",
       "Tenant ID": "ID instance",
       "Server": "Server",
@@ -1513,38 +1517,12 @@
       "Fineract": "Fineract"
     },
     "licensing": {
-      "Apache Fineract Description": "Platforma <a href=\"https://fineract.apache.org/\" target=\"_blank\" rel=\"noopener noreferrer\">Apache Fineract</a> je licencována pod <a href=\"https://www.apache.org/licenses/LICENSE-2.0\" target=\"_blank\" rel=\"noopener noreferrer\">Licencí Apache, verze 2.0</a>. Iniciativa Mifos byla hnácí silou za Apache Fineract, když ji spustila jako Mifos X v roce 2011 a přispěla do Apache v roce 2016 s absolvováním na projekt nejvyšší úrovně Apache Software Foundation v roce 2017.",
-      "Mifos X Distribution": "Distribuce open source Mifos X poháněná Apache Fineract (včetně webových aplikací, mobilních aplikací a enginu business intelligence) je licencována pod <a href=\"https://www.mozilla.org/en-US/MPL/2.0/\" target=\"_blank\" rel=\"noopener noreferrer\">Mozilla Public License, v2.0</a>.",
-      "Legacy Codebase": "Naše starší kódová základna (Mifos 2) se řídí <a href=\"https://www.apache.org/licenses/LICENSE-2.0\" target=\"_blank\" rel=\"noopener noreferrer\">Licencí Apache 2.0</a>. Přečtěte si prosím následující informace, abyste se naučili, jak správně dodržovat podmínky licence.",
-      "How to License Code": "<a href=\"https://mifosforge.jira.com/wiki/spaces/RES/pages/174456833/How+to+properly+license+Mifos+code+that+you+are+contributing\" target=\"_blank\" rel=\"noopener noreferrer\">Jak správně licencovat kód Mifos, který přispíváte.</a>",
-      "Contributor Agreement": "<a href=\"https://mifos.org/resources/community/contributor-agreement/\" target=\"_blank\" rel=\"noopener noreferrer\">Dohoda přispěvatele Mifos</a>",
-      "License FAQs": "Dopady toho, co to znamená při úpravě zdrojového kódu, naleznete v <a href=\"https://www.apache.org/foundation/license-faq.html\" target=\"_blank\" rel=\"noopener noreferrer\">FAQ k licenci Apache</a>",
-      "Adding External Software": "Úvahy, které je třeba zvážit při <a href=\"https://mifosforge.jira.com/wiki/spaces/RES/pages/174456843/Adding+External+Software+to+Mifos\" target=\"_blank\" rel=\"noopener noreferrer\">přidávání externího softwaru do Mifos</a>.",
-      "Code of Conduct": "<a href=\"https://mifos.org/resources/community/code-of-conduct/\" target=\"_blank\" rel=\"noopener noreferrer\">Kodex chování</a> Mifos, kterého se je třeba držet při spolupráci v komunitě."
+      "Apache Fineract Description": "The core banking engine is <a href=\"https://fineract.apache.org/\" target=\"_blank\" rel=\"noopener noreferrer\">Apache Fineract</a>, licensed under the <a href=\"https://www.apache.org/licenses/LICENSE-2.0\" target=\"_blank\" rel=\"noopener noreferrer\">Apache License, Version 2.0</a>.",
+      "Mifos X Distribution": "This staff console is a modified version of the open-source <a href=\"https://github.com/openMF/web-app\" target=\"_blank\" rel=\"noopener noreferrer\">openMF web-app</a>, copyright the Mifos Initiative, licensed under the <a href=\"https://www.mozilla.org/en-US/MPL/2.0/\" target=\"_blank\" rel=\"noopener noreferrer\">Mozilla Public License, v2.0</a>."
     },
     "aboutUs": {
-      "Introduction": "Iniciativa Mifos je nezisková organizace 501(c)(3) a globální komunita vývojářů, finančních institucí a sociálních podnikatelů. Věříme, že přístup k finančním službám je základní lidské právo, přesto miliardy lidí zůstávají vyloučeny z formálního finančního systému.",
-      "Platform Description": "Tuto mezeru překlenujeme poskytováním <a href=\"https://mifos.org\" target=\"_blank\" rel=\"noopener noreferrer\">Platformy Mifos X</a>—světově vedoucího open-source bankovního systému. Tím, že zpřístupňujeme podnikovou bankovní technologii zdarma, snižujeme bariéry vstupu pro Mikrofinanční instituce (MFI), Fintechy a nevládní organizace, což jim umožňuje rozšířit svůj dopad a efektivně obsluhovat \"poslední míli\".",
-      "Mission": "Urychlit finanční inkluzi katalyzováním ekosystému open-source technologií, komunity a sdílení znalostí.",
-      "Vision": "Svět, kde každý jednotlivec a malý podnik má přístup k finančním nástrojům, které potřebuje k prosperitě, bez ohledu na svou polohu nebo úroveň příjmů.",
-      "Why Open Source": "Zvolili jsme model Open Source, protože věříme, že finanční infrastruktura by měla být:",
-      "Transparent": "Transparentní",
-      "Transparent Description": "Žádné skryté poplatky ani neprůhledné algoritmy.",
-      "Affordable": "Cenově dostupný",
-      "Affordable Description": "Odstranění licenčních nákladů umožňuje partnerům investovat více do svých klientů.",
-      "Innovative": "Inovativní",
-      "Innovative Description": "Globální komunita vývojářů zajišťuje, že se platforma vyvíjí rychleji, než by mohl zvládnout jakýkoli jednotlivý dodavatel.",
-      "Secure": "Bezpečný",
-      "Secure Description": "S pohledy na kód z celého světa jsou bezpečnost a stabilita prvořadé.",
-      "Ecosystem Introduction": "Iniciativa Mifos je správcem platformy, ale skutečná magie se odehrává v ekosystému:",
-      "The Mifos X Platform": "Platforma Mifos X",
-      "Platform Role": "Robustní jádro bankovního systému.",
-      "The Community": "Komunita",
-      "Community Role": "Stovky vývojářů a implementátorů přispívajících kódem, překlady a podporou.",
-      "Certified Partners": "Certifikovaní partneři",
-      "Partners Role": "Globální síť implementačních partnerů, kteří přizpůsobují a nasazují Mifos pro místní instituce.",
-      "The Foundation": "Nadace",
-      "Foundation Role": "Neziskový orgán zajišťující dlouhodobou udržitelnost a správu projektu."
+      "Introduction": "Xmylo Core Banking is the system your institution uses to run its day-to-day banking.",
+      "Platform Description": "Staff use this console to manage customers, savings, loans, branches, approvals and the general ledger. Customers see the same accounts through Xmylo internet banking."
     },
     "accounting": {
       "Accrual (periodic)": "Akruální (periodické)",
@@ -2365,7 +2343,7 @@
       "Assets": "Aktiva",
       "Assets / Liability": "Aktiva / pasiva",
       "Assign Payout": "Přiřadit výplatu",
-      "Assign to Mifos Client": "Přiřadit klientovi Mifos",
+      "Assign to Mifos Client": "Přiřadit klientovi Xmylo",
       "Audit Trails": "Záznamy auditu",
       "Average Gap": "Průměrný Rozdíl",
       "Balance": "Zůstatek",
@@ -2415,7 +2393,7 @@
       "Configure Fund Sources for Payment Channels": "Nakonfigurujte zdroje prostředků pro platební kanály",
       "Configure Maker Checker Tasks": "Konfigurace úloh Maker Checker",
       "Configure Maker-Checker Tasks": "Konfigurace úloh Maker-Checker",
-      "Configure Mifos Organization Needs": "Následující průvodce vám pomůže nakonfigurovat Mifos® podle potřeb vaší organizace.",
+      "Configure Mifos Organization Needs": "Následující průvodce vám pomůže nakonfigurovat Xmylo podle potřeb vaší organizace.",
       "Confirm Payment": "Potvrdit platbu",
       "Confirm Payout": "Potvrdit výplatu",
       "Confirm Transaction Details": "Potvrdit podrobnosti transakce",
@@ -2545,7 +2523,7 @@
       "Last Active": "poslední aktivní",
       "Liabilities": "Závazky",
       "List of Users with their details": "Seznam uživatelů s jejich podrobnostmi",
-      "List of all codes in the Mifos system": "Seznam všech kódů v systému Mifos® pro vaši organizaci.",
+      "List of all codes in the Mifos system": "Seznam všech kódů v systému Xmylo pro vaši organizaci.",
       "List of all currently available data tables": "Seznam všech aktuálně dostupných datových tabulek.",
       "List of all currently available reports": "Seznam všech aktuálně dostupných přehledů. Pro více podrobností klikněte",
       "List of all maker checker tasks": "Seznam všech úloh maker checker. Pro více podrobností klikněte",
@@ -2823,7 +2801,7 @@
       "View Transaction": "Zobrazit Transakci",
       "View Transfer": "Zobrazit Převod",
       "Waive Charge": "Zřeknutí se poplatku",
-      "Welcome to Mifos": "Vítejte v destinaci Mifos®",
+      "Welcome to Mifos": "Vítejte v destinaci Xmylo",
       "Why Open Source": "Proč Open Source",
       "Withdraw Money From Saving Account": "Výběr peněz ze spořicího účtu",
       "Withhold Tax": "Srážková daň",
@@ -2959,6 +2937,7 @@
       "Session": "Relace"
     },
     "inputs": {
+      "Indigo": "Indigo",
       "Search by name or GL code": "Hledat podle názvu nebo kódu hlavní knihy",
       "Usage": "Použití",
       "Header": "Souhrnný",
@@ -5350,6 +5329,8 @@
       "Remove tenant": "Odebrat záznam v registru pro {{identifier}} — jeho databáze zůstane nedotčena a žádná data tenanta se nesmažou"
     },
     "text": {
+      "Staff sign in": "Staff sign in",
+      "Staff console tagline": "Customers, accounts, loans and the general ledger, in one place.",
       "Manage offices description": "Kanceláře a pobočky vaší organizace a jejich vzájemná podřízenost.",
       "Showing offices of total": "Zobrazeno {{shown}} z {{total}} kanceláří",
       "No offices match the search": "Hledání neodpovídá žádná kancelář.",
@@ -5456,7 +5437,7 @@
       "Accounting": "Účetnictví",
       "Accounting Closures": "Účetní uzávěrky",
       "Accounting Rules": "Účetní řád",
-      "Accounting to journal entries": "V Mifos X můžete uzavřít účetnictví do deníkových záznamů. Uzávěrky lze aplikovat na všechny pobočky nebo na každou pobočku samostatně. Pro organizace je důležité pravidelně uzavírat účetnictví, aby se zabránilo transakcím, které ovlivňují účetní knihy.",
+      "Accounting to journal entries": "V Xmylo můžete uzavřít účetnictví do deníkových záznamů. Uzávěrky lze aplikovat na všechny pobočky nebo na každou pobočku samostatně. Pro organizace je důležité pravidelně uzavírat účetnictví, aby se zabránilo transakcím, které ovlivňují účetní knihy.",
       "Accounts linked to Financial Activities": "Účty propojené s Finančními činnostmi jsou namapované účty, které jsou potřebné k provedení účetní transakce generující systém.",
       "Accrues income, expenses and liabilities": "Časově rozlišuje výnosy, náklady a závazky k uvedenému datu",
       "Activated": "Aktivováno",
@@ -5502,7 +5483,7 @@
       "Audit Trails": "Záznamy auditu",
       "Audit logs of all the activities": "Auditní protokoly všech činností, jako je vytvoření klienta, vyplácení úvěrů atd",
       "available": "dostupné",
-      "BIRT": "Mifos Reporting Plugin for Eclipse Birt",
+      "BIRT": "Reporting plugin for Eclipse BIRT",
       "Balances": "Zůstatky",
       "Bar": "Bar",
       "Breach Configurations": "Konfigurace Porušení",
@@ -5557,7 +5538,7 @@
       "Committee": "Výbor",
       "Compliant": "V Souladu",
       "Configurations": "Konfigurace",
-      "Configurations page allows you to further customize": "Stránka Konfigurace vám umožňuje dále přizpůsobit způsob, jakým vaše organizace používá systém Mifos.",
+      "Configurations page allows you to further customize": "Stránka Konfigurace vám umožňuje dále přizpůsobit způsob, jakým vaše organizace používá systém Xmylo.",
       "Configure Maker Checker Tasks": "Konfigurace úloh Maker Checker",
       "Copy": "kopírovat",
       "Copy Account Number": "Zkopírovat číslo účtu",
@@ -5649,7 +5630,7 @@
       "Define or modify Maker Checker tasks": "Definujte nebo upravte úlohy Maker Checker",
       "Define or modify entity to entity mappings": "Definujte nebo upravte mapování entity na entity",
       "Define or modify roles and associated permissions": "Definujte nebo upravte role a související oprávnění",
-      "Define what currencies interactions within the Mifos X system": "Tato část umožňuje organizaci definovat, jaké měny budou používány během jejich interakcí v rámci systému Mifos X.",
+      "Define what currencies interactions within the Mifos X system": "Tato část umožňuje organizaci definovat, jaké měny budou používány během jejich interakcí v rámci systému Xmylo.",
       "Defines rules for taking multiple rules": "Definuje pravidla pro přijímání více pravidel",
       "Delete clients signature": "Jste si jisti, že chcete smazat tento klientský podpis?",
       "Delinquency Buckets": "Delikvence kbelíky",
@@ -5675,7 +5656,7 @@
       "Download share accounts template and upload share account excel files": "Stáhněte si šablonu sdílených účtů a nahrajte excelové soubory sdíleného účtu",
       "Download, Upload Offices Template": "Stáhnout, nahrát šablonu kanceláře",
       "Dropdown self service user administrative portal": "Rozbalovací nabídka poskytuje přístup k samoobslužnému portálu pro správu uživatelů, konfiguraci aplikací a správě úloh.",
-      "Dropdown system reports": "Rozbalovací nabídka poskytuje přístup ke všem typům systémových zpráv včetně výchozích zpráv poskytovaných Mifos a systémových zpráv, které budou vyvíjeny organizací.",
+      "Dropdown system reports": "Rozbalovací nabídka poskytuje přístup ke všem typům systémových zpráv včetně výchozích zpráv poskytovaných Xmylo a systémových zpráv, které budou vyvíjeny organizací.",
       "Easy way to reassign all the loan": "Snadný způsob, jak přeřadit veškerou půjčku z jednoho LO do jiného LO",
       "Edit": "Upravit",
       "Edit Account Number Preference": "Upravit předvolbu čísla účtu",
@@ -5782,7 +5763,7 @@
       "Fund": "Fond",
       "Fund Mapping": "Mapování fondů",
       "Funds are associated with loans": "Finanční prostředky jsou spojeny s půjčkami",
-      "GLAccount Balances Application": "To usnadňuje organizaci, která se chce přestěhovat do Mifos, převést zůstatky účtů GL (z jejich stávající účetní aplikace nebo manuálního systému) do Mifos X Accounting.",
+      "GLAccount Balances Application": "To usnadňuje organizaci, která se chce přestěhovat do Xmylo, převést zůstatky účtů GL (z jejich stávající účetní aplikace nebo manuálního systému) do Xmylo Accounting.",
       "GSIM Account View": "Zobrazení účtu GSIM",
       "Gap": "Rozdíl",
       "General": "Všeobecné",
@@ -5807,7 +5788,7 @@
       "Launch a page that create new data table": "Tím se spustí stránka, která vám umožní vytvořit novou datovou tabulku.",
       "Launch an alternative view for office hierarchy": "Tím se spustí alternativní zobrazení, které vám umožní zobrazit hierarchii kanceláře pro vaši organizaci.",
       "Launch the Bulk import/Offices": "Tím se spustí stránka Hromadný import/Kanceláře.",
-      "Learn about the Mifos Initiative and our mission": "Zjistěte více o Iniciativě Mifos a naší misi",
+      "Learn about the Mifos Initiative and our mission": "About Xmylo Core Banking and what it covers",
       "List Account Transactions": "Seznam transakcí na účtu",
       "List Standing Instructions": "Seznam stálých pokynů",
       "List of Financial Activities and GL Account Mappings": "Seznam finančních aktivit a mapování účtů GL",
@@ -5887,8 +5868,8 @@
       "Mandatory": "Povinné",
       "Manual journal entry transactions recorded in a journal": "Transakce ručního zápisu do deníku zaznamenané v deníku",
       "Message Gateway": "Brána zpráv",
-      "Mifos Initiative": "Iniciativa Mifos®",
-      "Mifos X data-tables allow the user to add custom fields": "Tabulky dat Mifos X umožňují uživateli přidat vlastní pole kromě vestavěných polí do profilu klienta, úvěrového/spořicího účtu, skupiny, centra nebo kanceláře.",
+      "Mifos Initiative": "Xmylo",
+      "Mifos X data-tables allow the user to add custom fields": "Tabulky dat Xmylo umožňují uživateli přidat vlastní pole kromě vestavěných polí do profilu klienta, úvěrového/spořicího účtu, skupiny, centra nebo kanceláře.",
       "Migrate Opening Balances": "Migrujte úvodní zůstatky",
       "Mild": "Mírný",
       "Missing required information. Please try again.": "Chybí povinné informace. Zkuste to prosím znovu.",
@@ -5953,7 +5934,7 @@
       "Passwords": "Hesla",
       "Pay Charge": "Zaplatit poplatek",
       "Payment Types": "Typy plateb",
-      "Pentaho": "Mifos Reporting Plugin for Pentaho",
+      "Pentaho": "Reporting plugin for Pentaho",
       "Period Payment Rates": "Sazby splátek za období",
       "Periodic Accrual Accounting": "Periodické akruální účetnictví",
       "Personal Data": "Osobní údaje",
@@ -6001,7 +5982,7 @@
       "Revert this transaction?": "Opravdu chcete tuto transakci vrátit?",
       "Review the transaction and recipient details below, then assign the payout.": "Zkontrolujte níže uvedené údaje o transakci a příjemci a poté přiřaďte výplatu.",
       "Roles and Permissions": "Role a oprávnění",
-      "Roles and Permissions allow the administrator to control access": "Role a oprávnění umožňují správci řídit přístup k Mifos na základě toho, jaké role jsou přiřazeny uživatelům a jaká oprávnění jsou přiřazena rolím.",
+      "Roles and Permissions allow the administrator to control access": "Role a oprávnění umožňují správci řídit přístup k Xmylo na základě toho, jaké role jsou přiřazeny uživatelům a jaká oprávnění jsou přiřazena rolím.",
       "Rows": "Řádky",
       "S3 Amazon Service Configuration": "Konfigurace služby S3 Amazon",
       "SMS": "SMS",
@@ -6023,7 +6004,7 @@
       "Scheduler Jobs can set batch jobs": "Pomocí Scheduler Jobs můžete nastavit, aby se dávkové úlohy dokončovaly v pravidelných intervalech. Na této stránce můžete naplánovat, upravit nebo odstranit úlohy.",
       "Search": "Vyhledávání",
       "Search Journal Entry": "Vyhledat položku deníku",
-      "Search and assign this beneficiary to an existing Mifos client account": "Vyhledejte a přiřaďte tohoto příjemce k existujícímu účtu klienta Mifos",
+      "Search and assign this beneficiary to an existing Mifos client account": "Vyhledejte a přiřaďte tohoto příjemce k existujícímu účtu klienta Xmylo",
       "Search bar to filter fixed deposit products.": "Vyhledávací pole pro filtrování produktů s pevným vkladem.",
       "Search by Text": "Vyhledávání podle textu",
       "Search by user": "Hledat uživatelem",
@@ -6087,7 +6068,7 @@
       "Template I am trying to use": "Toto je šablona, ​​kterou se snažím použít. Je to v pořádku?",
       "Templates": "Šablony",
       "Tenant": "Nájemce",
-      "The Chart of Accounts - General Ledger Setup": "Účtová osnova - Nastavení hlavní knihy vám umožňuje organizovat různé účty v Mifos X.",
+      "The Chart of Accounts - General Ledger Setup": "Účtová osnova - Nastavení hlavní knihy vám umožňuje organizovat různé účty v Xmylo.",
       "The report request": "Požadavek na zprávu byl odeslán a zpráva bude exportována do úložiště souborů",
       "The usage of stronger passwords": "Definujte standardy pro vynucení používání silnějších hesel",
       "These are predefined postings": "Jedná se o předdefinované příspěvky",
@@ -6116,7 +6097,7 @@
       "Transactions": "Transakce",
       "Triggered": "Spuštěno",
       "Two Factor Authentication": "Dvoufaktorová autentizace",
-      "Two types of charges—fees and penalties": "Mifos podporuje dva typy poplatků – poplatky a sankce. Poplatky jsou účtovány za služby – například členské poplatky, poplatky za vyplacení půjčky, poplatky za výběr. Sankce jsou účtovány s cílem odradit klienty od odchýlení se od podmínek produktu",
+      "Two types of charges—fees and penalties": "Xmylo podporuje dva typy poplatků – poplatky a sankce. Poplatky jsou účtovány za služby – například členské poplatky, poplatky za vyplacení půjčky, poplatky za výběr. Sankce jsou účtovány s cílem odradit klienty od odchýlení se od podmínek produktu",
       "Two-factor authentication configuration": "Nastavení konfigurace dvoufaktorové autentizace",
       "TXN Loans": "Transakce půjček",
       "TXN Savings": "Transakce úspor",
@@ -6602,7 +6583,7 @@
       "Closed": "Uzavřeno",
       "Dashboard Export": "Export přehledu",
       "Generated on": "Vygenerováno",
-      "Automated export": "Toto je automatický export z globálního přehledu Mifos X",
+      "Automated export": "Toto je automatický export z globálního přehledu Xmylo",
       "Discount Fee Adjustment": "Úprava poplatku za slevu",
       "Remaining discount fee available to adjust": "Zbývající poplatek za slevu k úpravě",
       "Cannot precede the discount fee date": "Nesmí předcházet datu poplatku za slevu",
@@ -6913,7 +6894,7 @@
         "other.bank": "Jiná banka"
       }
     },
-    "Mifos Reporting Plugin for Eclipse Birt": "Mifos Reporting Plugin pro Eclipse Birt",
+    "Mifos Reporting Plugin for Eclipse Birt": "Reporting plugin for Eclipse BIRT",
     "auditTrail": {
       "actions": {
         "CREATE": "Vytvořit",
@@ -7732,7 +7713,7 @@
       "expand": "Zobrazit otázky",
       "collapse": "Skrýt otázky"
     },
-    "brand": "Mifos X Copilot",
+    "brand": "Xmylo Copilot",
     "currentSession": "Aktuální relace",
     "newChat": "Nový chat",
     "close": "Zavřít",
@@ -7757,7 +7738,7 @@
       "send": "Odeslat zprávu",
       "stop": "Zastavit generování"
     },
-    "disclaimer": "Mifos X Copilot vám pomáhá najít odpovědi. Vše, co pohybuje penězi, stále vyžaduje vaše schválení.",
+    "disclaimer": "Xmylo Copilot vám pomáhá najít odpovědi. Vše, co pohybuje penězi, stále vyžaduje vaše schválení.",
     "nav": {
       "recentChats": "Nedávné chaty",
       "chat": "Chat",
@@ -7792,7 +7773,7 @@
       "delete": "Smazat konverzaci"
     },
     "help": {
-      "capabilitiesTitle": "Co Mifos X Copilot umí",
+      "capabilitiesTitle": "Co Xmylo Copilot umí",
       "capabilities": {
         "lookup": "Najít klienta a zobrazit jeho profil",
         "loans": "Zobrazit detaily úvěru a splátkový kalendář",
@@ -7816,23 +7797,23 @@
       "confirmation": "Potvrzení"
     },
     "confirmWarning": "Tato akce pohybuje skutečnými penězi. Zkontrolujte údaje a potvrďte.",
-    "openAssistant": "Otevřít Mifos X Copilot",
+    "openAssistant": "Otevřít Xmylo Copilot",
     "launcher": {
-      "working": "Mifos X Copilot pracuje na vašem požadavku. Otevřít Copilot.",
-      "replying": "Mifos X Copilot odpovídá. Otevřít Copilot."
+      "working": "Xmylo Copilot pracuje na vašem požadavku. Otevřít Copilot.",
+      "replying": "Xmylo Copilot odpovídá. Otevřít Copilot."
     },
     "newChatTitle": "Nová konverzace",
     "errors": {
       "timedOut": "Asistent odpovídal příliš dlouho. Zkuste to prosím znovu.",
       "invalidLength": "Zpráva je prázdná nebo příliš dlouhá. Zkraťte ji prosím a zkuste to znovu.",
       "injectionBlocked": "Zpráva vypadá jako pokus o obejití pokynů, proto nebyla odeslána. Přeformulujte ji prosím.",
-      "streamFailed": "Mifos X Copilot je nedostupný. Zkuste to prosím znovu."
+      "streamFailed": "Xmylo Copilot je nedostupný. Zkuste to prosím znovu."
     },
     "confirm": {
       "reference": "Reference",
       "pendingAnnouncement": "Před provedením akce zkontrolujte údaje."
     },
-    "assistantAvatarAlt": "Mifos X Copilot",
+    "assistantAvatarAlt": "Xmylo Copilot",
     "cardLabels": {
       "activationDate": "Datum aktivace",
       "activeLoans": "Aktivní úvěry",
@@ -7932,12 +7913,12 @@
       "share": "Sdílet"
     },
     "export": {
-      "heading": "Odpověď asistenta Mifos Copilot",
+      "heading": "Odpověď asistenta Xmylo Copilot",
       "question": "Dotaz",
       "client": "Klient",
       "askedBy": "Dotaz zadal(a)",
-      "disclaimer": "Vygenerováno asistentem Mifos Copilot ze záznamů ve Fineractu. Před rozhodnutím ověřte proti zdrojovému záznamu.",
-      "shareTitle": "Odpověď asistenta Mifos Copilot",
+      "disclaimer": "Vygenerováno asistentem Xmylo Copilot ze záznamů ve Fineractu. Před rozhodnutím ověřte proti zdrojovému záznamu.",
+      "shareTitle": "Odpověď asistenta Xmylo Copilot",
       "copiedToClipboard": "Odpověď a odkaz zkopírovány do schránky",
       "failed": "Soubor se nepodařilo vytvořit. Zkuste to prosím znovu.",
       "fileNameFallback": "copilot",

@@ -185,8 +185,13 @@ export class SidenavComponent implements OnInit, AfterViewInit {
       });
   }
 
+  /** Help is offered only when the deployment configures a help site. */
+  get helpAvailable(): boolean {
+    return this.documentationLinks.available;
+  }
+
   /**
-   * Opens Mifos JIRA Wiki page.
+   * Opens the configured help site.
    */
   help() {
     this.documentationLinks.open('userManual');

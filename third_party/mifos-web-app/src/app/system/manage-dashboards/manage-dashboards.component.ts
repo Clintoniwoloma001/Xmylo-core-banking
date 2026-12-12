@@ -235,7 +235,7 @@ export class ManageDashboardsComponent implements OnInit, AfterViewInit, OnDestr
         'Risk Analyst'
       ],
       lastUpdated: '2026-08-08',
-      updatedBy: 'mifos'
+      updatedBy: 'system'
     },
     {
       id: 'w-global-map',
@@ -249,7 +249,7 @@ export class ManageDashboardsComponent implements OnInit, AfterViewInit, OnDestr
         'Branch Manager'
       ],
       lastUpdated: '2026-08-08',
-      updatedBy: 'mifos'
+      updatedBy: 'system'
     },
     {
       id: 'w-loan-analytics',
@@ -265,7 +265,7 @@ export class ManageDashboardsComponent implements OnInit, AfterViewInit, OnDestr
         'Risk Analyst'
       ],
       lastUpdated: '2026-08-07',
-      updatedBy: 'mifos'
+      updatedBy: 'system'
     },
     {
       id: 'w-savings-analytics',
@@ -281,7 +281,7 @@ export class ManageDashboardsComponent implements OnInit, AfterViewInit, OnDestr
         'Client Success'
       ],
       lastUpdated: '2026-08-07',
-      updatedBy: 'mifos'
+      updatedBy: 'system'
     },
     {
       id: 'w-shares-analytics',
@@ -296,7 +296,7 @@ export class ManageDashboardsComponent implements OnInit, AfterViewInit, OnDestr
         'Risk Analyst'
       ],
       lastUpdated: '2026-08-06',
-      updatedBy: 'mifos'
+      updatedBy: 'system'
     },
     {
       id: 'w-client-analytics',
@@ -312,7 +312,7 @@ export class ManageDashboardsComponent implements OnInit, AfterViewInit, OnDestr
         'Client Success'
       ],
       lastUpdated: '2026-08-06',
-      updatedBy: 'mifos'
+      updatedBy: 'system'
     },
     {
       id: 'w-admin-ops',
@@ -323,7 +323,7 @@ export class ManageDashboardsComponent implements OnInit, AfterViewInit, OnDestr
       enabled: true,
       allowedRoles: ['Super User'],
       lastUpdated: '2026-08-09',
-      updatedBy: 'mifos'
+      updatedBy: 'system'
     }
   ];
 

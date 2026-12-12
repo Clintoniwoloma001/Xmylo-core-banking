@@ -1,0 +1,15 @@
+**
+!third_party/mifos-web-app/package.json
+!third_party/mifos-web-app/package-lock.json
+!third_party/mifos-web-app/angular.json
+!third_party/mifos-web-app/tsconfig*.json
+!third_party/mifos-web-app/tailwind.config.js
+!third_party/mifos-web-app/src
+!third_party/mifos-web-app/dist/web-app/browser
+!third_party/mifos-web-app/LICENSE
+!docker/nginx
+!nginx-staff.conf
+!apps/customer-web
+apps/customer-web/node_modules
+apps/customer-web/dist
+**/.DS_Store

@@ -921,7 +921,7 @@
       "reason": "Motif"
     }
   },
-  "APP_NAME": "Mifos® X WebApp",
+  "APP_NAME": "Xmylo Core Banking",
   "Logged in as": "connecté en tant que",
   "Remember me": "Souviens-toi de moi",
   "errors": {
@@ -1310,6 +1310,10 @@
       "callbackError": {
         "type": "Erreur d'authentification",
         "message": "Une erreur s'est produite lors de l'authentification. Veuillez réessayer."
+      },
+      "notStaff": {
+        "type": "Authentication Failed",
+        "message": "This login is for internet banking. Staff accounts only."
       }
     },
     "hooks": {
@@ -1497,10 +1501,10 @@
       "noHolidays": "Aucun jour férié à venir sur cette période.",
       "pendingHoliday": "En attente d’activation"
     },
-    "Mifos Reporting Plugin for Eclipse Birt": "Mifos Reporting Plugin for Eclipse Birt",
+    "Mifos Reporting Plugin for Eclipse Birt": "Reporting plugin for Eclipse BIRT",
     "version": {
       "Tenant": "Locataire",
-      "Mifos WebApp": "Mifos® WebApp",
+      "Mifos WebApp": "Xmylo Staff Console",
       "Apache Fineract": "Apache Fineract®",
       "Tenant ID": "ID du locataire",
       "Server": "Serveur",
@@ -1512,38 +1516,12 @@
       "Fineract": "Fineract"
     },
     "licensing": {
-      "Apache Fineract Description": "La plateforme <a href=\"https://fineract.apache.org/\" target=\"_blank\" rel=\"noopener noreferrer\">Apache Fineract</a> est sous licence <a href=\"https://www.apache.org/licenses/LICENSE-2.0\" target=\"_blank\" rel=\"noopener noreferrer\">Licence Apache, Version 2.0</a>. L'Initiative Mifos a été la force motrice derrière Apache Fineract, le lançant sous le nom de Mifos X en 2011 et contribuant à Apache en 2016 avec l'obtention du statut de projet de premier niveau de l'Apache Software Foundation en 2017.",
-      "Mifos X Distribution": "La distribution open source Mifos X alimentée par Apache Fineract (y compris les applications web, les applications mobiles et le moteur de business intelligence) est sous licence <a href=\"https://www.mozilla.org/en-US/MPL/2.0/\" target=\"_blank\" rel=\"noopener noreferrer\">Licence Publique Mozilla, v2.0</a>.",
-      "Legacy Codebase": "Notre base de code héritée (Mifos 2) est régie par la <a href=\"https://www.apache.org/licenses/LICENSE-2.0\" target=\"_blank\" rel=\"noopener noreferrer\">Licence Apache 2.0</a>. Veuillez lire ce qui suit pour apprendre comment adhérer correctement aux termes de la licence.",
-      "How to License Code": "<a href=\"https://mifosforge.jira.com/wiki/spaces/RES/pages/174456833/How+to+properly+license+Mifos+code+that+you+are+contributing\" target=\"_blank\" rel=\"noopener noreferrer\">Comment licencier correctement le code Mifos que vous contribuez.</a>",
-      "Contributor Agreement": "<a href=\"https://mifos.org/resources/community/contributor-agreement/\" target=\"_blank\" rel=\"noopener noreferrer\">Accord de Contributeur Mifos</a>",
-      "License FAQs": "Les implications de ce que cela signifie lors de la modification du code source peuvent être trouvées dans les <a href=\"https://www.apache.org/foundation/license-faq.html\" target=\"_blank\" rel=\"noopener noreferrer\">FAQ sur la Licence Apache</a>",
-      "Adding External Software": "Considérations à prendre en compte lors de l'<a href=\"https://mifosforge.jira.com/wiki/spaces/RES/pages/174456843/Adding+External+Software+to+Mifos\" target=\"_blank\" rel=\"noopener noreferrer\">ajout de logiciels externes à Mifos</a>.",
-      "Code of Conduct": "<a href=\"https://mifos.org/resources/community/code-of-conduct/\" target=\"_blank\" rel=\"noopener noreferrer\">Code de Conduite</a> de Mifos à respecter lors de la collaboration dans la communauté."
+      "Apache Fineract Description": "The core banking engine is <a href=\"https://fineract.apache.org/\" target=\"_blank\" rel=\"noopener noreferrer\">Apache Fineract</a>, licensed under the <a href=\"https://www.apache.org/licenses/LICENSE-2.0\" target=\"_blank\" rel=\"noopener noreferrer\">Apache License, Version 2.0</a>.",
+      "Mifos X Distribution": "This staff console is a modified version of the open-source <a href=\"https://github.com/openMF/web-app\" target=\"_blank\" rel=\"noopener noreferrer\">openMF web-app</a>, copyright the Mifos Initiative, licensed under the <a href=\"https://www.mozilla.org/en-US/MPL/2.0/\" target=\"_blank\" rel=\"noopener noreferrer\">Mozilla Public License, v2.0</a>."
     },
     "aboutUs": {
-      "Introduction": "L'Initiative Mifos est une organisation à but non lucratif 501(c)(3) et une communauté mondiale de développeurs, d'institutions financières et d'entrepreneurs sociaux. Nous croyons que l'accès aux services financiers est un droit humain fondamental, mais des milliards de personnes restent exclues du système financier formel.",
-      "Platform Description": "Nous comblons cette lacune en fournissant la <a href=\"https://mifos.org\" target=\"_blank\" rel=\"noopener noreferrer\">Plateforme Mifos X</a>—le système bancaire de base open source le plus avancé au monde. En rendant la technologie bancaire de niveau entreprise gratuite et accessible, nous abaissons les barrières à l'entrée pour les Institutions de Microfinance (IMF), les Fintechs et les ONG, leur permettant d'augmenter leur impact et de servir le \"dernier kilomètre\" efficacement.",
-      "Mission": "Accélérer l'inclusion financière en catalysant un écosystème de technologie open source, de communauté et de partage des connaissances.",
-      "Vision": "Un monde où chaque individu et chaque petite entreprise a accès aux outils financiers dont ils ont besoin pour prospérer, indépendamment de leur localisation ou de leur niveau de revenu.",
-      "Why Open Source": "Nous avons choisi le modèle Open Source parce que nous croyons que l'infrastructure financière devrait être :",
-      "Transparent": "Transparent",
-      "Transparent Description": "Pas de frais cachés ni d'algorithmes opaques.",
-      "Affordable": "Abordable",
-      "Affordable Description": "L'élimination des coûts de licence permet aux partenaires d'investir davantage dans leurs clients.",
-      "Innovative": "Innovant",
-      "Innovative Description": "Une communauté mondiale de développeurs garantit que la plateforme évolue plus rapidement que n'importe quel fournisseur unique ne pourrait le gérer.",
-      "Secure": "Sécurisé",
-      "Secure Description": "Avec des regards sur le code du monde entier, la sécurité et la stabilité sont primordiales.",
-      "Ecosystem Introduction": "L'Initiative Mifos est le gardien de la plateforme, mais la vraie magie se produit dans l'écosystème :",
-      "The Mifos X Platform": "La Plateforme Mifos X",
-      "Platform Role": "Le moteur bancaire de base robuste.",
-      "The Community": "La Communauté",
-      "Community Role": "Des centaines de développeurs et d'implémenteurs contribuant au code, aux traductions et au support.",
-      "Certified Partners": "Partenaires Certifiés",
-      "Partners Role": "Un réseau mondial de partenaires d'implémentation qui personnalisent et déploient Mifos pour les institutions locales.",
-      "The Foundation": "La Fondation",
-      "Foundation Role": "L'organisme à but non lucratif assurant la durabilité et la gouvernance à long terme du projet."
+      "Introduction": "Xmylo Core Banking is the system your institution uses to run its day-to-day banking.",
+      "Platform Description": "Staff use this console to manage customers, savings, loans, branches, approvals and the general ledger. Customers see the same accounts through Xmylo internet banking."
     },
     "accounting": {
       "Accrual (periodic)": "Accumulation (périodique)",
@@ -2365,7 +2343,7 @@
       "Assets": "Actifs",
       "Assets / Liability": "Actif / Passif",
       "Assign Payout": "Attribuer le versement",
-      "Assign to Mifos Client": "Attribuer au client Mifos",
+      "Assign to Mifos Client": "Attribuer au client Xmylo",
       "Audit Trails": "Des pistes de vérification",
       "Average Gap": "Écart Moyen",
       "Balance": "Équilibre",
@@ -2413,7 +2391,7 @@
       "Configure Fund Sources for Payment Channels": "Configurer les sources de fonds pour les canaux de paiement",
       "Configure Maker Checker Tasks": "Configurer les tâches de Maker Checker",
       "Configure Maker-Checker Tasks": "Configurer les tâches Maker-Checker",
-      "Configure Mifos Organization Needs": "La visite guidée suivante vous aidera à configurer Mifos® en fonction des besoins de votre organisation.",
+      "Configure Mifos Organization Needs": "La visite guidée suivante vous aidera à configurer Xmylo en fonction des besoins de votre organisation.",
       "Confirm Payment": "Confirmer le paiement",
       "Confirm Payout": "Confirmer le versement",
       "Confirm Transaction Details": "Confirmation des détails de la transaction",
@@ -2543,7 +2521,7 @@
       "Last Active": "Dernier actif",
       "Liabilities": "Passifs",
       "List of Users with their details": "Liste des utilisateurs avec leurs coordonnées",
-      "List of all codes in the Mifos system": "Liste de tous les codes du système Mifos® pour votre organisation.",
+      "List of all codes in the Mifos system": "Liste de tous les codes du système Xmylo pour votre organisation.",
       "List of all currently available data tables": "Liste de tous les tableaux de données actuellement trouvés.",
       "List of all currently available reports": "Liste de tous les rapports actuellement trouvés. Pour plus de détails cliquez",
       "List of all maker checker tasks": "Liste de toutes les tâches du vérificateur de créateur. Pour plus de détails cliquez",
@@ -2808,7 +2786,7 @@
       "View Transaction": "Voir la Transaction",
       "View Transfer": "Voir le Transfert",
       "Waive Charge": "Renoncer aux frais",
-      "Welcome to Mifos": "Bienvenue chez Mifos®",
+      "Welcome to Mifos": "Bienvenue chez Xmylo",
       "Why Open Source": "Pourquoi l'Open Source",
       "Withdraw Money From Saving Account": "Retirer de l'argent d'un compte d'épargne",
       "Withhold Tax": "Retenir l'impôt",
@@ -2958,6 +2936,7 @@
       "Session": "Session"
     },
     "inputs": {
+      "Indigo": "Indigo",
       "Search by name or GL code": "Rechercher par nom ou code du grand livre",
       "Usage": "Utilisation",
       "Header": "En-tête",
@@ -5349,6 +5328,8 @@
       "Remove tenant": "Supprimer l’entrée de registre de {{identifier}} — sa base de données reste intacte et aucune donnée du locataire n’est supprimée"
     },
     "text": {
+      "Staff sign in": "Staff sign in",
+      "Staff console tagline": "Customers, accounts, loans and the general ledger, in one place.",
       "Manage offices description": "Bureaux et agences de votre organisation et leur hiérarchie.",
       "Showing offices of total": "Affichage de {{shown}} bureaux sur {{total}}",
       "No offices match the search": "Aucun bureau ne correspond à la recherche.",
@@ -5455,7 +5436,7 @@
       "Accounting": "Comptabilité",
       "Accounting Closures": "Clôtures comptables",
       "Accounting Rules": "Règles comptables",
-      "Accounting to journal entries": "Dans Mifos X, vous pouvez clôturer la comptabilité des écritures de journal. Les fermetures peuvent être appliquées à toutes les succursales ou à chaque succursale séparément. Il est important que les organisations clôturent périodiquement leurs comptes afin d’éviter les transactions affectant les livres comptables.",
+      "Accounting to journal entries": "Dans Xmylo, vous pouvez clôturer la comptabilité des écritures de journal. Les fermetures peuvent être appliquées à toutes les succursales ou à chaque succursale séparément. Il est important que les organisations clôturent périodiquement leurs comptes afin d’éviter les transactions affectant les livres comptables.",
       "Accounts linked to Financial Activities": "Les comptes liés aux activités financières sont des comptes mappés qui sont nécessaires pour effectuer des transactions comptables génératrices du système.",
       "Accrues income, expenses and liabilities": "Comptabilise les revenus, les dépenses et les dettes à la date indiquée.",
       "Activated": "Activé",
@@ -5501,7 +5482,7 @@
       "Audit Trails": "Des pistes de vérification",
       "Audit logs of all the activities": "Journaux d'audit de toutes les activités, telles que la création de clients, le décaissement des prêts, etc.",
       "available": "disponibles",
-      "BIRT": "Mifos Reporting Plugin for Eclipse Birt",
+      "BIRT": "Reporting plugin for Eclipse BIRT",
       "Balances": "Soldes",
       "Bar": "Bar",
       "Breach Configurations": "Configurations de Dépassement",
@@ -5556,7 +5537,7 @@
       "Committee": "Comité",
       "Compliant": "Conforme",
       "Configurations": "Configurations",
-      "Configurations page allows you to further customize": "La page Configurations vous permet de personnaliser davantage la façon dont votre organisation utilise le système Mifos.",
+      "Configurations page allows you to further customize": "La page Configurations vous permet de personnaliser davantage la façon dont votre organisation utilise le système Xmylo.",
       "Configure Maker Checker Tasks": "Configurer les tâches de Maker Checker",
       "Copy": "Copie",
       "Copy Account Number": "Copier le numéro de compte",
@@ -5648,7 +5629,7 @@
       "Define or modify Maker Checker tasks": "Définir ou modifier les tâches de Maker Checker",
       "Define or modify entity to entity mappings": "Définir ou modifier les mappages d'entité à entité",
       "Define or modify roles and associated permissions": "Définir ou modifier les rôles et les autorisations associées",
-      "Define what currencies interactions within the Mifos X system": "Cette section permet à une organisation de définir quelles devises seront utilisées tout au long de leurs interactions au sein du système Mifos X.",
+      "Define what currencies interactions within the Mifos X system": "Cette section permet à une organisation de définir quelles devises seront utilisées tout au long de leurs interactions au sein du système Xmylo.",
       "Defines rules for taking multiple rules": "Définit des règles pour prendre plusieurs règles",
       "Delete clients signature": "Êtes-vous sûr de vouloir supprimer la signature de ce client ?",
       "Delinquency Buckets": "Catégories de délinquance",
@@ -5674,7 +5655,7 @@
       "Download share accounts template and upload share account excel files": "Téléchargez le modèle de comptes de partage et téléchargez les fichiers Excel du compte de partage",
       "Download, Upload Offices Template": "Télécharger, télécharger le modèle de bureaux",
       "Dropdown self service user administrative portal": "Dropdown donne accès au portail d'administration des utilisateurs en libre-service, à la configuration des applications et à la gestion des tâches.",
-      "Dropdown system reports": "Dropdown donne accès à tous les types de rapports système, y compris les rapports par défaut fournis par Mifos et les rapports système qui seront développés par l'organisation.",
+      "Dropdown system reports": "Dropdown donne accès à tous les types de rapports système, y compris les rapports par défaut fournis par Xmylo et les rapports système qui seront développés par l'organisation.",
       "Easy way to reassign all the loan": "Un moyen simple de réaffecter tous les prêts d’un LO à un autre LO",
       "Edit": "Modifier",
       "Edit Account Number Preference": "Modifier la préférence du numéro de compte",
@@ -5781,7 +5762,7 @@
       "Fund": "Fonds",
       "Fund Mapping": "Cartographie des fonds",
       "Funds are associated with loans": "Les fonds sont associés à des prêts",
-      "GLAccount Balances Application": "Cela permet à une organisation souhaitant passer à Mifos de transférer plus facilement les soldes des comptes GL (depuis son application comptable existante ou son système manuel) vers Mifos X Accounting.",
+      "GLAccount Balances Application": "Cela permet à une organisation souhaitant passer à Xmylo de transférer plus facilement les soldes des comptes GL (depuis son application comptable existante ou son système manuel) vers Xmylo Accounting.",
       "GSIM Account View": "Vue du compte GSIM",
       "Gap": "Écart",
       "General": "Général",
@@ -5806,7 +5787,7 @@
       "Launch a page that create new data table": "Cela lancera une page qui vous permettra de créer un nouveau tableau de données.",
       "Launch an alternative view for office hierarchy": "Cela lancera une vue alternative qui vous permettra de visualiser la hiérarchie des bureaux de votre organisation.",
       "Launch the Bulk import/Offices": "Cela lancera la page Importation groupée/Bureaux.",
-      "Learn about the Mifos Initiative and our mission": "Découvrez l'Initiative Mifos et notre mission",
+      "Learn about the Mifos Initiative and our mission": "About Xmylo Core Banking and what it covers",
       "List Account Transactions": "Répertorier les transactions du compte",
       "List Standing Instructions": "Liste des instructions permanentes",
       "List of Financial Activities and GL Account Mappings": "Liste des activités financières et mappages de comptes GL",
@@ -5886,8 +5867,8 @@
       "Mandatory": "Obligatoire",
       "Manual journal entry transactions recorded in a journal": "Opérations d'écriture de journal manuelle enregistrées dans un journal",
       "Message Gateway": "Passerelle de messages",
-      "Mifos Initiative": "Initiative Mifos®",
-      "Mifos X data-tables allow the user to add custom fields": "Les tables de données Mifos X permettent à l'utilisateur d'ajouter des champs personnalisés en plus des champs intégrés à un profil client, un compte de prêt/épargne, un groupe, un centre ou un bureau.",
+      "Mifos Initiative": "Xmylo",
+      "Mifos X data-tables allow the user to add custom fields": "Les tables de données Xmylo permettent à l'utilisateur d'ajouter des champs personnalisés en plus des champs intégrés à un profil client, un compte de prêt/épargne, un groupe, un centre ou un bureau.",
       "Migrate Opening Balances": "Migrer les soldes d'ouverture",
       "Mild": "Faible",
       "Missing required information. Please try again.": "Informations requises manquantes. Veuillez réessayer.",
@@ -5952,7 +5933,7 @@
       "Passwords": "Mots de passe",
       "Pay Charge": "Payer les frais",
       "Payment Types": "Types de paiement",
-      "Pentaho": "Mifos Reporting Plugin for Pentaho",
+      "Pentaho": "Reporting plugin for Pentaho",
       "Period Payment Rates": "Taux de paiements périodiques",
       "Periodic Accrual Accounting": "Comptabilité d'exercice périodique",
       "Personal Data": "Données personnelles",
@@ -6000,7 +5981,7 @@
       "Revert this transaction?": "Êtes-vous sûr de vouloir annuler cette transaction ?",
       "Review the transaction and recipient details below, then assign the payout.": "Vérifiez les détails de la transaction et du bénéficiaire ci-dessous, puis attribuez le versement.",
       "Roles and Permissions": "Rôles et autorisations",
-      "Roles and Permissions allow the administrator to control access": "Les rôles et autorisations permettent à l'administrateur de contrôler l'accès à Mifos en fonction des rôles attribués aux utilisateurs et des autorisations attribuées aux rôles.",
+      "Roles and Permissions allow the administrator to control access": "Les rôles et autorisations permettent à l'administrateur de contrôler l'accès à Xmylo en fonction des rôles attribués aux utilisateurs et des autorisations attribuées aux rôles.",
       "Rows": "Lignes",
       "S3 Amazon Service Configuration": "Configuration du service Amazon S3",
       "SMS": "SMS",
@@ -6022,7 +6003,7 @@
       "Scheduler Jobs can set batch jobs": "En utilisant les tâches du planificateur, vous pouvez définir des tâches par lots à exécuter à intervalles réguliers. À partir de cette page, vous pouvez planifier, modifier ou supprimer des tâches.",
       "Search": "Recherche",
       "Search Journal Entry": "Rechercher une entrée de journal",
-      "Search and assign this beneficiary to an existing Mifos client account": "Rechercher et attribuer ce bénéficiaire à un compte client Mifos existant",
+      "Search and assign this beneficiary to an existing Mifos client account": "Rechercher et attribuer ce bénéficiaire à un compte client Xmylo existant",
       "Search bar to filter fixed deposit products.": "Barre de recherche pour filtrer les produits de dépôt à terme.",
       "Search by Text": "Recherche par texte",
       "Search by user": "Recherche par l'utilisateur",
@@ -6086,7 +6067,7 @@
       "Template I am trying to use": "C'est le modèle que j'essaie d'utiliser. Es-ce bien.",
       "Templates": "Modèles",
       "Tenant": "Locataire",
-      "The Chart of Accounts - General Ledger Setup": "Le Plan Comptable - Paramétrage du Grand Livre vous permet d'organiser vos différents comptes au sein de Mifos X.",
+      "The Chart of Accounts - General Ledger Setup": "Le Plan Comptable - Paramétrage du Grand Livre vous permet d'organiser vos différents comptes au sein de Xmylo.",
       "The report request": "La demande de rapport a été envoyée et le rapport sera exporté vers le référentiel de fichiers",
       "The usage of stronger passwords": "Définir des normes pour imposer l'utilisation de mots de passe plus forts",
       "These are predefined postings": "Ce sont des publications prédéfinies",
@@ -6115,7 +6096,7 @@
       "Transactions": "Transactions",
       "Triggered": "Déclenché",
       "Two Factor Authentication": "Authentification à deux facteurs",
-      "Two types of charges—fees and penalties": "Mifos prend en charge deux types de frais : les frais et les pénalités. Des frais sont facturés pour les services, par exemple les frais d'adhésion, les frais de décaissement du prêt, les frais de retrait. Des pénalités sont imposées pour décourager les clients de s'écarter des conditions d'un produit",
+      "Two types of charges—fees and penalties": "Xmylo prend en charge deux types de frais : les frais et les pénalités. Des frais sont facturés pour les services, par exemple les frais d'adhésion, les frais de décaissement du prêt, les frais de retrait. Des pénalités sont imposées pour décourager les clients de s'écarter des conditions d'un produit",
       "Two-factor authentication configuration": "Paramètres de configuration de l'authentification à deux facteurs",
       "TXN Loans": "Transactions de prêts",
       "TXN Savings": "Transactions d'épargne",
@@ -6601,7 +6582,7 @@
       "Closed": "Clôturé",
       "Dashboard Export": "Export du tableau de bord",
       "Generated on": "Généré le",
-      "Automated export": "Ceci est un export automatique du tableau de bord global Mifos X",
+      "Automated export": "Ceci est un export automatique du tableau de bord global Xmylo",
       "Discount Fee Adjustment": "Ajustement des frais de remise",
       "Remaining discount fee available to adjust": "Frais de remise restants pouvant être ajustés",
       "Cannot precede the discount fee date": "Ne peut pas précéder la date des frais de remise",
@@ -7730,7 +7711,7 @@
       "expand": "Afficher les questions",
       "collapse": "Masquer les questions"
     },
-    "brand": "Mifos X Copilot",
+    "brand": "Xmylo Copilot",
     "currentSession": "Session actuelle",
     "newChat": "Nouvelle discussion",
     "close": "Fermer",
@@ -7755,7 +7736,7 @@
       "send": "Envoyer le message",
       "stop": "Arrêter la génération"
     },
-    "disclaimer": "Mifos X Copilot vous aide à trouver des réponses. Toute opération qui déplace de l'argent requiert toujours votre validation.",
+    "disclaimer": "Xmylo Copilot vous aide à trouver des réponses. Toute opération qui déplace de l'argent requiert toujours votre validation.",
     "nav": {
       "recentChats": "Discussions récentes",
       "chat": "Discussion",
@@ -7790,7 +7771,7 @@
       "delete": "Supprimer la conversation"
     },
     "help": {
-      "capabilitiesTitle": "Ce que Mifos X Copilot peut faire",
+      "capabilitiesTitle": "Ce que Xmylo Copilot peut faire",
       "capabilities": {
         "lookup": "Trouver un client et afficher son profil",
         "loans": "Afficher les détails d'un prêt et son échéancier",
@@ -7814,23 +7795,23 @@
       "confirmation": "Confirmation"
     },
     "confirmWarning": "Cette opération déplace de l'argent réel. Vérifiez les détails, puis confirmez.",
-    "openAssistant": "Ouvrir Mifos X Copilot",
+    "openAssistant": "Ouvrir Xmylo Copilot",
     "launcher": {
-      "working": "Mifos X Copilot traite votre demande. Ouvrir Copilot.",
-      "replying": "Mifos X Copilot répond. Ouvrir Copilot."
+      "working": "Xmylo Copilot traite votre demande. Ouvrir Copilot.",
+      "replying": "Xmylo Copilot répond. Ouvrir Copilot."
     },
     "newChatTitle": "Nouvelle conversation",
     "errors": {
       "timedOut": "L'assistant a mis trop de temps à répondre. Veuillez réessayer.",
       "invalidLength": "Le message est vide ou trop long. Veuillez le raccourcir et réessayer.",
       "injectionBlocked": "Le message ressemble à une tentative de contournement des instructions, il n'a donc pas été envoyé. Veuillez le reformuler.",
-      "streamFailed": "Mifos X Copilot est injoignable. Veuillez réessayer."
+      "streamFailed": "Xmylo Copilot est injoignable. Veuillez réessayer."
     },
     "confirm": {
       "reference": "Référence",
       "pendingAnnouncement": "Vérifiez les détails avant l'exécution de cette action."
     },
-    "assistantAvatarAlt": "Mifos X Copilot",
+    "assistantAvatarAlt": "Xmylo Copilot",
     "cardLabels": {
       "activationDate": "Date d'activation",
       "activeLoans": "Prêts actifs",
@@ -7930,12 +7911,12 @@
       "share": "Partager"
     },
     "export": {
-      "heading": "Réponse de Mifos Copilot",
+      "heading": "Réponse de Xmylo Copilot",
       "question": "Question",
       "client": "Client",
       "askedBy": "Demandé par",
-      "disclaimer": "Produit par Mifos Copilot à partir des données Fineract. Vérifiez auprès de la fiche source avant d’agir.",
-      "shareTitle": "Réponse de Mifos Copilot",
+      "disclaimer": "Produit par Xmylo Copilot à partir des données Fineract. Vérifiez auprès de la fiche source avant d’agir.",
+      "shareTitle": "Réponse de Xmylo Copilot",
       "copiedToClipboard": "Réponse et lien copiés dans le presse-papiers",
       "failed": "Le fichier n’a pas pu être produit. Veuillez réessayer.",
       "fileNameFallback": "copilot",

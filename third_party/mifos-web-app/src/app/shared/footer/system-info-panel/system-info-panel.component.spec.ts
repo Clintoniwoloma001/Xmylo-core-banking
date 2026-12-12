@@ -207,7 +207,7 @@ describe('SystemInfoPanelComponent', () => {
 
     const copied: string = copy.mock.calls[0][0];
     expect(copied.split('\n')).toEqual([
-      'Mifos X WebApp: 261110 (ed5a603)',
+      'Xmylo Staff Console: 261110 (ed5a603)',
       `Apache Fineract: ${MISSING_VALUE}`,
       'Server: https://apis.mifos.community',
       'Tenant: default',

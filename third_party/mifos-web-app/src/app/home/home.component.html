@@ -21,8 +21,7 @@
   <mat-card>
     <mat-card-header>
       <mat-card-title class="title">
-        {{ 'labels.text.Welcome' | translate }} {{ username }} {{ 'labels.text.To' | translate }}
-        {{ tenant | titlecase }}!
+        {{ 'labels.text.Welcome' | translate }} {{ username }}
       </mat-card-title>
     </mat-card-header>
 
@@ -55,10 +54,10 @@
     </mat-card-content>
 
     <img
-      mat-card-image
+      class="home-logo"
       [src]="'assets/images/' + tenant + '_home.png'"
       (error)="onImageMissing($event)"
-      alt="Mifos X"
+      alt="Xmylo"
     />
   </mat-card>
 </div>

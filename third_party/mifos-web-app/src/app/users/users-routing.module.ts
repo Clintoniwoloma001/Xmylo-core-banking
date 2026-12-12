@@ -124,7 +124,8 @@ const zitadelRoutes: Routes = [
 /**
  * Choose the correct route set according to the environment
  */
-const selectedRoutes = !environment.OIDC.oidcServerEnabled ? mifosRoutes : zitadelRoutes;
+// Xmylo: only the Fineract OIDC plugin (oidcApiUrl set) mirrors users and roles; plain Keycloak does not.
+const selectedRoutes = !(environment.OIDC.oidcServerEnabled && !!environment.OIDC.oidcApiUrl) ? mifosRoutes : zitadelRoutes;
 
 /**
  * Final routes with the shell

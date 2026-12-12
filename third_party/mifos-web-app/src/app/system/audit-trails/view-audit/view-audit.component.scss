@@ -140,8 +140,8 @@ mat-expansion-panel {
 
 .avatar,
 .badge {
-  color: var(--md-sys-color-primary, #1074b9);
-  background: color-mix(in srgb, var(--md-sys-color-primary, #1074b9) 10%, transparent);
+  color: var(--md-sys-color-primary, #2e3c9e);
+  background: color-mix(in srgb, var(--md-sys-color-primary, #2e3c9e) 10%, transparent);
 }
 
 .avatar {
@@ -188,7 +188,7 @@ mat-icon {
 }
 
 a {
-  color: var(--md-sys-color-primary, #1074b9);
+  color: var(--md-sys-color-primary, #2e3c9e);
 }
 
 .trail-id,
@@ -298,8 +298,8 @@ th {
 }
 
 .history-timeline .selected::before {
-  background: var(--md-sys-color-primary, #1074b9);
-  outline: 4px solid color-mix(in srgb, var(--md-sys-color-primary, #1074b9) 12%, transparent);
+  background: var(--md-sys-color-primary, #2e3c9e);
+  outline: 4px solid color-mix(in srgb, var(--md-sys-color-primary, #2e3c9e) 12%, transparent);
 }
 
 .history-timeline button {
@@ -348,7 +348,7 @@ th {
 }
 
 :focus-visible {
-  outline: 2px solid var(--md-sys-color-primary, #1074b9);
+  outline: 2px solid var(--md-sys-color-primary, #2e3c9e);
   outline-offset: 4px;
 }
 
@@ -412,7 +412,7 @@ th {
 }
 
 .json-key {
-  color: var(--md-sys-color-primary, #1074b9);
+  color: var(--md-sys-color-primary, #2e3c9e);
 }
 
 .json-string {

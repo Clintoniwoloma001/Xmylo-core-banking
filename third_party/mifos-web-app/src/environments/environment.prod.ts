@@ -45,7 +45,7 @@ export const environment = {
   fineractPlatformTenantIds: loadedEnv['fineractPlatformTenantIds'] || 'default',
   // For connecting to others servers running elsewhere update the base API URL
   baseApiUrls:
-    loadedEnv['fineractApiUrls'] || 'https://demo.mifos.community,https://localhost:8443,' + window.location.origin,
+    loadedEnv['fineractApiUrls'] || window.location.origin,
   // For connecting to server running elsewhere set the base API URL
   baseApiUrl:
     loadedEnv['fineractApiUrl'] ||
@@ -91,9 +91,9 @@ export const environment = {
   displayTenantSelector: loadedEnv['displayTenantSelector'] || 'true',
   /** Production mode - when true, shows minimal hero with only branding at bottom */
   productionMode: loadedEnv['productionMode'] === 'true' || loadedEnv['productionMode'] === true || false,
-  tenantLogoUrl: loadedEnv['tenantLogoUrl'] || 'assets/images/default_home.png',
-  tenantLogoUrlDark: loadedEnv['tenantLogoUrlDark'] || 'assets/images/white-mifos.png',
-  documentationBaseUrl: loadedEnv['documentationBaseUrl'] || 'https://mifosforge.jira.com/wiki',
+  tenantLogoUrl: loadedEnv['tenantLogoUrl'] || 'assets/images/xmylo-logo.svg',
+  tenantLogoUrlDark: loadedEnv['tenantLogoUrlDark'] || 'assets/images/xmylo-logo-white.svg',
+  documentationBaseUrl: loadedEnv['documentationBaseUrl'] || '',
   // Time in seconds, default 60 seconds
   waitTimeForNotifications: loadedEnv['waitTimeForNotifications'] || 60,
   // Time in seconds, default 30 seconds
@@ -105,7 +105,7 @@ export const environment = {
   },
   httpCacheEnabled: loadedEnv.httpCacheEnabled || false,
 
-  mifosInterbankTransfersApiUrl: loadedEnv['mifosInterbankTransfersApiUrl'] || 'https://apis.mifos.community',
+  mifosInterbankTransfersApiUrl: loadedEnv['mifosInterbankTransfersApiUrl'] || '',
   mifosInterbankTransfersApiProvider: loadedEnv['mifosInterbankTransfersApiProvider'] || '/vnext1',
   mifosInterbankTransfersApiVersion: loadedEnv['mifosInterbankTransfersApiVersion'] || '/v1.0',
   mifosInterbankTransfersEnabled:
@@ -184,6 +184,9 @@ export const environment = {
    * When disabled (default), shows all menus/buttons for backward compatibility
    * Set via MIFOS_PRODUCTION_MODE_ENABLE_RBAC env var
    */
+  // Savings "unified policy" screens need a Fineract plugin this deployment does not run.
+  // Off: savings products use the standard Fineract list and editor.
+  savingsPolicyEnabled: loadedEnv['savingsPolicyEnabled'] === 'true' || loadedEnv['savingsPolicyEnabled'] === true,
   productionModeEnableRBAC:
     loadedEnv['productionModeEnableRBAC'] === 'true' || loadedEnv['productionModeEnableRBAC'] === true || false,
   enableGlobalDashboard:
@@ -192,7 +195,7 @@ export const environment = {
   /** CB-ILD Credit Bureau plugin base URL */
   /** CB-ILD feature flag — set cbIldEnabled=true in env to show CB-ILD tabs */
   cbIldEnabled: loadedEnv['cbIldEnabled'] === 'true' || loadedEnv['cbIldEnabled'] === true || false,
-  pluginBaseUrl: loadedEnv['pluginBaseUrl'] || 'https://cbild.mifos.community',
+  pluginBaseUrl: loadedEnv['pluginBaseUrl'] || '',
   OIDC: {
     // Support legacy FINERACT_PLUGIN_OIDC_* variable names for backward compatibility
     oidcServerEnabled:
@@ -202,7 +205,10 @@ export const environment = {
     oidcBaseUrl: loadedEnv['oidcBaseUrl'] || loadedEnv['FINERACT_PLUGIN_OIDC_BASE_URL'] || '',
     oidcClientId: loadedEnv['oidcClientId'] || loadedEnv['FINERACT_PLUGIN_OIDC_CLIENT_ID'] || '',
     oidcApiUrl: loadedEnv['oidcApiUrl'] || loadedEnv['FINERACT_PLUGIN_OIDC_API_URL'] || '',
-    oidcFrontUrl: loadedEnv['oidcFrontUrl'] || loadedEnv['FINERACT_PLUGIN_OIDC_FRONTEND_URL'] || ''
+    oidcFrontUrl: loadedEnv['oidcFrontUrl'] || loadedEnv['FINERACT_PLUGIN_OIDC_FRONTEND_URL'] || '',
+    // Xmylo: scope and prompt for a standard provider such as Keycloak.
+    oidcScope: loadedEnv['oidcScope'] || loadedEnv['FINERACT_PLUGIN_OIDC_SCOPE'] || '',
+    oidcPrompt: loadedEnv['oidcPrompt'] || loadedEnv['FINERACT_PLUGIN_OIDC_PROMPT'] || ''
   }
 };
 

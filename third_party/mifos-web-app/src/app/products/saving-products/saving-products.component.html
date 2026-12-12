@@ -16,13 +16,13 @@
 </div>
 
 <div class="container savings-product-list">
-  <p>{{ 'SavingsProducts.PolicyNotice' | translate }}</p>
+  <p *ngIf="policyEnabled">{{ 'SavingsProducts.PolicyNotice' | translate }}</p>
   <form #filter class="filters" [formGroup]="filters" (submit)="$event.preventDefault()">
     <mat-form-field>
       <mat-label>{{ 'SavingsProducts.Search' | translate }}</mat-label>
       <input matInput formControlName="search" type="search" />
     </mat-form-field>
-    <mat-form-field>
+    <mat-form-field *ngIf="policyEnabled">
       <mat-label>{{ 'SavingsProducts.Classification' | translate }}</mat-label>
       <mat-select formControlName="classification">
         <mat-option value="">{{ 'SavingsProducts.AllClassifications' | translate }}</mat-option>

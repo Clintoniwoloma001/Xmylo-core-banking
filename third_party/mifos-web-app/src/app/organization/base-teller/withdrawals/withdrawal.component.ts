@@ -223,7 +223,8 @@ export class WithdrawalComponent implements OnInit, OnDestroy {
     return this.canReadCashAllocation && this.hasPermission('CREATE_BASE_TELLER_CASH_ALLOCATION');
   }
   get canManageUser() {
-    return !environment.OIDC.oidcServerEnabled && this.hasPermission('READ_USER') && this.hasPermission('UPDATE_USER');
+    // Xmylo: only the Fineract OIDC plugin (oidcApiUrl set) mirrors users; plain Keycloak does not.
+    return !(environment.OIDC.oidcServerEnabled && !!environment.OIDC.oidcApiUrl) && this.hasPermission('READ_USER') && this.hasPermission('UPDATE_USER');
   }
   get step() {
     return this.completed

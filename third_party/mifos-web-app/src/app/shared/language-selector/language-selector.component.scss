@@ -59,13 +59,13 @@
           .mdc-notched-outline__leading,
           .mdc-notched-outline__notch,
           .mdc-notched-outline__trailing {
-            border-color: var(--md-sys-color-primary, #1074b9);
+            border-color: var(--md-sys-color-primary, #2e3c9e);
             border-width: 2px;
           }
         }
 
         .mat-mdc-floating-label {
-          color: var(--md-sys-color-primary, #1074b9);
+          color: var(--md-sys-color-primary, #2e3c9e);
         }
       }
 
@@ -114,12 +114,12 @@
         .mdc-notched-outline__leading,
         .mdc-notched-outline__notch,
         .mdc-notched-outline__trailing {
-          border-color: var(--md-sys-color-primary, #5ba2ec);
+          border-color: var(--md-sys-color-primary, #93a0f0);
         }
       }
 
       .mat-mdc-floating-label {
-        color: var(--md-sys-color-primary, #5ba2ec);
+        color: var(--md-sys-color-primary, #93a0f0);
       }
     }
 

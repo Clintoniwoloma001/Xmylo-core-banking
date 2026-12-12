@@ -90,7 +90,12 @@
       width: 32px;
       height: 32px;
       border-radius: 50%;
+      background-color: #dfe3fb;
     }
+  }
+
+  mifosx-theme-toggle {
+    --md-icon-prefix-label-text-color: rgb(255 255 255 / 72%);
   }
 
   .ml-1 {

@@ -70,7 +70,8 @@ export class AddRoleComponent implements OnInit {
    */
   submit() {
     this.systemService.createRole(this.roleForm.value).subscribe((response: any) => {
-      if (environment.OIDC.oidcServerEnabled) {
+      // Xmylo: only the Fineract OIDC plugin (oidcApiUrl set) mirrors users and roles; plain Keycloak does not.
+      if (environment.OIDC.oidcServerEnabled && !!environment.OIDC.oidcApiUrl) {
         this.authService.createRole(response.resourceId, this.roleForm.value.name, this.roleForm.value.description);
       }
       this.router.navigate(['../'], { relativeTo: this.route });

@@ -1,21 +1,31 @@
 name: xmylo-banking
 
-version: "3.8"
-
-# Xmylo Core Banking — Mifos X / Apache Fineract local MVP demonstration.
+# Xmylo Core Banking — local stack.
 #
 # Isolated stack (project: xmylo-banking, network: xmylo-banking-net).
 # Does NOT touch any other running project, container, network or volume.
 #
 # Services:
-#   db        - PostgreSQL 16 (host port 5434) — hosts fineract_tenants + fineract_default
-#   fineract  - Apache Fineract 1.12.1 (host port 8443, HTTPS, self-signed cert)
-#   web       - Mifos X Web App (host port 4200) — staff-facing banking UI
+#   db        - PostgreSQL 16 (127.0.0.1:5434) — hosts fineract_tenants + fineract_default
+#   fineract  - Apache Fineract core banking engine (127.0.0.1:8443, HTTPS, self-signed cert)
+#   customer  - Xmylo customer internet banking   http://localhost:4200
+#   staff     - Xmylo staff / back-office console http://localhost:4201
+#   mailbox   - test mailbox for security emails  http://localhost:4202
+#   keycloak  - sign-in for staff and customers   http://localhost:4203 (password + authenticator app)
 #
-# Deviations vs the requested stack (see VERSION_LICENSE.md):
-#   * Fineract 1.16.1 requested, but it has NO published Docker image and requires
-#     Java 25 (this machine has Java 21). Deployed nearest verified compatible stable
-#     release: Fineract 1.12.1 (published image apache/fineract:1.12.1, Java 21).
+# Sign-in: both web apps send people to Keycloak, which asks for the password and a 6-digit code from an
+# authenticator app (set up with a QR code on first sign-in). Fineract trusts only Keycloak's tokens:
+# its own password login (basic auth) is off. A Keycloak user's id is the Fineract username.
+#
+# Browsers never talk to Fineract directly. The staff console's nginx proxies the Fineract
+# API. The customer app's Node server keeps each customer's Fineract session server-side and
+# only calls the self-service API (self/*), so staff endpoints are unreachable from that origin.
+#
+# Easiest: ./scripts/xmylo.sh up (builds what's missing, waits for health).
+#
+# Always pass --env-file .env.fineract.
+# Starting without it used to leave the database password empty and crash-loop Fineract;
+# the ":?" guards below now make that an immediate, readable error instead.
 #
 services:
   db:
@@ -23,22 +33,92 @@ services:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: root
-      POSTGRES_PASSWORD: "${FINERACT_DB_PASSWORD}"
+      POSTGRES_PASSWORD: "${FINERACT_DB_PASSWORD:?pass --env-file .env.fineract}"
       POSTGRES_DB: postgres
       FINERACT_DB_USER: postgres
-      FINERACT_DB_PASS: "${FINERACT_DB_PASSWORD}"
+      FINERACT_DB_PASS: "${FINERACT_DB_PASSWORD:?pass --env-file .env.fineract}"
       FINERACT_TENANTS_DB_NAME: fineract_tenants
       FINERACT_TENANT_DEFAULT_DB_NAME: fineract_default
     volumes:
       - xmylo-pgdata:/var/lib/postgresql/data
       - ./docker/postgresql/01-init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
     ports:
-      - "5434:5432"
+      - "127.0.0.1:5434:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -q -d postgres -U root"]
       interval: 5s
       timeout: 5s
       retries: 30
+    networks:
+      - xmylo-banking-net
+    restart: unless-stopped
+
+  identity-db:
+    # One-shot: creates Keycloak's database and login in the db service, then exits. Safe to re-run.
+    container_name: xmylo-identity-db-init
+    image: postgres:16-alpine
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "/identity-db.sh"]
+    environment:
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: "${FINERACT_DB_PASSWORD:?pass --env-file .env.fineract}"
+      KEYCLOAK_DB_PASSWORD: "${KEYCLOAK_DB_PASSWORD:?set KEYCLOAK_DB_PASSWORD in .env.fineract (./scripts/xmylo.sh up adds it)}"
+    volumes:
+      - ./docker/postgresql/identity-db.sh:/identity-db.sh:ro
+    networks:
+      - xmylo-banking-net
+    restart: "no"
+
+  keycloak:
+    # Sign-in for both web apps: password plus a code from an authenticator app (TOTP).
+    # The realm (clients, sign-in flows, password and lockout rules) is imported from
+    # infrastructure/keycloak/realm on first start only; later changes are made in the admin console.
+    container_name: xmylo-identity
+    image: quay.io/keycloak/keycloak:26.8.2
+    command: ["start", "--import-realm"]
+    depends_on:
+      identity-db:
+        condition: service_completed_successfully
+      mailbox:
+        condition: service_started
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: "${KEYCLOAK_DB_PASSWORD:?set KEYCLOAK_DB_PASSWORD in .env.fineract}"
+      # Browsers reach Keycloak here; tokens carry this issuer. Containers use http://keycloak:8080
+      # for the back channel (token exchange, signing keys).
+      KC_HOSTNAME: "${XMYLO_IDENTITY_URL:-http://localhost:4203}"
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      # Plain HTTP for the laptop demo only. In production terminate TLS here or at a proxy.
+      KC_HTTP_ENABLED: "true"
+      KC_HEALTH_ENABLED: "true"
+      KC_BOOTSTRAP_ADMIN_USERNAME: "${KEYCLOAK_ADMIN_USER:-admin}"
+      KC_BOOTSTRAP_ADMIN_PASSWORD: "${KEYCLOAK_ADMIN_PASSWORD:?set KEYCLOAK_ADMIN_PASSWORD in .env.fineract}"
+      JAVA_OPTS_KC_HEAP: "-Xms128m -Xmx768m"
+      # Read by the realm file on first import.
+      XMYLO_IB_URL: "${XMYLO_IB_URL:-http://localhost:4200}"
+      XMYLO_STAFF_URL: "${XMYLO_STAFF_URL:-http://localhost:4201}"
+      XMYLO_IB_CLIENT_SECRET: "${XMYLO_IB_CLIENT_SECRET:?set XMYLO_IB_CLIENT_SECRET in .env.fineract}"
+      XMYLO_OPS_CLIENT_SECRET: "${XMYLO_OPS_CLIENT_SECRET:?set XMYLO_OPS_CLIENT_SECRET in .env.fineract}"
+    volumes:
+      - ./infrastructure/keycloak/realm:/opt/keycloak/data/import:ro
+      - ./infrastructure/keycloak/themes/xmylo:/opt/keycloak/themes/xmylo:ro
+      - ./infrastructure/keycloak/themes/xmylo-staff:/opt/keycloak/themes/xmylo-staff:ro
+    # Keycloak keeps gzip copies of theme files here; a fresh tmpfs on each start means a
+    # restart is enough to publish theme changes.
+    tmpfs:
+      - /opt/keycloak/data/tmp:uid=1000,gid=0,mode=0770
+    ports:
+      - "${XMYLO_WEB_BIND:-127.0.0.1}:4203:8080"
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && r=$$(cat <&3) && [[ $$r == *UP* && $$r != *DOWN* ]]"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
     networks:
       - xmylo-banking-net
     restart: unless-stopped
@@ -49,14 +129,16 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      keycloak:
+        condition: service_healthy
     ports:
-      - "8443:8443"
+      - "127.0.0.1:8443:8443"
     environment:
       FINERACT_NODE_ID: "1"
       FINERACT_HIKARI_DRIVER_SOURCE_CLASS_NAME: org.postgresql.Driver
       FINERACT_HIKARI_JDBC_URL: jdbc:postgresql://db:5432/fineract_tenants
       FINERACT_HIKARI_USERNAME: postgres
-      FINERACT_HIKARI_PASSWORD: "${FINERACT_DB_PASSWORD}"
+      FINERACT_HIKARI_PASSWORD: "${FINERACT_DB_PASSWORD:?pass --env-file .env.fineract}"
       FINERACT_SERVER_SSL_ENABLED: "true"
       FINERACT_INSECURE_HTTP_CLIENT: "true"
       FINERACT_DEFAULT_TENANTDB_IDENTIFIER: default
@@ -65,8 +147,20 @@ services:
       FINERACT_DEFAULT_TENANTDB_HOSTNAME: db
       FINERACT_DEFAULT_TENANTDB_PORT: 5432
       FINERACT_DEFAULT_TENANTDB_UID: postgres
-      FINERACT_DEFAULT_TENANTDB_PWD: "${FINERACT_DB_PASSWORD}"
+      FINERACT_DEFAULT_TENANTDB_PWD: "${FINERACT_DB_PASSWORD:?pass --env-file .env.fineract}"
       FINERACT_DEFAULT_MASTER_PASSWORD: fineract
+      # Customer internet banking runs on Fineract's self-service API (off by default upstream).
+      FINERACT_MODULE_SELF_SERVICE_ENABLED: "true"
+      # Every API call carries a Keycloak access token (Bearer). Fineract checks its signature against
+      # Keycloak's keys, its issuer and its audience ("fineract"), then loads the Fineract user whose
+      # username equals the token's subject. Fineract's own password login is switched off.
+      FINERACT_SECURITY_BASICAUTH_ENABLED: "false"
+      FINERACT_SECURITY_OAUTH_ENABLED: "true"
+      FINERACT_SERVER_OAUTH_RESOURCE_URL: "${XMYLO_IDENTITY_URL:-http://localhost:4203}/realms/xmylo"
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/xmylo/protocol/openid-connect/certs
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_AUDIENCES: fineract
+      # Keycloak asks for the authenticator code, so Fineract's own emailed codes stay off.
+      FINERACT_SECURITY_2FA_ENABLED: "false"
       FINERACT_MANAGEMENT_ENDPOINT_WEB_EXPOSURE_INCLUDE: health,info,prometheus
       SPRING_PROFILES_ACTIVE: test,diagnostics
       JAVA_TOOL_OPTIONS: "-Xmx1G -XX:MaxRAMPercentage=80 -XX:+UseContainerSupport -XX:+UseStringDeduplication"
@@ -82,42 +176,100 @@ services:
       - xmylo-banking-net
     restart: unless-stopped
 
-  web:
-    container_name: xmylo-mifos-web
-    image: openmf/web-app:master
+  mailbox:
+    # Test mailbox: catches security emails (transfer PIN changed, fingerprint or face sign-off added)
+    # and Keycloak's emails. Local demo only; in production use a real provider.
+    container_name: xmylo-mailbox
+    image: node:22-bookworm-slim
+    command: ["node", "/srv/mailbox/mailbox.mjs"]
+    user: node
+    read_only: true
+    volumes:
+      - ./docker/mailbox:/srv/mailbox:ro
+    ports:
+      - "127.0.0.1:4202:8025"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8025/healthz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - xmylo-banking-net
+    restart: unless-stopped
+
+  customer:
+    container_name: xmylo-customer-web
+    image: xmylo/customer-web:local
+    build:
+      context: .
+      dockerfile: Dockerfile.customer
     depends_on:
+      mailbox:
+        condition: service_started
+      keycloak:
+        condition: service_healthy
       fineract:
         condition: service_healthy
     ports:
-      - "4200:80"
+      - "${XMYLO_WEB_BIND:-127.0.0.1}:4200:8080"
     environment:
-      FINERACT_API_URL: https://localhost:8443
-      FINERACT_API_URLS: https://localhost:8443
-      FINERACT_API_PROVIDER: /fineract-provider/api
-      FINERACT_API_VERSION: /v1
-      FINERACT_PLATFORM_TENANT_IDENTIFIER: default
-      MIFOS_OAUTH_SERVER_ENABLED: "false"
+      FINERACT_UPSTREAM: https://fineract:8443
+      XMYLO_TENANT: default
+      # Fineract's bundled certificate is self-signed. Turn this off once it has a real certificate.
+      FINERACT_ALLOW_SELF_SIGNED: "true"
+      # Set to true when the app is served over HTTPS, so the session cookie is only sent over TLS.
+      XMYLO_SECURE_COOKIE: "${XMYLO_SECURE_COOKIE:-false}"
+      # Where customers reach this app. Keycloak sends them back to <this>/api/auth/callback, and
+      # fingerprint / face sign-off (WebAuthn) is bound to this address.
+      XMYLO_PUBLIC_URL: "${XMYLO_IB_URL:-http://localhost:4200}"
+      XMYLO_OIDC_ISSUER: "${XMYLO_IDENTITY_URL:-http://localhost:4203}/realms/xmylo"
+      XMYLO_OIDC_INTERNAL_URL: http://keycloak:8080/realms/xmylo
+      XMYLO_OIDC_CLIENT_ID: xmylo-internet-banking
+      XMYLO_OIDC_CLIENT_SECRET: "${XMYLO_IB_CLIENT_SECRET:?set XMYLO_IB_CLIENT_SECRET in .env.fineract}"
+      # Transfer PINs are hashed with this secret mixed in; it is kept out of the PIN database on purpose.
+      XMYLO_PIN_PEPPER: "${XMYLO_PIN_PEPPER:?set XMYLO_PIN_PEPPER in .env.fineract}"
+      XMYLO_DATA_DIR: /data
+      # Security emails go to the address on the customer's record. Locally they land in the
+      # test mailbox; in production use a real provider (port 587 with starttls, or 465 with tls).
+      XMYLO_SMTP_HOST: mailbox
+      XMYLO_SMTP_PORT: "1025"
+      XMYLO_SMTP_SECURITY: none
+      XMYLO_MAIL_FROM: "Xmylo <no-reply@xmylo.test>"
+    volumes:
+      # Transfer PINs (hashed) and registered fingerprint / face sign-off keys.
+      - xmylo-customer-data:/data
     networks:
       - xmylo-banking-net
     restart: unless-stopped
 
   staff:
-    container_name: xmylo-mifos-staff
+    container_name: xmylo-staff-web
+    image: xmylo/staff-web:local
     build:
       context: .
       dockerfile: Dockerfile.staff
-    ports:
-      - "4201:80"
-    environment:
-      FINERACT_API_URL: https://localhost:8443
-      FINERACT_API_URLS: https://localhost:8443
-      FINERACT_API_PROVIDER: /fineract-provider/api
-      FINERACT_API_VERSION: /v1
-      FINERACT_PLATFORM_TENANT_IDENTIFIER: default
-      MIFOS_OAUTH_SERVER_ENABLED: "false"
+      args:
+        STAFF_BUNDLE: "${XMYLO_STAFF_BUNDLE:-builder}"
     depends_on:
+      keycloak:
+        condition: service_healthy
       fineract:
         condition: service_healthy
+    ports:
+      - "${XMYLO_WEB_BIND:-127.0.0.1}:4201:80"
+    environment:
+      FINERACT_UPSTREAM: https://fineract:8443
+      FINERACT_PLATFORM_TENANT_IDENTIFIER: default
+      # Staff sign in through Keycloak (code flow with PKCE). An empty API URL makes the console read the
+      # signed-in user from Fineract's own /userdetails.
+      FINERACT_PLUGIN_OIDC_ENABLED: "true"
+      FINERACT_PLUGIN_OIDC_BASE_URL: "${XMYLO_IDENTITY_URL:-http://localhost:4203}/realms/xmylo"
+      FINERACT_PLUGIN_OIDC_CLIENT_ID: xmylo-staff-console
+      FINERACT_PLUGIN_OIDC_API_URL: ""
+      FINERACT_PLUGIN_OIDC_FRONTEND_URL: "${XMYLO_STAFF_URL:-http://localhost:4201}"
+      FINERACT_PLUGIN_OIDC_SCOPE: openid profile email
+      # Always ask for the password and authenticator code, even inside an existing Keycloak session.
+      FINERACT_PLUGIN_OIDC_PROMPT: login
     networks:
       - xmylo-banking-net
     restart: unless-stopped
@@ -125,6 +277,7 @@ services:
 volumes:
   xmylo-pgdata:
   xmylo-fineract-logs:
+  xmylo-customer-data:
 
 networks:
   xmylo-banking-net:

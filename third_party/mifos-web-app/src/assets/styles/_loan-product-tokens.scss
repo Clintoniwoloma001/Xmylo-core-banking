@@ -47,11 +47,11 @@
  * ---------------------------------------------------------------- */
 
 @mixin accent-tokens {
-  --lp-accent: var(--brand-primary-500, #1074b9);
+  --lp-accent: var(--brand-primary-500, #2e3c9e);
 }
 
 @mixin accent-dark-tokens {
-  --lp-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+  --lp-accent: color-mix(in srgb, var(--brand-primary-100, #93a0f0) 60%, var(--mat-app-text-color, #fff));
 }
 
 /* ---------------------------------------------------------------- *
@@ -84,8 +84,8 @@
   --lp-ink: #000;
   --lp-shade: #000;
 
-  /* Brand accent. #1074b9 on #fff = 4.98:1 — AA for links, labels and fills. */
-  --lp-accent: var(--brand-primary-500, #1074b9);
+  /* Brand accent. #2e3c9e on #fff = 4.98:1 — AA for links, labels and fills. */
+  --lp-accent: var(--brand-primary-500, #2e3c9e);
   --lp-on-accent: #fff;
 
   /* Derived surfaces */
@@ -123,13 +123,13 @@
 
   /**
    * The M2 dark theme reuses palette hue 500 for primary, so the stock accent
-   * is #1074b9 on the #424242 surface — 2.02:1, effectively unreadable. Every
+   * is #2e3c9e on the #424242 surface — 2.02:1, effectively unreadable. Every
    * primary-derived affordance in this flow (stepper icons, focus outlines,
    * radios, links) inherits that problem. Lightening the dark-mode brand hue
    * toward the theme's text colour lands at ~#91bce9: 5.06:1 on the surface.
    * Derived, so a runtime brand-colour change still flows through.
    */
-  --lp-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+  --lp-accent: color-mix(in srgb, var(--brand-primary-100, #93a0f0) 60%, var(--mat-app-text-color, #fff));
 
   /* Filled accents invert in dark mode: light container, dark label. */
   --lp-on-accent: var(--mat-app-background-color, #303030);
@@ -197,7 +197,7 @@
 
   /* ---- Radio ----
      `--mat-radio-selected-icon-color` has no dark-theme override at all, so the
-     dark radio dot was rendering at the light-theme #1074b9 (2.02:1). */
+     dark radio dot was rendering at the light-theme #2e3c9e (2.02:1). */
   --mat-radio-selected-icon-color: var(--lp-accent);
   --mat-radio-selected-focus-icon-color: var(--lp-accent);
   --mat-radio-selected-hover-icon-color: var(--lp-accent);
@@ -273,7 +273,7 @@
  * element* via `.mat-mdc-raised-button.mat-primary`, and again under
  * `.dark-theme` at (0,3,0). A declaration on the element always beats one
  * inherited from an ancestor, so the token layer alone cannot reach these — in
- * dark mode they kept the light-theme #1074b9, which sits at 2.02:1 against the
+ * dark mode they kept the light-theme #2e3c9e, which sits at 2.02:1 against the
  * step panel and clashed with the now-lightened stepper icons.
  *
  * Include this from a rule whose own specificity clears (0,3,0); the call sites

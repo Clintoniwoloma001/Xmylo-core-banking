@@ -21,7 +21,7 @@
         max-width: 20rem;
         padding: 0;
         margin: 0;
-        content: url('../assets/images/white-mifos.png');
+        content: url('../assets/images/xmylo-logo-white.svg');
       }
 
       .logo-section {
@@ -192,7 +192,7 @@ body.dark-theme {
   // `.dark-theme`, and being included later it would win a tie there. Screens that supply their own
   // accent do so through `--lp-accent` on their host, so read that first and fall back to ours.
   .mat-mdc-form-field {
-    --mifosx-field-focus: #{color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 50%, var(--mat-app-text-color, #fff))};
+    --mifosx-field-focus: #{color-mix(in srgb, var(--brand-primary-100, #93a0f0) 50%, var(--mat-app-text-color, #fff))};
     --mat-form-field-filled-focus-label-text-color: var(--lp-accent, var(--mifosx-field-focus));
     --mat-form-field-filled-focus-active-indicator-color: var(--lp-accent, var(--mifosx-field-focus));
     --mat-form-field-outlined-focus-label-text-color: var(--lp-accent, var(--mifosx-field-focus));
@@ -316,9 +316,9 @@ body.dark-theme {
 
   // Home page logo styling for dark mode
   mifosx-home {
-    [src*='mifos_lg-logo.jpg'],
+    [src*='xmylo-logo.svg'],
     [src$='_home.png'] {
-      content: url('../assets/images/white-mifos.png');
+      content: url('../assets/images/xmylo-logo-white.svg');
     }
   }
 

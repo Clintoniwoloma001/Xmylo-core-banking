@@ -142,7 +142,7 @@ export class DashboardEngineComponent implements OnInit, OnChanges, OnDestroy {
       title: this.translateService.instant(widget.titleKey),
       state: this.widgetStateMap[widget.id]
     }));
-    this.dashboardExportService.exportAsCSV(widgetsData, 'mifos-dashboard');
+    this.dashboardExportService.exportAsCSV(widgetsData, 'xmylo-dashboard');
   }
 
   exportAsPDF(): void {
@@ -151,7 +151,7 @@ export class DashboardEngineComponent implements OnInit, OnChanges, OnDestroy {
       title: this.translateService.instant(widget.titleKey),
       state: this.widgetStateMap[widget.id]
     }));
-    this.dashboardExportService.exportAsPDF(widgetsData, 'mifos-dashboard');
+    this.dashboardExportService.exportAsPDF(widgetsData, 'xmylo-dashboard');
   }
 
   reloadDashboard(forceRefresh: boolean = false): void {

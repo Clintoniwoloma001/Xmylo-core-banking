@@ -30,7 +30,7 @@ mat-card {
     transition: all 0.2s ease-in-out;
 
     &:hover {
-      background-color: rgb(16 116 185 / 5%);
+      background-color: rgb(46 60 158 / 5%);
       transform: translateX(4px);
     }
 
@@ -46,7 +46,7 @@ mat-card {
       overflow: hidden;
 
       mat-icon {
-        color: var(--md-sys-color-primary, #1074b9);
+        color: var(--md-sys-color-primary, #2e3c9e);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -92,7 +92,7 @@ mat-card {
       height: 40px;
 
       &:focus-visible {
-        outline: 2px solid var(--md-sys-color-primary, #1074b9);
+        outline: 2px solid var(--md-sys-color-primary, #2e3c9e);
         outline-offset: 2px;
         border-radius: 8px;
       }
@@ -109,11 +109,11 @@ mat-card {
 
       fa-icon.rotated {
         transform: rotate(180deg);
-        color: var(--md-sys-color-primary, #1074b9);
+        color: var(--md-sys-color-primary, #2e3c9e);
       }
 
       &:hover fa-icon {
-        color: var(--md-sys-color-primary, #1074b9);
+        color: var(--md-sys-color-primary, #2e3c9e);
       }
     }
   }

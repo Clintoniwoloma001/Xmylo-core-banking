@@ -198,7 +198,7 @@ describe('diagnostics formatting', () => {
   it('should format every item on its own line', () => {
     expect(formatDiagnostics(systemInformation, { text: 'Connected', checkedAt }, userAgent)).toBe(
       [
-        'Mifos X WebApp: 261110 (ed5a603)',
+        'Xmylo Staff Console: 261110 (ed5a603)',
         'Apache Fineract: 1.17.0-SNAPSHOT (12e7559)',
         'Server: https://apis.mifos.community',
         'Tenant: default',
@@ -225,7 +225,7 @@ describe('diagnostics formatting', () => {
 
     expect(formatDiagnostics(missing, { text: 'Checking connection…', checkedAt: null }, '')).toBe(
       [
-        'Mifos X WebApp: —',
+        'Xmylo Staff Console: —',
         'Apache Fineract: —',
         'Server: —',
         'Tenant: —',

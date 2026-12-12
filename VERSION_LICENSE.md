@@ -6,14 +6,16 @@
 |---|---|---|---|
 | Apache Fineract (backend) | 1.12.1 | `apache/fineract:1.12.1` — https://github.com/apache/fineract (tag `1.12.1`) | Apache Licence 2.0 |
 | PostgreSQL | 16 (alpine) | `postgres:16-alpine` | PostgreSQL Licence |
-| Mifos X Web App (staff UI) | master | `openmf/web-app:master` — https://github.com/openMF/web-app | Mozilla Public Licence v2.0 |
+| Keycloak (sign-in) | 26.8.2 | `quay.io/keycloak/keycloak:26.8.2`; Xmylo realm and themes in `infrastructure/keycloak` | Apache Licence 2.0; the themes bundle Reddit Sans and Bricolage Grotesque (OFL-1.1, licence files next to the fonts) |
+| Xmylo staff console | Mifos X web app, commit e9d7a7e (Angular 20.3) | vendored in `third_party/mifos-web-app` from https://github.com/openMF/web-app, rebranded | Mozilla Public Licence v2.0 (licence text shipped in the image at `/licenses/staff-console-MPL-2.0.txt`) |
+| Xmylo internet banking | 1.0.0 | `apps/customer-web` (React 19, Vite 8, Node 22), written for Xmylo | Xmylo; npm dependencies under their own licences (MIT and OFL-1.1 for the fonts) |
 
 ## Host toolchain
 
 - Docker: 29.10.1
 - Docker Compose: v5.8.1
 - Java: 21.0.13.1 (Homebrew)
-- Node.js: v26.9.0 / npm 11.19.1 (not used; web app runs from published image)
+- Node.js: v26.9.0 / npm 11.19.1 (builds the staff console on the host; the images use Node 22)
 
 ## Deviation from requested stack
 
@@ -28,9 +30,12 @@ Nearest verified compatible stable release deployed instead: **Apache Fineract 1
 - Tenant identifier: `default`
 - Default tenant database: `fineract_default`
 - Tenants database: `fineract_tenants`
-- Default staff login: `mifos` / `password`
+- Fineract bootstrap admin: renamed from `mifos` to `xmylo` by `./scripts/xmylo.sh up`; password from `FINERACT_ADMIN_PASSWORD` (4 digits, on request: weak, replace before sharing the stack).
+- Sign-in: Keycloak realm `xmylo`, password plus authenticator-app code for everyone. Fineract accepts only Keycloak tokens (basic auth off). Scripts use the `xmylo-ops` client and Fineract user.
+- Demo staff and customer logins: `scripts/demo/demo-data.mjs` (print with `./scripts/xmylo.sh logins`)
+- Self-service (internet banking) module: enabled. Fineract marks it as not safe for production.
 - Fineract master password: `fineract`
 
 ## Databases created at init
 
-`fineract_tenants`, `fineract_default` — owned/granted to DB user `postgres`.
+`fineract_tenants`, `fineract_default` — owned/granted to DB user `postgres`. `keycloak` — owned by DB user `keycloak` (created by the one-shot `identity-db` service).

@@ -1,37 +1,64 @@
-FROM node:20-alpine
+# Xmylo staff console: Angular build served by nginx, with the Fineract API on the same origin.
+#
+# STAFF_BUNDLE picks where the compiled web app comes from:
+#   builder  (default)  compile it in this image. Needs about 4 GB of memory free in Docker.
+#   prebuilt            use third_party/mifos-web-app/dist, already compiled on the host.
+#                       Quicker, and keeps Docker memory free for the bank. Set XMYLO_STAFF_BUNDLE=prebuilt.
+ARG STAFF_BUNDLE=builder
 
-WORKDIR /app/mifos-web-app
+FROM node:22-bookworm-slim AS builder
 
-COPY third_party/mifos-web-app/package.json third_party/mifos-web-app/package-lock.json* ./
-RUN npm ci --ignore-scripts
+WORKDIR /app
+ENV CYPRESS_INSTALL_BINARY=0 \
+    PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 \
+    NG_CLI_ANALYTICS=false \
+    NODE_OPTIONS=--max-old-space-size=4096
 
+COPY third_party/mifos-web-app/package.json third_party/mifos-web-app/package-lock.json ./
+RUN npm ci --ignore-scripts --no-audit --no-fund
+
+COPY third_party/mifos-web-app/angular.json third_party/mifos-web-app/tsconfig*.json third_party/mifos-web-app/tailwind.config.js ./
 COPY third_party/mifos-web-app/src ./src
-COPY third_party/mifos-web-app/angular.json ./
-COPY third_party/mifos-web-app/tsconfig*.json ./
+RUN npx ng build --configuration production && mv dist/web-app/browser /bundle
 
-RUN npx ng build --configuration production
+FROM scratch AS prebuilt
+COPY third_party/mifos-web-app/dist/web-app/browser /bundle
 
-FROM nginx:alpine
+FROM ${STAFF_BUNDLE} AS bundle
 
-COPY --from=builder /app/dist/web-app /usr/share/nginx/html
+FROM nginx:1.29-alpine
 
-ENV MIFOS_DEFAULT_LANGUAGE=en-US
-ENV MIFOS_SUPPORTED_LANGUAGES=en-US,en
-ENV FINERACT_API_URL=https://localhost:8443
-ENV FINERACT_API_URLS=https://localhost:8443
-ENV FINERACT_API_PROVIDER=/fineract-provider/api
-ENV FINERACT_API_VERSION=/v1
-ENV FINERACT_PLATFORM_TENANT_IDENTIFIER=default
-ENV MIFOS_OAUTH_SERVER_ENABLED=false
-ENV MIFOS_DEFAULT_CHAR_DELIMITER=,
-ENV MIFOS_X_VERSION=1.0.0
+# PDF.js loads its worker as an ES module; nginx otherwise serves .mjs as octet-stream.
+RUN sed -i 's#application/javascript[[:space:]]*js;#application/javascript js mjs;#' /etc/nginx/mime.types
 
-RUN sed -i 's|<title>Mifos X</title>|<title>Xmylo Core Banking - Nigerian Microfinance Bank</title>|g' /usr/share/nginx/html/index.html
+COPY --from=bundle /bundle /usr/share/nginx/html
+COPY third_party/mifos-web-app/LICENSE /usr/share/nginx/html/licenses/staff-console-MPL-2.0.txt
+COPY nginx-staff.conf /etc/nginx/templates/default.conf.template
+COPY docker/nginx/40-staff-env.sh /docker-entrypoint.d/40-staff-env.sh
+RUN chmod +x /docker-entrypoint.d/40-staff-env.sh
 
-COPY third_party/mifos-web-app/src/favicon.ico /usr/share/nginx/html
-COPY third_party/mifos-web-app/src/apple-touch-icon.png /usr/share/nginx/html
+# The web app calls its own origin (empty FINERACT_API_URL); nginx forwards to FINERACT_UPSTREAM.
+# The MIFOS_* names are the upstream web app's configuration keys, so they stay as they are.
+ENV FINERACT_UPSTREAM=https://fineract:8443 \
+    FINERACT_API_URL= \
+    FINERACT_API_URLS= \
+    FINERACT_API_PROVIDER=/fineract-provider/api \
+    FINERACT_API_VERSION=/v1 \
+    FINERACT_PLATFORM_TENANT_IDENTIFIER=default \
+    FINERACT_PLATFORM_TENANTS_IDENTIFIER=default \
+    MIFOS_DEFAULT_LANGUAGE=en-US \
+    MIFOS_SUPPORTED_LANGUAGES=en-US \
+    MIFOS_DEFAULT_CHAR_DELIMITER=, \
+    MIFOS_OAUTH_SERVER_ENABLED=false \
+    MIFOS_ALLOW_SERVER_SWITCH_SELECTOR=false \
+    MIFOS_DISPLAY_TENANT_SELECTOR=false \
+    MIFOS_DISPLAY_BACKEND_INFO=false \
+    MIFOS_INTERBANK_TRANSFERS_ENABLED=false \
+    MIFOS_REMITTANCE_ENABLED=false \
+    MIFOS_PRODUCTION_MODE_ENABLE_RBAC=true \
+    MIFOS_SESSION_IDLE_TIMEOUT=900000 \
+    SAVINGS_POLICY_ENABLED=false
 
+EXPOSE 80
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD nginx -t || exit 1
-
-CMD ["nginx", "-g", "daemon off;"]
+  CMD wget -qO /dev/null http://127.0.0.1/ || exit 1

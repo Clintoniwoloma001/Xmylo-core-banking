@@ -921,7 +921,7 @@
       "reason": "Priežastis"
     }
   },
-  "APP_NAME": "Mifos® X WebApp",
+  "APP_NAME": "Xmylo Core Banking",
   "Logged in as": "prisijungęs kaip",
   "Remember me": "Prisimink mane",
   "errors": {
@@ -1310,6 +1310,10 @@
       "callbackError": {
         "type": "Autentifikacijos klaida",
         "message": "Autentifikacijos metu įvyko klaida. Bandykite dar kartą."
+      },
+      "notStaff": {
+        "type": "Authentication Failed",
+        "message": "This login is for internet banking. Staff accounts only."
       }
     },
     "hooks": {
@@ -1497,10 +1501,10 @@
       "noHolidays": "Šiuo laikotarpiu artėjančių švenčių nėra.",
       "pendingHoliday": "Laukiama aktyvinimo"
     },
-    "Mifos Reporting Plugin for Eclipse Birt": "Mifos Reporting Plugin for Eclipse Birt",
+    "Mifos Reporting Plugin for Eclipse Birt": "Reporting plugin for Eclipse BIRT",
     "version": {
       "Tenant": "Nuomininkas",
-      "Mifos WebApp": "Mifos® WebApp",
+      "Mifos WebApp": "Xmylo Staff Console",
       "Apache Fineract": "Apache Fineract®",
       "Tenant ID": "Nuomininko ID",
       "Server": "Serveris",
@@ -1512,38 +1516,12 @@
       "Fineract": "Fineract"
     },
     "licensing": {
-      "Apache Fineract Description": "<a href=\"https://fineract.apache.org/\" target=\"_blank\" rel=\"noopener noreferrer\">Apache Fineract</a> platforma yra licencijuota pagal <a href=\"https://www.apache.org/licenses/LICENSE-2.0\" target=\"_blank\" rel=\"noopener noreferrer\">Apache licenciją, 2.0 versiją</a>. \"Mifos\" iniciatyva buvo varomoji jėga už Apache Fineract, paleidusi ją kaip Mifos X 2011 m. ir prisidėdama prie Apache 2016 m., o 2017 m. ji tapo aukščiausio lygio Apache Software Foundation projektu.",
-      "Mifos X Distribution": "Atvirojo kodo Mifos X platinimas, veiksmo Apache Fineract (įskaitant žiniatinklio programas, mobiliąsias programas ir verslo žinių variklį), yra licencijuotas pagal <a href=\"https://www.mozilla.org/en-US/MPL/2.0/\" target=\"_blank\" rel=\"noopener noreferrer\">Mozilla viešąją licenciją, v2.0</a>.",
-      "Legacy Codebase": "Mūsų senesnė kodo bazė (Mifos 2) yra valdoma pagal <a href=\"https://www.apache.org/licenses/LICENSE-2.0\" target=\"_blank\" rel=\"noopener noreferrer\">Apache 2.0 licenciją</a>. Prašome perskaityti toliau pateiktą informaciją, kad sužinotumėte, kaip tinkamai laikytis licencijos sąlygų.",
-      "How to License Code": "<a href=\"https://mifosforge.jira.com/wiki/spaces/RES/pages/174456833/How+to+properly+license+Mifos+code+that+you+are+contributing\" target=\"_blank\" rel=\"noopener noreferrer\">Kaip tinkamai licencijuoti Mifos kodą, kurį prisidedate.</a>",
-      "Contributor Agreement": "<a href=\"https://mifos.org/resources/community/contributor-agreement/\" target=\"_blank\" rel=\"noopener noreferrer\">Mifos prisidėjimo sutartis</a>",
-      "License FAQs": "Poveikis, ką tai reiškia modifikuojant šaltinio kodą, galima rasti <a href=\"https://www.apache.org/foundation/license-faq.html\" target=\"_blank\" rel=\"noopener noreferrer\">Apache licencijos DUK</a>",
-      "Adding External Software": "Svarstymai, į kuriuos reikia atsižvelgti, kai <a href=\"https://mifosforge.jira.com/wiki/spaces/RES/pages/174456843/Adding+External+Software+to+Mifos\" target=\"_blank\" rel=\"noopener noreferrer\">pridėti išorinę programinę įrangą prie Mifos</a>.",
-      "Code of Conduct": "Mifos <a href=\"https://mifos.org/resources/community/code-of-conduct/\" target=\"_blank\" rel=\"noopener noreferrer\">elgesio kodeksas</a>, kurį reikia laikytis bendradarbiaujant bendruomenėje."
+      "Apache Fineract Description": "The core banking engine is <a href=\"https://fineract.apache.org/\" target=\"_blank\" rel=\"noopener noreferrer\">Apache Fineract</a>, licensed under the <a href=\"https://www.apache.org/licenses/LICENSE-2.0\" target=\"_blank\" rel=\"noopener noreferrer\">Apache License, Version 2.0</a>.",
+      "Mifos X Distribution": "This staff console is a modified version of the open-source <a href=\"https://github.com/openMF/web-app\" target=\"_blank\" rel=\"noopener noreferrer\">openMF web-app</a>, copyright the Mifos Initiative, licensed under the <a href=\"https://www.mozilla.org/en-US/MPL/2.0/\" target=\"_blank\" rel=\"noopener noreferrer\">Mozilla Public License, v2.0</a>."
     },
     "aboutUs": {
-      "Introduction": "\\\"Mifos\\\" iniciatyva yra 501(c)(3) ne pelno organizacija ir pasauline kurejų, finansų institucijų ir socialinių verslininkų bendruomene. Tikime, kad prieiga prie finansinių paslaugų yra pagrindinė žmogaus teise, tačiau milijardai žmonių vis dar yra atskirti nuo formalios finansų sistemos.",
-      "Platform Description": "Mes užpildome šią spragą teikdami <a href=\"https://mifos.org\" target=\"_blank\" rel=\"noopener noreferrer\">Mifos X platformą</a>—pasaulyje pirmaujančią atvirojo kodo pagrindinę bankininkystės sistemą. Padarydami įmonės lygio bankininkystės technologiją nemokamą ir prieinamą, sumažiname patekimo barjerus Mikrofinansų institucijoms (MFI), Fintech įmonėms ir NVO, leisdami joms plėsti savo poveikį ir efektyviai aptarnauti \\\"paskutinę mylią\\\".",
-      "Mission": "Paspartinti finansinę įtrauktį katalizuojant atvirojo kodo technologijų, bendruomenės ir žinių dalijimosi ekosistemą.",
-      "Vision": "Pasaulis, kuriame kiekvienas asmuo ir smulkus verslas turi prieigą prie finansinių priemonių, reikalingų klestėti, nepriklausomai nuo jų vietos ar pajamų lygio.",
-      "Why Open Source": "Pasirinkome atvirojo kodo modelį, nes tikime, kad finansinė infrastruktūra turėtų būti:",
-      "Transparent": "Skaidrus",
-      "Transparent Description": "Jokių paslėptų mokesčių ar neskaidrių algoritmų.",
-      "Affordable": "Prieinamas",
-      "Affordable Description": "Licencijavimo kaštų pašalinimas leidžia partneriams daugiau investuoti į savo klientus.",
-      "Innovative": "Novatoriškas",
-      "Innovative Description": "Pasaulinė kūrėjų bendruomenė užtikrina, kad platforma vystosi greičiau nei bet kuris atskiras tiekėjas galėtų valdyti.",
-      "Secure": "Saugus",
-      "Secure Description": "Su akimis, nukreiptomis į kodą iš viso pasaulio, saugumas ir stabilumas yra svarbiausias prioritetas.",
-      "Ecosystem Introduction": "\\\"Mifos\\\" iniciatyva yra platformos globėja, tačiau tikroji magija vyksta ekosistemoje:",
-      "The Mifos X Platform": "Mifos X platforma",
-      "Platform Role": "Patikimas pagrindinis bankininkystės variklis.",
-      "The Community": "Bendruomene",
-      "Community Role": "Šimtai kūrėjų ir diegėjų, prisidedančių kodu, vertimais ir palaikymu.",
-      "Certified Partners": "Sertifikuoti partneriai",
-      "Partners Role": "Pasaulinis diegimo partnerių tinklas, kurie pritaiko ir diegia Mifos vietinėms institucijoms.",
-      "The Foundation": "Fondas",
-      "Foundation Role": "Ne pelno organizacija, užtikrinanti ilgalaikį projekto tvarumą ir valdymą."
+      "Introduction": "Xmylo Core Banking is the system your institution uses to run its day-to-day banking.",
+      "Platform Description": "Staff use this console to manage customers, savings, loans, branches, approvals and the general ledger. Customers see the same accounts through Xmylo internet banking."
     },
     "accounting": {
       "Accrual (periodic)": "Kaupiamasis (periodinis)",
@@ -2365,7 +2343,7 @@
       "Assets": "Turtas",
       "Assets / Liability": "Turtas / įsipareigojimai",
       "Assign Payout": "Priskirti išmoką",
-      "Assign to Mifos Client": "Priskirti Mifos klientui",
+      "Assign to Mifos Client": "Priskirti Xmylo klientui",
       "Audit Trails": "Audito takai",
       "Average Gap": "Vidutinis Skirtumas",
       "Balance": "Balansas",
@@ -2413,7 +2391,7 @@
       "Configure Fund Sources for Payment Channels": "Konfigūruokite mokėjimo kanalų lėšų šaltinius",
       "Configure Maker Checker Tasks": "Konfigūruokite Maker Checker užduotis",
       "Configure Maker-Checker Tasks": "Konfigūruokite Maker-Checker užduotis",
-      "Configure Mifos Organization Needs": "Šis vadovas padės sukonfigūruoti „Mifos“ pagal jūsų organizacijos poreikius.",
+      "Configure Mifos Organization Needs": "Šis vadovas padės sukonfigūruoti „Xmylo“ pagal jūsų organizacijos poreikius.",
       "Confirm Payment": "Patvirtinti mokėjimą",
       "Confirm Payout": "Patvirtinti išmoką",
       "Confirm Transaction Details": "Patvirtinti sandorio detales",
@@ -2543,7 +2521,7 @@
       "Last Active": "Paskutinis aktyvus",
       "Liabilities": "Įsipareigojimai",
       "List of Users with their details": "Vartotojų sąrašas su jų duomenimis",
-      "List of all codes in the Mifos system": "Visų kodų, esančių jūsų organizacijos Mifos® sistemoje, sąrašas.",
+      "List of all codes in the Mifos system": "Visų kodų, esančių jūsų organizacijos Xmylo sistemoje, sąrašas.",
       "List of all currently available data tables": "Visų šiuo metu turimų duomenų lentelių sąrašas.",
       "List of all currently available reports": "Visų šiuo metu galimų ataskaitų sąrašas. Norėdami gauti daugiau informacijos, spustelėkite",
       "List of all maker checker tasks": "Visų gamintojų tikrintojo užduočių sąrašas. Norėdami gauti daugiau informacijos, spustelėkite",
@@ -2808,7 +2786,7 @@
       "View Transaction": "Peržiūrėti Operaciją",
       "View Transfer": "Peržiūrėti Pavedimą",
       "Waive Charge": "Atsisakyti mokesčio",
-      "Welcome to Mifos": "Sveiki atvykę į Mifos®",
+      "Welcome to Mifos": "Sveiki atvykę į Xmylo",
       "Why Open Source": "Kodėl atvirasis kodas",
       "Withdraw Money From Saving Account": "Išimkite pinigus iš taupomosios sąskaitos",
       "Withhold Tax": "Išskaičiuoti mokestį",
@@ -2958,6 +2936,7 @@
       "Session": "Sesija"
     },
     "inputs": {
+      "Indigo": "Indigo",
       "Search by name or GL code": "Ieškoti pagal pavadinimą arba DK kodą",
       "Usage": "Naudojimas",
       "Header": "Suvestinė",
@@ -5349,6 +5328,8 @@
       "Remove tenant": "Pašalinti {{identifier}} registro įrašą — jo duomenų bazė lieka nepaliesta ir jokie nuomininko duomenys nėra ištrinami"
     },
     "text": {
+      "Staff sign in": "Staff sign in",
+      "Staff console tagline": "Customers, accounts, loans and the general ledger, in one place.",
       "Manage offices description": "Jūsų organizacijos skyriai ir jų pavaldumas.",
       "Showing offices of total": "Rodoma skyrių: {{shown}} iš {{total}}",
       "No offices match the search": "Paieškos neatitinka nė vienas skyrius.",
@@ -5455,7 +5436,7 @@
       "Accounting": "Apskaita",
       "Accounting Closures": "Buhalterinės apskaitos uždarymas",
       "Accounting Rules": "Buhalterinės apskaitos taisyklės",
-      "Accounting to journal entries": "„Mifos X“ galite uždaryti žurnalo įrašų apskaitą. Uždarymas gali būti taikomas visoms šakoms arba kiekvienai šakai atskirai. Organizacijoms svarbu periodiškai uždaryti apskaitą, kad būtų išvengta sandorių, turinčių įtakos apskaitos knygoms.",
+      "Accounting to journal entries": "„Xmylo“ galite uždaryti žurnalo įrašų apskaitą. Uždarymas gali būti taikomas visoms šakoms arba kiekvienai šakai atskirai. Organizacijoms svarbu periodiškai uždaryti apskaitą, kad būtų išvengta sandorių, turinčių įtakos apskaitos knygoms.",
       "Accounts linked to Financial Activities": "Sąskaitos, susietos su finansine veikla, yra susietos sąskaitos, reikalingos sistemos generuojančiai apskaitos operacijai atlikti.",
       "Accrues income, expenses and liabilities": "Pajamas, išlaidas ir įsipareigojimus kaupia nurodytą dieną",
       "Activated": "Aktyvuota",
@@ -5501,7 +5482,7 @@
       "Audit Trails": "Audito takai",
       "Audit logs of all the activities": "Audito žurnalus apie visas veiklas, tokias kaip kliento kūrimas, paskolų išmokėjimas ir kt",
       "available": "prieinama",
-      "BIRT": "Mifos Reporting Plugin for Eclipse Birt",
+      "BIRT": "Reporting plugin for Eclipse BIRT",
       "Balances": "Balansai",
       "Bar": "Baras",
       "Breach Configurations": "Pažeidimų Konfigūracijos",
@@ -5556,7 +5537,7 @@
       "Committee": "komitetas",
       "Compliant": "Atitinka",
       "Configurations": "Konfigūracijos",
-      "Configurations page allows you to further customize": "Puslapyje Konfigūracijos galite toliau tinkinti, kaip jūsų organizacija naudoja „Mifos“ sistemą.",
+      "Configurations page allows you to further customize": "Puslapyje Konfigūracijos galite toliau tinkinti, kaip jūsų organizacija naudoja „Xmylo“ sistemą.",
       "Configure Maker Checker Tasks": "Konfigūruokite Maker Checker užduotis",
       "Copy": "Kopijuoti",
       "Copy Account Number": "Nukopijuokite sąskaitos numerį",
@@ -5648,7 +5629,7 @@
       "Define or modify Maker Checker tasks": "Apibrėžkite arba pakeiskite Maker Checker užduotis",
       "Define or modify entity to entity mappings": "Apibrėžkite arba pakeiskite objektą į objektų susiejimą",
       "Define or modify roles and associated permissions": "Apibrėžkite arba keiskite vaidmenis ir susijusius leidimus",
-      "Define what currencies interactions within the Mifos X system": "Šioje skiltyje organizacija gali apibrėžti, kokios valiutos bus naudojamos sąveikaujant Mifos X sistemoje.",
+      "Define what currencies interactions within the Mifos X system": "Šioje skiltyje organizacija gali apibrėžti, kokios valiutos bus naudojamos sąveikaujant Xmylo sistemoje.",
       "Defines rules for taking multiple rules": "Apibrėžia kelių taisyklių priėmimo taisykles",
       "Delete clients signature": "Ar tikrai norite ištrinti šį kliento parašą?",
       "Delinquency Buckets": "Nusikaltimų kaušeliai",
@@ -5674,7 +5655,7 @@
       "Download share accounts template and upload share account excel files": "Atsisiųskite bendrinimo paskyrų šabloną ir įkelkite bendrinimo paskyros „Excel“ failus",
       "Download, Upload Offices Template": "Atsisiųskite, įkelkite biurų šabloną",
       "Dropdown self service user administrative portal": "Išskleidžiamasis meniu suteikia prieigą prie savitarnos vartotojo administravimo portalo, programos konfigūracijos ir užduočių valdymo.",
-      "Dropdown system reports": "Išskleidžiamasis meniu suteikia prieigą prie visų tipų sistemos ataskaitų, įskaitant numatytąsias ataskaitas, kurias teikia Mifos, ir sistemos ataskaitas, kurias parengs organizacija.",
+      "Dropdown system reports": "Išskleidžiamasis meniu suteikia prieigą prie visų tipų sistemos ataskaitų, įskaitant numatytąsias ataskaitas, kurias teikia Xmylo, ir sistemos ataskaitas, kurias parengs organizacija.",
       "Easy way to reassign all the loan": "Lengvas būdas perkelti visą paskolą iš vieno LO į kitą LO",
       "Edit": "Redaguoti",
       "Edit Account Number Preference": "Redaguoti sąskaitos numerio nuostatą",
@@ -5781,7 +5762,7 @@
       "Fund": "Fondas",
       "Fund Mapping": "Fondo planavimas",
       "Funds are associated with loans": "Lėšos yra susijusios su paskolomis",
-      "GLAccount Balances Application": "Taip organizacijai, norinčiai pereiti prie „Mifos“, lengviau perkelti GL sąskaitų likučius (iš esamos apskaitos programos ar rankinės sistemos) į „Mifos X Accounting“.",
+      "GLAccount Balances Application": "Taip organizacijai, norinčiai pereiti prie „Xmylo“, lengviau perkelti GL sąskaitų likučius (iš esamos apskaitos programos ar rankinės sistemos) į „Xmylo Accounting“.",
       "GSIM Account View": "GSIM paskyros vaizdas",
       "Gap": "Skirtumas",
       "General": "Generolas",
@@ -5806,7 +5787,7 @@
       "Launch a page that create new data table": "Bus paleistas puslapis, kuriame galėsite sukurti naują duomenų lentelę.",
       "Launch an alternative view for office hierarchy": "Bus paleistas alternatyvus rodinys, leidžiantis peržiūrėti jūsų organizacijos biuro hierarchiją.",
       "Launch the Bulk import/Offices": "Bus paleistas masinio importavimo / biurų puslapis.",
-      "Learn about the Mifos Initiative and our mission": "Sužinokite apie Mifos iniciatyvą ir mūsų misiją",
+      "Learn about the Mifos Initiative and our mission": "About Xmylo Core Banking and what it covers",
       "List Account Transactions": "Išvardykite sąskaitos operacijas",
       "List Standing Instructions": "Išvardykite nuolatines instrukcijas",
       "List of Financial Activities and GL Account Mappings": "Finansinės veiklos sąrašas ir GL sąskaitų atvaizdai",
@@ -5886,8 +5867,8 @@
       "Mandatory": "Privaloma",
       "Manual journal entry transactions recorded in a journal": "Neautomatinio žurnalo įrašymo operacijos, įrašytos į žurnalą",
       "Message Gateway": "Pranešimų vartai",
-      "Mifos Initiative": "Mifos® iniciatyva",
-      "Mifos X data-tables allow the user to add custom fields": "„Mifos X“ duomenų lentelės leidžia vartotojui pridėti pasirinktinius laukus be įtaisytųjų laukų prie kliento profilio, paskolos / taupymo sąskaitos, grupės, centro ar biuro.",
+      "Mifos Initiative": "Xmylo",
+      "Mifos X data-tables allow the user to add custom fields": "„Xmylo“ duomenų lentelės leidžia vartotojui pridėti pasirinktinius laukus be įtaisytųjų laukų prie kliento profilio, paskolos / taupymo sąskaitos, grupės, centro ar biuro.",
       "Migrate Opening Balances": "Perkelkite atidarymo balansus",
       "Mild": "Lengvas",
       "Missing required information. Please try again.": "Trūksta privalomos informacijos. Bandykite dar kartą.",
@@ -5952,7 +5933,7 @@
       "Passwords": "Slaptažodžiai",
       "Pay Charge": "Mokėti mokestį",
       "Payment Types": "Mokėjimo tipai",
-      "Pentaho": "Mifos Reporting Plugin for Pentaho",
+      "Pentaho": "Reporting plugin for Pentaho",
       "Period Payment Rates": "Laikotarpio mokėjimo normos",
       "Periodic Accrual Accounting": "Periodinė kaupimo apskaita",
       "Personal Data": "Asmens duomenys",
@@ -6000,7 +5981,7 @@
       "Revert this transaction?": "Ar tikrai norite atšaukti šią operaciją?",
       "Review the transaction and recipient details below, then assign the payout.": "Peržiūrėkite sandorio ir gavėjo informaciją žemiau, tada priskirkite išmoką.",
       "Roles and Permissions": "Vaidmenys ir leidimai",
-      "Roles and Permissions allow the administrator to control access": "Vaidmenys ir leidimai leidžia administratoriui valdyti prieigą prie „Mifos“ pagal tai, kokie vaidmenys priskirti vartotojams ir kokie leidimai priskirti vaidmenims.",
+      "Roles and Permissions allow the administrator to control access": "Vaidmenys ir leidimai leidžia administratoriui valdyti prieigą prie „Xmylo“ pagal tai, kokie vaidmenys priskirti vartotojams ir kokie leidimai priskirti vaidmenims.",
       "Rows": "Eilutės",
       "S3 Amazon Service Configuration": "S3 Amazon paslaugos konfigūracija",
       "SMS": "trumpoji žinutė",
@@ -6022,7 +6003,7 @@
       "Scheduler Jobs can set batch jobs": "Naudodami planuoklio užduotis galite nustatyti, kad paketinės užduotys būtų atliekamos reguliariais intervalais. Šiame puslapyje galite planuoti, keisti arba ištrinti darbus.",
       "Search": "Paieška",
       "Search Journal Entry": "Ieškoti žurnalo įrašo",
-      "Search and assign this beneficiary to an existing Mifos client account": "Ieškokite ir priskirkite šį gavėją esamai Mifos kliento paskyrai",
+      "Search and assign this beneficiary to an existing Mifos client account": "Ieškokite ir priskirkite šį gavėją esamai Xmylo kliento paskyrai",
       "Search bar to filter fixed deposit products.": "Paieškos juosta, skirta filtruoti fiksuoto indėlio produktus.",
       "Search by Text": "Ieškoti pagal tekstą",
       "Search by user": "Ieškokite vartotojo",
@@ -6086,7 +6067,7 @@
       "Template I am trying to use": "Tai yra šablonas, kurį bandau naudoti. Ar tai gerai.",
       "Templates": "Šablonai",
       "Tenant": "Nuomininkas",
-      "The Chart of Accounts - General Ledger Setup": "Sąskaitų planas – Didžiosios knygos sąranka leidžia tvarkyti įvairias sąskaitas „Mifos X“.",
+      "The Chart of Accounts - General Ledger Setup": "Sąskaitų planas – Didžiosios knygos sąranka leidžia tvarkyti įvairias sąskaitas „Xmylo“.",
       "The report request": "Ataskaitos užklausa išsiųsta ir ataskaita bus eksportuota į failų saugyklą",
       "The usage of stronger passwords": "Apibrėžkite stipresnių slaptažodžių naudojimo standartus",
       "These are predefined postings": "Tai yra iš anksto nustatyti skelbimai",
@@ -6115,7 +6096,7 @@
       "Transactions": "Sandoriai",
       "Triggered": "Suaktyvinta",
       "Two Factor Authentication": "Dviejų faktorių autentifikavimas",
-      "Two types of charges—fees and penalties": "„Mifos“ palaiko dviejų tipų mokesčius – mokesčius ir baudas. Mokesčiai imami už paslaugas, pavyzdžiui, nario mokesčiai, paskolos išmokėjimo mokesčiai, išėmimo mokesčiai. Baudos taikomos siekiant atgrasyti klientus nuo nukrypimo nuo produkto sąlygų",
+      "Two types of charges—fees and penalties": "„Xmylo“ palaiko dviejų tipų mokesčius – mokesčius ir baudas. Mokesčiai imami už paslaugas, pavyzdžiui, nario mokesčiai, paskolos išmokėjimo mokesčiai, išėmimo mokesčiai. Baudos taikomos siekiant atgrasyti klientus nuo nukrypimo nuo produkto sąlygų",
       "Two-factor authentication configuration": "Dviejų veiksnių autentifikavimo konfigūracijos nustatymai",
       "TXN Loans": "Paskolų sandoriai",
       "TXN Savings": "Taupymo sandoriai",
@@ -6601,7 +6582,7 @@
       "Closed": "Uždaryta",
       "Dashboard Export": "Skydelio eksportas",
       "Generated on": "Sugeneruota",
-      "Automated export": "Tai automatinis eksportas iš „Mifos X“ visuotinio skydelio",
+      "Automated export": "Tai automatinis eksportas iš „Xmylo“ visuotinio skydelio",
       "Discount Fee Adjustment": "Nuolaidos mokesčio koregavimas",
       "Remaining discount fee available to adjust": "Likęs nuolaidos mokestis, kurį galima koreguoti",
       "Cannot precede the discount fee date": "Negali būti ankstesnė nei nuolaidos mokesčio data",
@@ -7730,7 +7711,7 @@
       "expand": "Rodyti klausimus",
       "collapse": "Slėpti klausimus"
     },
-    "brand": "Mifos X Copilot",
+    "brand": "Xmylo Copilot",
     "currentSession": "Dabartinė sesija",
     "newChat": "Naujas pokalbis",
     "close": "Uždaryti",
@@ -7755,7 +7736,7 @@
       "send": "Siųsti žinutę",
       "stop": "Stabdyti generavimą"
     },
-    "disclaimer": "Mifos X Copilot padeda rasti atsakymus. Bet kokiam pinigų judėjimui vis tiek reikia jūsų patvirtinimo.",
+    "disclaimer": "Xmylo Copilot padeda rasti atsakymus. Bet kokiam pinigų judėjimui vis tiek reikia jūsų patvirtinimo.",
     "nav": {
       "recentChats": "Naujausi pokalbiai",
       "chat": "Pokalbis",
@@ -7790,7 +7771,7 @@
       "delete": "Ištrinti pokalbį"
     },
     "help": {
-      "capabilitiesTitle": "Ką gali Mifos X Copilot",
+      "capabilitiesTitle": "Ką gali Xmylo Copilot",
       "capabilities": {
         "lookup": "Rasti klientą ir parodyti jo profilį",
         "loans": "Parodyti paskolos duomenis ir grąžinimo grafikus",
@@ -7814,23 +7795,23 @@
       "confirmation": "Patvirtinimas"
     },
     "confirmWarning": "Čia juda tikri pinigai. Patikrinkite duomenis ir patvirtinkite.",
-    "openAssistant": "Atidaryti Mifos X Copilot",
+    "openAssistant": "Atidaryti Xmylo Copilot",
     "launcher": {
-      "working": "„Mifos X Copilot“ vykdo jūsų užklausą. Atverti „Copilot“.",
-      "replying": "„Mifos X Copilot“ atsako. Atverti „Copilot“."
+      "working": "„Xmylo Copilot“ vykdo jūsų užklausą. Atverti „Copilot“.",
+      "replying": "„Xmylo Copilot“ atsako. Atverti „Copilot“."
     },
     "newChatTitle": "Naujas pokalbis",
     "errors": {
       "timedOut": "Asistentas atsakinėjo per ilgai. Bandykite dar kartą.",
       "invalidLength": "Žinutė tuščia arba per ilga. Sutrumpinkite ją ir bandykite dar kartą.",
       "injectionBlocked": "Žinutė atrodo kaip bandymas apeiti nurodymus, todėl nebuvo išsiųsta. Perfrazuokite ją.",
-      "streamFailed": "Nepavyko pasiekti Mifos X Copilot. Bandykite dar kartą."
+      "streamFailed": "Nepavyko pasiekti Xmylo Copilot. Bandykite dar kartą."
     },
     "confirm": {
       "reference": "Nuoroda",
       "pendingAnnouncement": "Prieš vykdant šį veiksmą patikrinkite duomenis."
     },
-    "assistantAvatarAlt": "Mifos X Copilot",
+    "assistantAvatarAlt": "Xmylo Copilot",
     "cardLabels": {
       "activationDate": "Aktyvinimo data",
       "activeLoans": "Aktyvios paskolos",
@@ -7930,12 +7911,12 @@
       "share": "Bendrinti"
     },
     "export": {
-      "heading": "Mifos Copilot atsakymas",
+      "heading": "Xmylo Copilot atsakymas",
       "question": "Klausimas",
       "client": "Klientas",
       "askedBy": "Klausė",
-      "disclaimer": "Parengė Mifos Copilot pagal Fineract įrašus. Prieš imdamiesi veiksmų palyginkite su pirminiu įrašu.",
-      "shareTitle": "Mifos Copilot atsakymas",
+      "disclaimer": "Parengė Xmylo Copilot pagal Fineract įrašus. Prieš imdamiesi veiksmų palyginkite su pirminiu įrašu.",
+      "shareTitle": "Xmylo Copilot atsakymas",
       "copiedToClipboard": "Atsakymas ir nuoroda nukopijuoti į iškarpinę",
       "failed": "Nepavyko sukurti failo. Bandykite dar kartą.",
       "fileNameFallback": "copilot",

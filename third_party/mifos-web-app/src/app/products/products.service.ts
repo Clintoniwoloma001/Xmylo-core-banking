@@ -8,12 +8,14 @@
 
 /** Angular Imports */
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpErrorResponse, HttpParams } from '@angular/common/http';
 
 /** rxjs Imports */
-import { Observable } from 'rxjs';
+import { Observable, throwError } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
 
 /** Custom Services */
+import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
 import { SettingsService } from 'app/settings/settings.service';
 
 /**
@@ -34,10 +36,31 @@ export class ProductsService {
   }
 
   /**
+   * Fineract releases without the combined catalogue answer 404 here. They only have term loan
+   * products, so the same list is built from `/loanproducts`.
    * @returns {Observable<any>} Loan Products basis details data.
    */
   getLoanProductsBasicDetails(): Observable<any> {
-    return this.http.get('/loanproducts/basic-details');
+    const context = new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true);
+    return this.http.get('/loanproducts/basic-details', { context }).pipe(
+      catchError((error: unknown) => {
+        if (!(error instanceof HttpErrorResponse) || error.status !== 404) {
+          return throwError(() => error);
+        }
+        return this.http.get<any[]>('/loanproducts').pipe(
+          map((products) =>
+            products.map(({ id, name, shortName, description, currency }) => ({
+              productType: 'loan',
+              id,
+              name,
+              shortName,
+              description,
+              currency
+            }))
+          )
+        );
+      })
+    );
   }
 
   createLoanProduct(productType: string, loanProduct: any): Observable<any> {

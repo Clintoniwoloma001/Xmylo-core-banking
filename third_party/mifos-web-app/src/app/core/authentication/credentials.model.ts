@@ -28,3 +28,15 @@ export interface Credentials {
   /** Identifies one sign-in. It stays the same across token refreshes and changes on every new login. */
   sessionId?: string;
 }
+
+/** Role Fineract gives to internet banking customers. */
+const CUSTOMER_ROLE = 'Self Service User';
+
+/**
+ * Fineract accepts an internet banking customer's login on the staff endpoint too. The server refuses
+ * them staff data, but they would land in an empty console, so the login is turned away instead.
+ */
+export function isCustomerLogin(credentials: Pick<Credentials, 'roles'>): boolean {
+  const roles = Array.isArray(credentials?.roles) ? credentials.roles : [];
+  return roles.length > 0 && roles.every((role: { name?: string }) => role?.name === CUSTOMER_ROLE);
+}

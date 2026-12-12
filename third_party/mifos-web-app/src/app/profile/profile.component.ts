@@ -93,6 +93,11 @@ export class ProfileComponent implements OnInit {
    * Change Password of the user.
    */
   changeUserPassword() {
+    if (this.authenticationService.passwordsManagedByProvider) {
+      // Xmylo: Keycloak holds the password.
+      this.authenticationService.changePasswordWithProvider();
+      return;
+    }
     const changeUserPasswordDialogRef = this.dialog.open(ChangePasswordDialogComponent, {
       width: '400px',
       height: '300px'

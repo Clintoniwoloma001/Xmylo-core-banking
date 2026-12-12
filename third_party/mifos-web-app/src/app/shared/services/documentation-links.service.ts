@@ -10,22 +10,25 @@ import { Injectable } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { DOCUMENTATION_PATHS, DocumentationPage } from '../constants/documentation-links';
 
-const DEFAULT_DOCUMENTATION_BASE_URL = 'https://mifosforge.jira.com/wiki';
-
 @Injectable({
   providedIn: 'root'
 })
 export class DocumentationLinksService {
-  private readonly baseUrl = this.normalizeBaseUrl(environment.documentationBaseUrl || DEFAULT_DOCUMENTATION_BASE_URL);
+  private readonly baseUrl = this.normalizeBaseUrl(environment.documentationBaseUrl);
+
+  /** Whether this deployment has a help site (MIFOS_DOCUMENTATION_BASE_URL). Help links are hidden without one. */
+  get available(): boolean {
+    return this.baseUrl.length > 0;
+  }
 
   /**
-   * Build a full documentation URL for the given page key.
+   * Build a full documentation URL for the given page key, or null when no help site is configured.
    */
-  getUrl(page: DocumentationPage): string {
+  getUrl(page: DocumentationPage): string | null {
     const path = DOCUMENTATION_PATHS[page];
     if (!path) {
       console.warn(`Unknown documentation page key requested: ${page}`);
-      return this.baseUrl;
+      return this.available ? this.baseUrl : null;
     }
     return this.buildUrl(path);
   }
@@ -35,20 +38,23 @@ export class DocumentationLinksService {
    */
   open(page: DocumentationPage, target: string = '_blank'): void {
     const url = this.getUrl(page);
+    if (!url) {
+      return;
+    }
     const windowFeatures = target === '_blank' ? 'noopener' : undefined;
     window.open(url, target, windowFeatures);
   }
 
   private normalizeBaseUrl(value: string): string {
-    return (value || DEFAULT_DOCUMENTATION_BASE_URL).replace(/\/+$/, '');
+    return (value || '').replace(/\/+$/, '');
   }
 
-  private buildUrl(path: string): string {
-    if (!path) {
-      return this.baseUrl;
-    }
+  private buildUrl(path: string): string | null {
     if (/^https?:\/\//i.test(path)) {
       return path;
+    }
+    if (!this.available) {
+      return null;
     }
     const cleanPath = path.replace(/^\/+/, '');
     return `${this.baseUrl}/${cleanPath}`;

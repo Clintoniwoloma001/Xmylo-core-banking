@@ -718,7 +718,7 @@
       "reason": "Səbəb"
     }
   },
-  "APP_NAME": "Mifos® X veb tətbiqi",
+  "APP_NAME": "Xmylo Core Banking",
   "Logged in as": "Daxil olan istifadəçi",
   "Remember me": "Məni xatırla",
   "error.resource.notImplemented.type": "Reallaşdırılmamış funksiya xətası",
@@ -1106,6 +1106,10 @@
       "callbackError": {
         "type": "Doğrulama xətası",
         "message": "Doğrulama zamanı xəta baş verdi. Yenidən cəhd edin."
+      },
+      "notStaff": {
+        "type": "Authentication Failed",
+        "message": "This login is for internet banking. Staff accounts only."
       }
     },
     "hooks": {
@@ -1296,10 +1300,10 @@
       "noHolidays": "Bu dövrdə qarşıdan gələn bayram yoxdur.",
       "pendingHoliday": "Aktivləşdirmə gözləyir"
     },
-    "Mifos Reporting Plugin for Eclipse Birt": "Eclipse Birt üçün Mifos hesabat əlavəsi",
+    "Mifos Reporting Plugin for Eclipse Birt": "Reporting plugin for Eclipse BIRT",
     "version": {
       "Tenant": "Təşkilat mühiti",
-      "Mifos WebApp": "Mifos® veb tətbiqi",
+      "Mifos WebApp": "Xmylo Staff Console",
       "Apache Fineract": "Apache Fineract®",
       "Tenant ID": "Təşkilat mühiti ID",
       "Server": "Server",
@@ -1311,38 +1315,12 @@
       "Fineract": "Fineract"
     },
     "licensing": {
-      "Apache Fineract Description": "<a href=\"https://fineract.apache.org/\" target=\"_blank\" rel=\"noopener noreferrer\">Apache Fineract</a> platforması <a href=\"https://www.apache.org/licenses/LICENSE-2.0\" target=\"_blank\" rel=\"noopener noreferrer\">Apache lisenziyasının 2.0 versiyası</a> əsasında lisenziyalaşdırılıb. Mifos Initiative Apache Fineract-ın inkişafına rəhbərlik etmiş, onu 2011-ci ildə Mifos X adı ilə istifadəyə vermiş və 2016-cı ildə Apache-yə təqdim etmişdir. Layihə 2017-ci ildə Apache Software Foundation-ın yüksək səviyyəli layihəsinə çevrilmişdir.",
-      "Mifos X Distribution": "Apache Fineract əsasında işləyən açıq mənbəli Mifos X distributivi (veb tətbiqləri, mobil tətbiqlər və biznes analitikası mühərriki daxil olmaqla) <a href=\"https://www.mozilla.org/en-US/MPL/2.0/\" target=\"_blank\" rel=\"noopener noreferrer\">Mozilla ictimai lisenziyasının 2.0 versiyası</a> əsasında lisenziyalaşdırılıb.",
-      "Legacy Codebase": "Əvvəlki kod bazamız (Mifos 2) <a href=\"https://www.apache.org/licenses/LICENSE-2.0\" target=\"_blank\" rel=\"noopener noreferrer\">Apache 2.0 lisenziyası</a> ilə tənzimlənir. Lisenziyanın şərtlərinə düzgün əməl etməyi öyrənmək üçün aşağıdakıları oxuyun.",
-      "How to License Code": "<a href=\"https://mifosforge.jira.com/wiki/spaces/RES/pages/174456833/How+to+properly+license+Mifos+code+that+you+are+contributing\" target=\"_blank\" rel=\"noopener noreferrer\">Töhfə verdiyiniz Mifos kodunu düzgün lisenziyalaşdırma qaydası.</a>",
-      "Contributor Agreement": "<a href=\"https://mifos.org/resources/community/contributor-agreement/\" target=\"_blank\" rel=\"noopener noreferrer\">Mifos töhfəçi razılaşması</a>",
-      "License FAQs": "Mənbə kodunu dəyişdirərkən bunun nə demək olduğu barədə məlumatı <a href=\"https://www.apache.org/foundation/license-faq.html\" target=\"_blank\" rel=\"noopener noreferrer\">Apache lisenziyası haqqında tez-tez verilən suallarda</a> tapa bilərsiniz",
-      "Adding External Software": "<a href=\"https://mifosforge.jira.com/wiki/spaces/RES/pages/174456843/Adding+External+Software+to+Mifos\" target=\"_blank\" rel=\"noopener noreferrer\">Mifos-a xarici proqram təminatı əlavə edərkən</a> nəzərə alınmalı məqamlar.",
-      "Code of Conduct": "İcmada əməkdaşlıq edərkən əməl edilməli Mifos <a href=\"https://mifos.org/resources/community/code-of-conduct/\" target=\"_blank\" rel=\"noopener noreferrer\">davranış qaydaları</a>."
+      "Apache Fineract Description": "The core banking engine is <a href=\"https://fineract.apache.org/\" target=\"_blank\" rel=\"noopener noreferrer\">Apache Fineract</a>, licensed under the <a href=\"https://www.apache.org/licenses/LICENSE-2.0\" target=\"_blank\" rel=\"noopener noreferrer\">Apache License, Version 2.0</a>.",
+      "Mifos X Distribution": "This staff console is a modified version of the open-source <a href=\"https://github.com/openMF/web-app\" target=\"_blank\" rel=\"noopener noreferrer\">openMF web-app</a>, copyright the Mifos Initiative, licensed under the <a href=\"https://www.mozilla.org/en-US/MPL/2.0/\" target=\"_blank\" rel=\"noopener noreferrer\">Mozilla Public License, v2.0</a>."
     },
     "aboutUs": {
-      "Introduction": "Mifos Initiative 501(c)(3) statuslu qeyri-kommersiya təşkilatı və proqramçılar, maliyyə qurumları və sosial sahibkarlardan ibarət qlobal icmadır. Biz maliyyə xidmətlərinə çıxışın əsas insan hüququ olduğuna inanırıq, lakin milyardlarla insan hələ də rəsmi maliyyə sistemindən kənarda qalır.",
-      "Platform Description": "Biz dünyanın aparıcı açıq mənbəli əsas bank sistemi olan <a href=\"https://mifos.org\" target=\"_blank\" rel=\"noopener noreferrer\">Mifos X platformasını</a> təqdim etməklə bu boşluğu aradan qaldırırıq. Müəssisə səviyyəli bank texnologiyasını ödənişsiz və əlçatan etməklə mikromaliyyə qurumlarının, maliyyə texnologiyası şirkətlərinin və qeyri-hökumət təşkilatlarının bazara giriş maneələrini azaldır, onların təsir dairəsini genişləndirməsinə və ən çətin çatan müştərilərə səmərəli xidmət göstərməsinə imkan yaradırıq.",
-      "Mission": "Açıq mənbəli texnologiya, icma və bilik mübadiləsi ekosisteminin inkişafına təkan verməklə maliyyə inklüzivliyini sürətləndirmək.",
-      "Vision": "Yaşadığı yerdən və gəlir səviyyəsindən asılı olmayaraq hər bir fərdin və kiçik müəssisənin inkişaf üçün lazım olan maliyyə alətlərinə çıxışının olduğu dünya.",
-      "Why Open Source": "Açıq mənbə modelini seçdik, çünki maliyyə infrastrukturunun aşağıdakı xüsusiyyətlərə malik olmalı olduğuna inanırıq:",
-      "Transparent": "Şəffaf",
-      "Transparent Description": "Gizli haqlar və ya iş prinsipi gizli saxlanılan alqoritmlər yoxdur.",
-      "Affordable": "Münasib qiymətli",
-      "Affordable Description": "Lisenziya xərclərinin aradan qaldırılması tərəfdaşlara müştərilərinə daha çox sərmayə yatırmağa imkan verir.",
-      "Innovative": "İnnovativ",
-      "Innovative Description": "Qlobal proqramçı icması platformanın hər hansı tək təchizatçının təmin edə biləcəyindən daha sürətli inkişafını təmin edir.",
-      "Secure": "Təhlükəsiz",
-      "Secure Description": "Dünyanın hər yerindən proqramçılar kodu nəzərdən keçirdiyi üçün təhlükəsizlik və sabitlik ön plandadır.",
-      "Ecosystem Introduction": "Mifos Initiative platformanın idarəçisidir, lakin əsl möcüzə ekosistemdə baş verir:",
-      "The Mifos X Platform": "Mifos X platforması",
-      "Platform Role": "Etibarlı əsas bank sistemi.",
-      "The Community": "İcma",
-      "Community Role": "Kod, tərcümə və dəstək təqdim edən yüzlərlə proqramçı və tətbiq mütəxəssisi.",
-      "Certified Partners": "Sertifikatlı tərəfdaşlar",
-      "Partners Role": "Mifos sistemini yerli qurumlar üçün uyğunlaşdıran və quraşdıran tətbiq tərəfdaşlarının qlobal şəbəkəsi.",
-      "The Foundation": "Vəqf",
-      "Foundation Role": "Layihənin uzunmüddətli davamlılığını və idarə olunmasını təmin edən qeyri-kommersiya qurumu."
+      "Introduction": "Xmylo Core Banking is the system your institution uses to run its day-to-day banking.",
+      "Platform Description": "Staff use this console to manage customers, savings, loans, branches, approvals and the general ledger. Customers see the same accounts through Xmylo internet banking."
     },
     "accounting": {
       "Accrual (periodic)": "Hesablama (dövri)",
@@ -2166,7 +2144,7 @@
       "Assets": "Aktivlər",
       "Assets / Liability": "Aktivlər / öhdəliklər",
       "Assign Payout": "Vəsait ödənişinin təyin edilməsi",
-      "Assign to Mifos Client": "Mifos müştərisinə təyin etmə",
+      "Assign to Mifos Client": "Xmylo müştərisinə təyin etmə",
       "Audit Trails": "Audit tarixçələri",
       "Average Gap": "Orta fərq",
       "Balance": "Balans",
@@ -2216,7 +2194,7 @@
       "Configure Fund Sources for Payment Channels": "Ödəniş kanalları üçün fond mənbələrinin konfiqurasiyası",
       "Configure Maker Checker Tasks": "Yaradan və yoxlayan şəxslərin tapşırıqlarının konfiqurasiyası",
       "Configure Maker-Checker Tasks": "Yaradan və yoxlayan şəxslərin tapşırıqlarının konfiqurasiyası",
-      "Configure Mifos Organization Needs": "Aşağıdakı bələdçi Mifos® sistemini təşkilatınızın ehtiyaclarına uyğun konfiqurasiya etməyə kömək edəcək.",
+      "Configure Mifos Organization Needs": "Aşağıdakı bələdçi Xmylo sistemini təşkilatınızın ehtiyaclarına uyğun konfiqurasiya etməyə kömək edəcək.",
       "Confirm Payment": "Ödənişin təsdiqi",
       "Confirm Payout": "Vəsait ödənişinin təsdiqi",
       "Confirm Transaction Details": "Əməliyyat təfərrüatlarının təsdiqi",
@@ -2347,7 +2325,7 @@
       "Last Active": "Son aktivlik",
       "Liabilities": "Öhdəliklər",
       "List of Users with their details": "İstifadəçilərin təfərrüatları ilə birlikdə siyahısı",
-      "List of all codes in the Mifos system": "Təşkilatınız üçün Mifos® sistemindəki bütün kodların siyahısı.",
+      "List of all codes in the Mifos system": "Təşkilatınız üçün Xmylo sistemindəki bütün kodların siyahısı.",
       "List of all currently available data tables": "Hazırda mövcud olan bütün məlumat cədvəllərinin siyahısı.",
       "List of all currently available reports": "Hazırda mövcud olan bütün hesabatların siyahısı. Ətraflı məlumat üçün klikləyin",
       "List of all maker checker tasks": "Yaradan və yoxlayan şəxslərin bütün tapşırıqlarının siyahısı. Ətraflı məlumat üçün klikləyin",
@@ -2628,7 +2606,7 @@
       "View Transaction": "Əməliyyata baxış",
       "View Transfer": "Köçürməyə baxış",
       "Waive Charge": "Haqqdan imtina",
-      "Welcome to Mifos": "Mifos® sisteminə xoş gəlmisiniz",
+      "Welcome to Mifos": "Xmylo sisteminə xoş gəlmisiniz",
       "Why Open Source": "Açıq mənbənin üstünlükləri",
       "Withdraw Money From Saving Account": "Əmanət hesabından pul çıxarılması",
       "Withhold Tax": "Ödəmə mənbəyində tutulan vergi",
@@ -2757,6 +2735,7 @@
       "Session": "Sessiya"
     },
     "inputs": {
+      "Indigo": "Indigo",
       "Search by name or GL code": "Ad və ya BK kodu ilə axtarın",
       "Usage": "İstifadə",
       "Header": "Başlıq",
@@ -5142,6 +5121,8 @@
       "Remove tenant": "{{identifier}} üçün reyestr qeydini sil — onun verilənlər bazasına toxunulmayacaq və tenant məlumatları silinməyəcək"
     },
     "text": {
+      "Staff sign in": "Staff sign in",
+      "Staff console tagline": "Customers, accounts, loans and the general ledger, in one place.",
       "Manage offices description": "Təşkilatınızın filialları və onların tabeçilik quruluşu.",
       "Showing offices of total": "{{total}} filialdan {{shown}} filial göstərilir",
       "No offices match the search": "Axtarışa uyğun filial yoxdur.",
@@ -5279,7 +5260,7 @@
       "Accounting": "Mühasibat uçotu",
       "Accounting Closures": "Mühasibat dövrlərinin bağlanması",
       "Accounting Rules": "Mühasibat uçotu qaydaları",
-      "Accounting to journal entries": "Mifos X-də mühasibat uçotunu jurnal qeydlərinin daxil edilməsinə bağlaya bilərsən. Bağlanma bütün filiallara və ya hər filiala ayrıca tətbiq edilə bilər. Mühasibat kitablarına təsir edən əməliyyatların qarşısını almaq üçün təşkilatların mühasibat dövrlərini müntəzəm bağlaması vacibdir.",
+      "Accounting to journal entries": "Xmylo-də mühasibat uçotunu jurnal qeydlərinin daxil edilməsinə bağlaya bilərsən. Bağlanma bütün filiallara və ya hər filiala ayrıca tətbiq edilə bilər. Mühasibat kitablarına təsir edən əməliyyatların qarşısını almaq üçün təşkilatların mühasibat dövrlərini müntəzəm bağlaması vacibdir.",
       "Accounts linked to Financial Activities": "Maliyyə fəaliyyətlərinə bağlı hesablar sistemin yaratdığı mühasibat əməliyyatlarını aparmaq üçün zəruri olan əlaqələndirilmiş hesablardır.",
       "Accrues income, expenses and liabilities": "Göstərilmiş tarixə gəlirləri, xərcləri və öhdəlikləri hesablayır",
       "Activated": "Aktivləşdirilib",
@@ -5329,7 +5310,7 @@
       "Audit Trails": "Audit izləri",
       "Audit logs of all the activities": "Müştərinin yaradılması, kreditin verilməsi və digər bütün fəaliyyətlərin audit qeydləri",
       "available": "mövcuddur",
-      "BIRT": "Eclipse Birt üçün Mifos hesabat əlavəsi",
+      "BIRT": "Reporting plugin for Eclipse BIRT",
       "Balances": "Qalıqlar",
       "Bar": "Sütun",
       "Breach Configurations": "Pozuntu konfiqurasiyaları",
@@ -5405,7 +5386,7 @@
       "Committee": "Komitə",
       "Compliant": "Tələblərə uyğun",
       "Configurations": "Konfiqurasiyalar",
-      "Configurations page allows you to further customize": "Konfiqurasiyalar səhifəsi təşkilatının Mifos® sistemindən istifadə qaydasını daha da fərdiləşdirməyə imkan verir.",
+      "Configurations page allows you to further customize": "Konfiqurasiyalar səhifəsi təşkilatının Xmylo sistemindən istifadə qaydasını daha da fərdiləşdirməyə imkan verir.",
       "Configure self-service transfer fees": "Özünəxidmət köçürmə haqlarını konfiqurasiya et",
       "Configure Maker Checker Tasks": "İcraçı-yoxlayıcı tapşırıqlarını konfiqurasiya et",
       "Configure offerings": "Təklifləri konfiqurasiya et",
@@ -5500,7 +5481,7 @@
       "Define or modify Maker Checker tasks": "İcraçı-yoxlayıcı tapşırıqlarını müəyyən et və ya dəyiş",
       "Define or modify entity to entity mappings": "Obyektlərarası əlaqələndirmələri müəyyən et və ya dəyiş",
       "Define or modify roles and associated permissions": "Rolları və onlarla əlaqəli icazələri müəyyən et və ya dəyiş",
-      "Define what currencies interactions within the Mifos X system": "Bu bölmə təşkilata Mifos X sistemindəki bütün qarşılıqlı əməliyyatlarında hansı valyutalardan istifadə olunacağını müəyyən etməyə imkan verir.",
+      "Define what currencies interactions within the Mifos X system": "Bu bölmə təşkilata Xmylo sistemindəki bütün qarşılıqlı əməliyyatlarında hansı valyutalardan istifadə olunacağını müəyyən etməyə imkan verir.",
       "Defines rules for taking multiple rules": "Bir neçə qaydanın tətbiqi üçün qaydaları müəyyən edir",
       "Delete clients signature": "Bu müştərinin imzasını silmək istədiyinə əminsən",
       "Delinquency Buckets": "Gecikmə kateqoriyaları",
@@ -5526,7 +5507,7 @@
       "Download share accounts template and upload share account excel files": "Pay hesablarının şablonunu endir və pay hesablarının Excel fayllarını yüklə",
       "Download, Upload Offices Template": "Filialların şablonunu endir, yüklə",
       "Dropdown self service user administrative portal": "Açılan menyu özünəxidmət istifadəçilərinin inzibati portalına, tətbiq konfiqurasiyasına və tapşırıqların idarə edilməsinə giriş verir.",
-      "Dropdown system reports": "Açılan menyu Mifos® tərəfindən təqdim olunan standart hesabatlar və təşkilatın hazırlayacağı sistem hesabatları daxil olmaqla bütün növ sistem hesabatlarına giriş verir.",
+      "Dropdown system reports": "Açılan menyu Xmylo tərəfindən təqdim olunan standart hesabatlar və təşkilatın hazırlayacağı sistem hesabatları daxil olmaqla bütün növ sistem hesabatlarına giriş verir.",
       "Easy way to reassign all the loan": "Bütün kreditləri bir kredit üzrə mütəxəssisdən digərinə yenidən təyin etməyin asan yolu",
       "Edit": "Redaktə et",
       "Edit Account Number Preference": "Hesab nömrəsi tərcihini redaktə et",
@@ -5636,7 +5617,7 @@
       "Fund": "Fond",
       "Fund Mapping": "Fondun əlaqələndirilməsi",
       "Funds are associated with loans": "Fondlar kreditlərlə əlaqələndirilir",
-      "GLAccount Balances Application": "Bu, Mifos® sisteminə keçmək istəyən təşkilata baş kitab hesablarının qalıqlarını mövcud mühasibat tətbiqindən və ya əl ilə aparılan sistemdən Mifos X mühasibat uçotuna köçürməyi asanlaşdırır.",
+      "GLAccount Balances Application": "Bu, Xmylo sisteminə keçmək istəyən təşkilata baş kitab hesablarının qalıqlarını mövcud mühasibat tətbiqindən və ya əl ilə aparılan sistemdən Xmylo mühasibat uçotuna köçürməyi asanlaşdırır.",
       "GSIM Account View": "Fərdi izlənən qrup əmanəti hesabına baxış",
       "Gap": "Fərq",
       "General": "Ümumi",
@@ -5663,7 +5644,7 @@
       "Launch a page that create new data table": "Bu, yeni məlumat cədvəli yaratmağa imkan verən səhifəni açacaq.",
       "Launch an alternative view for office hierarchy": "Bu, təşkilatının filial iyerarxiyasına baxmağa imkan verən alternativ görünüşü açacaq.",
       "Launch the Bulk import/Offices": "Bu, Kütləvi idxal/Filiallar səhifəsini açacaq.",
-      "Learn about the Mifos Initiative and our mission": "Mifos Initiative və missiyamız haqqında öyrən",
+      "Learn about the Mifos Initiative and our mission": "About Xmylo Core Banking and what it covers",
       "List Account Transactions": "Hesab əməliyyatlarını siyahıla",
       "List Standing Instructions": "Daimi tapşırıqları siyahıla",
       "List of Financial Activities and GL Account Mappings": "Maliyyə fəaliyyətləri və baş kitab hesabı əlaqələndirmələrinin siyahısı",
@@ -5830,8 +5811,8 @@
       "Mandatory": "Məcburi",
       "Manual journal entry transactions recorded in a journal": "Jurnalda əl ilə daxil edilmiş jurnal qeydi əməliyyatları",
       "Message Gateway": "Mesaj şlüzü",
-      "Mifos Initiative": "Mifos® Initiative",
-      "Mifos X data-tables allow the user to add custom fields": "Mifos X məlumat cədvəlləri istifadəçiyə müştəri profilinə, kredit/əmanət hesabına, qrupa, mərkəzə və ya filiala mövcud sahələrdən əlavə fərdi sahələr əlavə etməyə imkan verir.",
+      "Mifos Initiative": "Xmylo",
+      "Mifos X data-tables allow the user to add custom fields": "Xmylo məlumat cədvəlləri istifadəçiyə müştəri profilinə, kredit/əmanət hesabına, qrupa, mərkəzə və ya filiala mövcud sahələrdən əlavə fərdi sahələr əlavə etməyə imkan verir.",
       "Migrate Opening Balances": "Açılış qalıqlarını köçür",
       "Mild": "Yüngül",
       "Missing required information. Please try again.": "Tələb olunan məlumat çatışmır. Yenidən cəhd et.",
@@ -5920,7 +5901,7 @@
       "Payment system link successful": "Hesab ödəniş sistemi ilə uğurla əlaqələndirildi.",
       "Payment system OTP request failed": "Telefon nömrəsini istəmək və ya doğrulamaq mümkün olmadı.",
       "Payment system OTP sent": "Birdəfəlik parol istənildi və telefon nömrəsi doğrulandı.",
-      "Pentaho": "Pentaho üçün Mifos hesabat əlavəsi",
+      "Pentaho": "Reporting plugin for Pentaho",
       "Period Payment Rates": "Dövr üzrə ödəniş dərəcələri",
       "Periodic Accrual Accounting": "Dövri hesablama əsaslı mühasibat uçotu",
       "Personal Data": "Şəxsi məlumatlar",
@@ -5972,7 +5953,7 @@
       "Revert this transaction?": "Bu əməliyyatı geri qaytarmaq istədiyinə əminsən?",
       "Review the transaction and recipient details below, then assign the payout.": "Aşağıdakı əməliyyat və alıcı təfərrüatlarını yoxla, sonra ödənişi təyin et.",
       "Roles and Permissions": "Rollar və icazələr",
-      "Roles and Permissions allow the administrator to control access": "Rollar və icazələr administratora istifadəçilərə təyin edilmiş rollara və rollara təyin edilmiş icazələrə əsasən Mifos® sisteminə girişi idarə etməyə imkan verir.",
+      "Roles and Permissions allow the administrator to control access": "Rollar və icazələr administratora istifadəçilərə təyin edilmiş rollara və rollara təyin edilmiş icazələrə əsasən Xmylo sisteminə girişi idarə etməyə imkan verir.",
       "Rows": "Sətirlər",
       "S3 Amazon Service Configuration": "S3 Amazon xidməti konfiqurasiyası",
       "SMS": "Qısa mesaj",
@@ -6004,7 +5985,7 @@
       "Scheduler Jobs can set batch jobs": "Planlaşdırılmış işlərdən istifadə edərək işlərin müntəzəm aralıqlarla toplu icrasını təyin edə bilərsən. Bu səhifədə işləri planlaşdıra, dəyişə və ya silə bilərsən.",
       "Search": "Axtar",
       "Search Journal Entry": "Jurnal qeydi axtar",
-      "Search and assign this beneficiary to an existing Mifos client account": "Bu faydalanan şəxsi axtar və mövcud Mifos müştəri hesabına təyin et",
+      "Search and assign this beneficiary to an existing Mifos client account": "Bu faydalanan şəxsi axtar və mövcud Xmylo müştəri hesabına təyin et",
       "Search bar to filter fixed deposit products.": "Müddətli əmanət məhsullarını süzgəcdən keçirmək üçün axtarış sətri.",
       "Search by Text": "Mətn üzrə axtar",
       "Search by user": "İstifadəçi üzrə axtar",
@@ -6075,7 +6056,7 @@
       "Template I am trying to use": "İstifadə etməyə çalışdığım şablon budur. Uyğundurmu?",
       "Templates": "Şablonlar",
       "Tenant": "Təşkilat mühiti",
-      "The Chart of Accounts - General Ledger Setup": "Hesablar planı — baş kitabın qurulması Mifos X daxilində müxtəlif hesablarını təşkil etməyə imkan verir.",
+      "The Chart of Accounts - General Ledger Setup": "Hesablar planı — baş kitabın qurulması Xmylo daxilində müxtəlif hesablarını təşkil etməyə imkan verir.",
       "The report request": "Hesabat sorğusu göndərildi və hesabat fayl saxlancına ixrac ediləcək",
       "The usage of stronger passwords": "Daha güclü parolların istifadəsini məcburi etmək üçün standartları müəyyən et",
       "These are predefined postings": "Bunlar əvvəlcədən təyin edilmiş müxabirləşmələrdir",
@@ -6105,7 +6086,7 @@
       "Transactions": "Əməliyyatlar",
       "Triggered": "İşə salınıb",
       "Two Factor Authentication": "İkifaktorlu doğrulama",
-      "Two types of charges—fees and penalties": "Mifos iki növ haqqı dəstəkləyir — haqlar və cərimələr. Haqlar xidmətlərə görə tutulur, məsələn, üzvlük haqları, kreditin verilməsi haqları, vəsait çıxarma haqları. Cərimələr müştəriləri məhsulun şərtlərindən yayınmaqdan çəkindirmək üçün tutulur",
+      "Two types of charges—fees and penalties": "Xmylo iki növ haqqı dəstəkləyir — haqlar və cərimələr. Haqlar xidmətlərə görə tutulur, məsələn, üzvlük haqları, kreditin verilməsi haqları, vəsait çıxarma haqları. Cərimələr müştəriləri məhsulun şərtlərindən yayınmaqdan çəkindirmək üçün tutulur",
       "Two-factor authentication configuration": "İkifaktorlu doğrulama konfiqurasiyasının parametrləri",
       "TXN Loans": "Kredit əməliyyatları",
       "TXN Savings": "Əmanət əməliyyatları",
@@ -6394,7 +6375,7 @@
       "Closed": "Bağlanıb",
       "Dashboard Export": "İdarə panelindən ixrac",
       "Generated on": "Yaradılma tarixi",
-      "Automated export": "Bu məlumatlar Mifos X Qlobal İdarə Panelindən avtomatik ixrac edilib",
+      "Automated export": "Bu məlumatlar Xmylo Qlobal İdarə Panelindən avtomatik ixrac edilib",
       "Discount Fee Adjustment": "Endirim Haqqı Düzəlişi",
       "Remaining discount fee available to adjust": "Düzəliş üçün mövcud qalan endirim haqqı",
       "Cannot precede the discount fee date": "Endirim haqqı tarixindən əvvəl ola bilməz",
@@ -7515,7 +7496,7 @@
       "expand": "Sualları göstər",
       "collapse": "Sualları gizlət"
     },
-    "brand": "Mifos X Copilot",
+    "brand": "Xmylo Copilot",
     "currentSession": "Cari sessiya",
     "newChat": "Yeni söhbət",
     "close": "Bağla",
@@ -7540,7 +7521,7 @@
       "send": "Mesaj göndər",
       "stop": "Cavabın yaradılmasını dayandır"
     },
-    "disclaimer": "Mifos X Copilot cavab tapmağınıza kömək edir. Pulun hərəkəti ilə bağlı hər bir əməliyyat yenə də təsdiqinizi tələb edir.",
+    "disclaimer": "Xmylo Copilot cavab tapmağınıza kömək edir. Pulun hərəkəti ilə bağlı hər bir əməliyyat yenə də təsdiqinizi tələb edir.",
     "nav": {
       "recentChats": "Son söhbətlər",
       "chat": "Söhbət",
@@ -7575,7 +7556,7 @@
       "delete": "Söhbəti sil"
     },
     "help": {
-      "capabilitiesTitle": "Mifos X Copilot nə edə bilər",
+      "capabilitiesTitle": "Xmylo Copilot nə edə bilər",
       "capabilities": {
         "lookup": "Müştərini tapmaq və profilini göstərmək",
         "loans": "Kredit təfərrüatlarını və ödəniş cədvəllərini göstərmək",
@@ -7599,23 +7580,23 @@
       "confirmation": "Təsdiq"
     },
     "confirmWarning": "Bu əməliyyat real pulun hərəkətinə səbəb olur. Təfərrüatları yoxlayın, sonra təsdiqləyin.",
-    "openAssistant": "Mifos X Copilot-u aç",
+    "openAssistant": "Xmylo Copilot-u aç",
     "launcher": {
-      "working": "Mifos X Copilot sorğunuz üzərində işləyir. Copilot-u açın.",
-      "replying": "Mifos X Copilot cavab verir. Copilot-u açın."
+      "working": "Xmylo Copilot sorğunuz üzərində işləyir. Copilot-u açın.",
+      "replying": "Xmylo Copilot cavab verir. Copilot-u açın."
     },
     "newChatTitle": "Yeni söhbət",
     "errors": {
       "timedOut": "Köməkçinin cavab verməsi çox uzun çəkdi. Yenidən cəhd edin.",
       "invalidLength": "Bu mesaj boşdur və ya çox uzundur. Onu qısaldın və yenidən cəhd edin.",
       "injectionBlocked": "Bu mesaj təlimatları dəyişdirmək cəhdinə bənzədiyi üçün göndərilmədi. Onu başqa cür ifadə edin.",
-      "streamFailed": "Mifos X Copilot ilə əlaqə yaratmaq mümkün olmadı. Yenidən cəhd edin."
+      "streamFailed": "Xmylo Copilot ilə əlaqə yaratmaq mümkün olmadı. Yenidən cəhd edin."
     },
     "confirm": {
       "reference": "İstinad",
       "pendingAnnouncement": "Bu əməliyyat icra olunmazdan əvvəl təfərrüatları təsdiqləyin."
     },
-    "assistantAvatarAlt": "Mifos X Copilot",
+    "assistantAvatarAlt": "Xmylo Copilot",
     "cardLabels": {
       "activationDate": "Aktivləşdirmə tarixi",
       "activeLoans": "Aktiv kreditlər",
@@ -7715,12 +7696,12 @@
       "share": "Paylaş"
     },
     "export": {
-      "heading": "Mifos Copilot cavabı",
+      "heading": "Xmylo Copilot cavabı",
       "question": "Sual",
       "client": "Müştəri",
       "askedBy": "Soruşan",
-      "disclaimer": "Mifos Copilot tərəfindən Fineract qeydləri əsasında hazırlanıb. Ona əsasən hərəkət etməzdən əvvəl mənbə qeydi ilə tutuşdurun.",
-      "shareTitle": "Mifos Copilot cavabı",
+      "disclaimer": "Xmylo Copilot tərəfindən Fineract qeydləri əsasında hazırlanıb. Ona əsasən hərəkət etməzdən əvvəl mənbə qeydi ilə tutuşdurun.",
+      "shareTitle": "Xmylo Copilot cavabı",
       "copiedToClipboard": "Cavab və keçid mübadilə buferinə kopyalandı",
       "failed": "Faylı yaratmaq mümkün olmadı. Yenidən cəhd edin.",
       "fileNameFallback": "Copilot",

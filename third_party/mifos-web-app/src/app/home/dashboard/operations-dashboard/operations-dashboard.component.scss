@@ -13,7 +13,7 @@
 
   --operations-surface: var(--ds-surface, var(--mat-card-elevated-container-color, #fff));
   --operations-ink: var(--ds-text-1, var(--mat-app-text-color, #252b33));
-  --operations-primary: var(--brand-primary-500, #1074b9);
+  --operations-primary: var(--brand-primary-500, #2e3c9e);
   --operations-border: color-mix(in srgb, var(--operations-ink) 16%, transparent);
   --operations-muted: color-mix(in srgb, var(--operations-ink) 76%, var(--operations-surface));
 }

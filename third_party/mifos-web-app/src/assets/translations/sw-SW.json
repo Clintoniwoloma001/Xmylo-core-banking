@@ -921,7 +921,7 @@
       "reason": "Sababu"
     }
   },
-  "APP_NAME": "Mifos® X WebApp",
+  "APP_NAME": "Xmylo Core Banking",
   "Logged in as": "Imeingia kama",
   "Remember me": "Nikumbuke",
   "errors": {
@@ -1310,6 +1310,10 @@
       "callbackError": {
         "type": "Hitilafu ya uthibitishaji",
         "message": "Hitilafu ilitokea wakati wa uthibitishaji. Tafadhali jaribu tena."
+      },
+      "notStaff": {
+        "type": "Authentication Failed",
+        "message": "This login is for internet banking. Staff accounts only."
       }
     },
     "hooks": {
@@ -1497,10 +1501,10 @@
       "noHolidays": "Hakuna sikukuu zinazokuja katika kipindi hiki.",
       "pendingHoliday": "Inasubiri uanzishaji"
     },
-    "Mifos Reporting Plugin for Eclipse Birt": "Mifos Reporting Plugin for Eclipse Birt",
+    "Mifos Reporting Plugin for Eclipse Birt": "Reporting plugin for Eclipse BIRT",
     "version": {
       "Tenant": "Mpangaji",
-      "Mifos WebApp": "Mifos® WebApp",
+      "Mifos WebApp": "Xmylo Staff Console",
       "Apache Fineract": "Apache Fineract®",
       "Tenant ID": "Kitambulisho cha mpangaji",
       "Server": "Seva",
@@ -1512,38 +1516,12 @@
       "Fineract": "Fineract"
     },
     "licensing": {
-      "Apache Fineract Description": "Jukwaa la <a href=\"https://fineract.apache.org/\" target=\"_blank\" rel=\"noopener noreferrer\">Apache Fineract</a> limetengenezwa chini ya <a href=\"https://www.apache.org/licenses/LICENSE-2.0\" target=\"_blank\" rel=\"noopener noreferrer\">Leseni ya Apache, Toleo la 2.0</a>. Mpango wa Mifos ulikuwa nguvu inayoongoza nyuma ya Apache Fineract, ukianzisha kama Mifos X mnamo 2011 na kuchangia Apache mnamo 2016 na kuhitimu kuwa mradi wa kiwango cha juu wa Apache Software Foundation mnamo 2017.",
-      "Mifos X Distribution": "Usambazaji wa chanzo wazi wa Mifos X unaoendesha Apache Fineract (ikijumuisha programu za wavuti, programu za rununu na injini ya akili ya biashara) umetengenezwa chini ya <a href=\"https://www.mozilla.org/en-US/MPL/2.0/\" target=\"_blank\" rel=\"noopener noreferrer\">Leseni ya Umma ya Mozilla, v2.0</a>.",
-      "Legacy Codebase": "Msingi wetu wa kanuni ya urithi (Mifos 2) unasimamiwa na <a href=\"https://www.apache.org/licenses/LICENSE-2.0\" target=\"_blank\" rel=\"noopener noreferrer\">Leseni ya Apache 2.0</a>. Tafadhali soma yafuatayo kujifunza jinsi ya kuzingatia vizuri masharti ya leseni.",
-      "How to License Code": "<a href=\"https://mifosforge.jira.com/wiki/spaces/RES/pages/174456833/How+to+properly+license+Mifos+code+that+you+are+contributing\" target=\"_blank\" rel=\"noopener noreferrer\">Jinsi ya kutoa leseni vizuri kanuni ya Mifos unayochangia.</a>",
-      "Contributor Agreement": "<a href=\"https://mifos.org/resources/community/contributor-agreement/\" target=\"_blank\" rel=\"noopener noreferrer\">Mkataba wa Mchangiaji wa Mifos</a>",
-      "License FAQs": "Athari za hii inamaanisha nini wakati wa kurekebisha kanuni chanzo zinaweza kupatikana katika <a href=\"https://www.apache.org/foundation/license-faq.html\" target=\"_blank\" rel=\"noopener noreferrer\">Maswali Yanayoulizwa Mara kwa Mara ya Leseni ya Apache</a>",
-      "Adding External Software": "Mambo ya kuzingatia wakati wa <a href=\"https://mifosforge.jira.com/wiki/spaces/RES/pages/174456843/Adding+External+Software+to+Mifos\" target=\"_blank\" rel=\"noopener noreferrer\">kuongeza programu za nje kwa Mifos</a>.",
-      "Code of Conduct": "<a href=\"https://mifos.org/resources/community/code-of-conduct/\" target=\"_blank\" rel=\"noopener noreferrer\">Kanuni za Maadili</a> za Mifos za kuzingatia wakati wa kushirikiana katika jamii."
+      "Apache Fineract Description": "The core banking engine is <a href=\"https://fineract.apache.org/\" target=\"_blank\" rel=\"noopener noreferrer\">Apache Fineract</a>, licensed under the <a href=\"https://www.apache.org/licenses/LICENSE-2.0\" target=\"_blank\" rel=\"noopener noreferrer\">Apache License, Version 2.0</a>.",
+      "Mifos X Distribution": "This staff console is a modified version of the open-source <a href=\"https://github.com/openMF/web-app\" target=\"_blank\" rel=\"noopener noreferrer\">openMF web-app</a>, copyright the Mifos Initiative, licensed under the <a href=\"https://www.mozilla.org/en-US/MPL/2.0/\" target=\"_blank\" rel=\"noopener noreferrer\">Mozilla Public License, v2.0</a>."
     },
     "aboutUs": {
-      "Introduction": "Mpango wa Mifos ni shirika lisilo la faida la 501(c)(3) na jumuiya ya kimataifa ya wasanidi programu, taasisi za kifedha na wajasiriamali wa kijamii. Tunaamini kuwa ufikiaji wa huduma za kifedha ni haki ya msingi ya binadamu, lakini mabilioni ya watu bado wametengwa na mfumo rasmi wa kifedha.",
-      "Platform Description": "Tunaziba pengo hili kwa kutoa <a href=\"https://mifos.org\" target=\"_blank\" rel=\"noopener noreferrer\">Jukwaa la Mifos X</a>—mfumo mkuu wa benki wa chanzo huria duniani. Kwa kufanya teknolojia ya benki ya kiwango cha biashara kuwa bure na inayopatikana, tunapunguza vikwazo vya kuingia kwa Taasisi za Fedha Ndogo (MFIs), Fintech na Mashirika Yasiyo ya Kiserikali, kuwawezesha kupanua athari zao na kuhudumia \"maili ya mwisho\" kwa ufanisi.",
-      "Mission": "Kuharakisha ujumuishaji wa kifedha kwa kuchochea mfumo ikolojia wa teknolojia ya chanzo huria, jumuiya na kushiriki maarifa.",
-      "Vision": "Ulimwengu ambapo kila mtu binafsi na biashara ndogo ina ufikiaji wa zana za kifedha wanazohitaji kustawi, bila kujali eneo lao au kiwango cha mapato.",
-      "Why Open Source": "Tulichagua mtindo wa Chanzo Huria kwa sababu tunaamini miundombinu ya kifedha inapaswa kuwa:",
-      "Transparent": "Ya Uwazi",
-      "Transparent Description": "Hakuna ada zilizofichwa au algoriti zisizoeleweka.",
-      "Affordable": "Ya Bei Nafuu",
-      "Affordable Description": "Kuondoa gharama za leseni kunawezesha washirika kuwekeza zaidi kwa wateja wao.",
-      "Innovative": "Ya Ubunifu",
-      "Innovative Description": "Jumuiya ya kimataifa ya wasanidi programu inahakikisha jukwaa linabadilika haraka zaidi kuliko mchuuzi yeyote mmoja angeweza kusimamia.",
-      "Secure": "Salama",
-      "Secure Description": "Kwa macho kwenye msimbo kutoka kote ulimwenguni, usalama na utulivu ni muhimu sana.",
-      "Ecosystem Introduction": "Mpango wa Mifos ni mlezi wa jukwaa, lakini uchawi wa kweli hutokea katika mfumo ikolojia:",
-      "The Mifos X Platform": "Jukwaa la Mifos X",
-      "Platform Role": "Injini imara ya benki kuu.",
-      "The Community": "Jumuiya",
-      "Community Role": "Mamia ya wasanidi programu na watekelezaji wanaochangia msimbo, tafsiri na msaada.",
-      "Certified Partners": "Washirika Waliothibitishwa",
-      "Partners Role": "Mtandao wa kimataifa wa washirika wa utekelezaji wanaorekebisha na kusambaza Mifos kwa taasisi za ndani.",
-      "The Foundation": "Wakfu",
-      "Foundation Role": "Chombo kisicho cha faida kinachohakikisha uendelevu wa muda mrefu na utawala wa mradi."
+      "Introduction": "Xmylo Core Banking is the system your institution uses to run its day-to-day banking.",
+      "Platform Description": "Staff use this console to manage customers, savings, loans, branches, approvals and the general ledger. Customers see the same accounts through Xmylo internet banking."
     },
     "accounting": {
       "Accrual (periodic)": "Accrual (mara kwa mara)",
@@ -2365,7 +2343,7 @@
       "Assets": "Mali",
       "Assets / Liability": "Mali / Dhima",
       "Assign Payout": "Weka malipo",
-      "Assign to Mifos Client": "Weka kwa mteja wa Mifos",
+      "Assign to Mifos Client": "Weka kwa mteja wa Xmylo",
       "Audit Trails": "Njia za Ukaguzi",
       "Average Gap": "Tofauti ya Wastani",
       "Balance": "Mizani",
@@ -2413,7 +2391,7 @@
       "Configure Fund Sources for Payment Channels": "Sanidi Vyanzo vya Fedha vya Njia za Malipo",
       "Configure Maker Checker Tasks": "Sanidi Majukumu ya Kikagua Kitengeneza",
       "Configure Maker-Checker Tasks": "Sanidi Majukumu ya Kikagua",
-      "Configure Mifos Organization Needs": "Ziara ya kufuata itakusaidia kusanidi Mifos® kulingana na mahitaji ya shirika lako.",
+      "Configure Mifos Organization Needs": "Ziara ya kufuata itakusaidia kusanidi Xmylo kulingana na mahitaji ya shirika lako.",
       "Confirm Payment": "Thibitisha malipo",
       "Confirm Payout": "Thibitisha malipo",
       "Confirm Transaction Details": "Thibitisha Maelezo ya Muamala",
@@ -2542,7 +2520,7 @@
       "Last Active": "Iliyotumika Mwisho",
       "Liabilities": "Madeni",
       "List of Users with their details": "Orodha ya Watumiaji na maelezo yao",
-      "List of all codes in the Mifos system": "Orodha ya misimbo yote katika mfumo wa Mifos kwa shirika lako.",
+      "List of all codes in the Mifos system": "Orodha ya misimbo yote katika mfumo wa Xmylo kwa shirika lako.",
       "List of all currently available data tables": "Orodha ya majedwali yote ya data yanayopatikana kwa sasa.",
       "List of all currently available reports": "Orodha ya ripoti zote zinazopatikana kwa sasa. Kwa maelezo zaidi bofya",
       "List of all maker checker tasks": "Orodha ya kazi zote za kusahihisha mtengenezaji. Kwa maelezo zaidi bofya",
@@ -2807,7 +2785,7 @@
       "View Transaction": "Tazama Muamala",
       "View Transfer": "Tazama Uhamisho",
       "Waive Charge": "Kuondoa Malipo",
-      "Welcome to Mifos": "Karibu na Mifos®",
+      "Welcome to Mifos": "Karibu na Xmylo",
       "Why Open Source": "Kwa Nini Chanzo Huria",
       "Withdraw Money From Saving Account": "Toa Pesa kwenye Akaunti ya Kuokoa",
       "Withhold Tax": "Kodi ya Kuzuia",
@@ -2958,6 +2936,7 @@
       "Session": "Kipindi"
     },
     "inputs": {
+      "Indigo": "Indigo",
       "Search by name or GL code": "Tafuta kwa jina au msimbo wa GL",
       "Usage": "Matumizi",
       "Header": "Kichwa",
@@ -5349,6 +5328,8 @@
       "Remove tenant": "Ondoa kiingilio cha rejista cha {{identifier}} — hifadhidata yake inabaki salama na hakuna data ya tenant inayofutwa"
     },
     "text": {
+      "Staff sign in": "Staff sign in",
+      "Staff console tagline": "Customers, accounts, loans and the general ledger, in one place.",
       "Manage offices description": "Ofisi na matawi ya shirika lako na ngazi zake.",
       "Showing offices of total": "Inaonyesha ofisi {{shown}} kati ya {{total}}",
       "No offices match the search": "Hakuna ofisi inayolingana na utafutaji.",
@@ -5455,7 +5436,7 @@
       "Accounting": "Uhasibu",
       "Accounting Closures": "Kufungwa kwa Uhasibu",
       "Accounting Rules": "Kanuni za Uhasibu",
-      "Accounting to journal entries": "Katika Mifos X, unaweza kufunga uhasibu kwa maingizo ya jarida. Kufungwa kunaweza kutumika kwa matawi yote au kwa kila tawi tofauti. Ni muhimu kwa mashirika kufunga uhasibu mara kwa mara ili kuzuia miamala inayoathiri vitabu vya uhasibu.",
+      "Accounting to journal entries": "Katika Xmylo, unaweza kufunga uhasibu kwa maingizo ya jarida. Kufungwa kunaweza kutumika kwa matawi yote au kwa kila tawi tofauti. Ni muhimu kwa mashirika kufunga uhasibu mara kwa mara ili kuzuia miamala inayoathiri vitabu vya uhasibu.",
       "Accounts linked to Financial Activities": "Akaunti zilizounganishwa na Shughuli za Kifedha ni akaunti zilizopangwa ambazo zinahitajika kufanya shughuli za uhasibu zinazozalisha mfumo.",
       "Accrues income, expenses and liabilities": "Huongeza mapato, gharama na madeni kama tarehe iliyotolewa",
       "Activated": "Imewashwa",
@@ -5501,7 +5482,7 @@
       "Audit Trails": "Njia za Ukaguzi",
       "Audit logs of all the activities": "Kagua kumbukumbu za shughuli zote, kama vile kuunda mteja, kutoa mikopo n.k",
       "available": "zinapatikana",
-      "BIRT": "Mifos Reporting Plugin for Eclipse Birt",
+      "BIRT": "Reporting plugin for Eclipse BIRT",
       "Balances": "Salio",
       "Bar": "Baa",
       "Breach Configurations": "Mipangilio ya Uvunjaji",
@@ -5556,7 +5537,7 @@
       "Committee": "Kamati",
       "Compliant": "Inafuata",
       "Configurations": "Mipangilio",
-      "Configurations page allows you to further customize": "Ukurasa wa Mipangilio hukuruhusu kubinafsisha zaidi jinsi shirika lako linavyotumia mfumo wa Mifos.",
+      "Configurations page allows you to further customize": "Ukurasa wa Mipangilio hukuruhusu kubinafsisha zaidi jinsi shirika lako linavyotumia mfumo wa Xmylo.",
       "Configure Maker Checker Tasks": "Sanidi Majukumu ya Kikagua Kitengeneza",
       "Copy": "Nakili",
       "Copy Account Number": "Nakili Nambari ya Akaunti",
@@ -5648,7 +5629,7 @@
       "Define or modify Maker Checker tasks": "Bainisha au urekebishe kazi za Kikagua Kitengeneza",
       "Define or modify entity to entity mappings": "Bainisha au urekebishe huluki kwa mpangilio wa huluki",
       "Define or modify roles and associated permissions": "Bainisha au urekebishe majukumu na ruhusa zinazohusiana",
-      "Define what currencies interactions within the Mifos X system": "Sehemu hii inaruhusu shirika kufafanua ni sarafu gani zitatumika katika mwingiliano wao ndani ya mfumo wa Mifos X.",
+      "Define what currencies interactions within the Mifos X system": "Sehemu hii inaruhusu shirika kufafanua ni sarafu gani zitatumika katika mwingiliano wao ndani ya mfumo wa Xmylo.",
       "Defines rules for taking multiple rules": "Inafafanua sheria za kuchukua sheria nyingi",
       "Delete clients signature": "Je, una uhakika unataka kufuta sahihi hii ya mteja",
       "Delinquency Buckets": "Ndoo za Uhalifu",
@@ -5674,7 +5655,7 @@
       "Download share accounts template and upload share account excel files": "Pakua kiolezo cha akaunti za kushiriki na upakie faili za excel za akaunti",
       "Download, Upload Offices Template": "Pakua, Pakia Kiolezo cha Ofisi",
       "Dropdown self service user administrative portal": "Kunjuzi hutoa ufikiaji wa tovuti ya usimamizi ya mtumiaji wa huduma binafsi, usanidi wa programu na udhibiti wa kazi.",
-      "Dropdown system reports": "Kunjuzi hutoa ufikiaji wa aina zote za ripoti za mfumo ikiwa ni pamoja na ripoti chaguomsingi zinazotolewa na Mifos na ripoti za mfumo zitakazoundwa na shirika.",
+      "Dropdown system reports": "Kunjuzi hutoa ufikiaji wa aina zote za ripoti za mfumo ikiwa ni pamoja na ripoti chaguomsingi zinazotolewa na Xmylo na ripoti za mfumo zitakazoundwa na shirika.",
       "Easy way to reassign all the loan": "Njia rahisi ya kugawa upya mkopo wote kutoka LO moja hadi LO nyingine",
       "Edit": "Hariri",
       "Edit Account Number Preference": "Badilisha Upendeleo wa Nambari ya Akaunti",
@@ -5781,7 +5762,7 @@
       "Fund": "Mfuko",
       "Fund Mapping": "Ramani ya Fedha",
       "Funds are associated with loans": "Fedha zinahusishwa na mikopo",
-      "GLAccount Balances Application": "Hii hurahisisha shirika linalotaka kuhamia Mifos kuhamisha salio la akaunti ya GL (kutoka maombi yao ya uhasibu iliyopo au mfumo wao wenyewe) hadi Mifos X Accounting.",
+      "GLAccount Balances Application": "Hii hurahisisha shirika linalotaka kuhamia Xmylo kuhamisha salio la akaunti ya GL (kutoka maombi yao ya uhasibu iliyopo au mfumo wao wenyewe) hadi Xmylo Accounting.",
       "GSIM Account View": "Mwonekano wa Akaunti ya GSIM",
       "Gap": "Tofauti",
       "General": "Mkuu",
@@ -5806,7 +5787,7 @@
       "Launch a page that create new data table": "Hii itazindua ukurasa ambao utakuruhusu kuunda jedwali mpya la data.",
       "Launch an alternative view for office hierarchy": "Hii itazindua mwonekano mbadala ambao hukuruhusu kuona daraja la ofisi kwa shirika lako.",
       "Launch the Bulk import/Offices": "Hii itazindua ukurasa wa Uagizaji/Ofisi Wingi.",
-      "Learn about the Mifos Initiative and our mission": "Jifunze kuhusu Mpango wa Mifos na dhamira yetu",
+      "Learn about the Mifos Initiative and our mission": "About Xmylo Core Banking and what it covers",
       "List Account Transactions": "Orodhesha Miamala ya Akaunti",
       "List Standing Instructions": "Orodhesha Maagizo ya Kudumu",
       "List of Financial Activities and GL Account Mappings": "Orodha ya Shughuli za Kifedha na Ramani za Akaunti ya GL",
@@ -5886,8 +5867,8 @@
       "Mandatory": "Lazima",
       "Manual journal entry transactions recorded in a journal": "Uingizaji wa shughuli za jarida kwa mikono iliyorekodiwa kwenye jarida",
       "Message Gateway": "Lango la Ujumbe",
-      "Mifos Initiative": "Mpango wa Mifos®",
-      "Mifos X data-tables allow the user to add custom fields": "Jedwali la data la Mifos X huruhusu mtumiaji kuongeza sehemu maalum pamoja na sehemu zilizojengewa ndani kwa wasifu wa mteja, akaunti ya mkopo/kuokoa, kikundi, kituo au ofisi.",
+      "Mifos Initiative": "Xmylo",
+      "Mifos X data-tables allow the user to add custom fields": "Jedwali la data la Xmylo huruhusu mtumiaji kuongeza sehemu maalum pamoja na sehemu zilizojengewa ndani kwa wasifu wa mteja, akaunti ya mkopo/kuokoa, kikundi, kituo au ofisi.",
       "Migrate Opening Balances": "Kuhamia mizani ya ufunguzi",
       "Mild": "Hafifu",
       "Missing required information. Please try again.": "Taarifa zinazohitajika hazipo. Tafadhali jaribu tena.",
@@ -5952,7 +5933,7 @@
       "Passwords": "Nywila",
       "Pay Charge": "Lipa Ada",
       "Payment Types": "Aina za Malipo",
-      "Pentaho": "Mifos Reporting Plugin for Pentaho",
+      "Pentaho": "Reporting plugin for Pentaho",
       "Period Payment Rates": "Viwango vya Malipo ya Kipindi",
       "Periodic Accrual Accounting": "Uhasibu wa Uhasibu wa Kipindi",
       "Personal Data": "Taarifa za Kibinafsi",
@@ -6000,7 +5981,7 @@
       "Revert this transaction?": "Je, una uhakika unataka kurudisha muamala huu?",
       "Review the transaction and recipient details below, then assign the payout.": "Pitia maelezo ya muamala na mpokeaji hapa chini, kisha uweke malipo.",
       "Roles and Permissions": "Majukumu na Ruhusa",
-      "Roles and Permissions allow the administrator to control access": "Majukumu na Ruhusa huruhusu msimamizi kudhibiti ufikiaji wa Mifos kulingana na majukumu gani yamekabidhiwa kwa Watumiaji na Ruhusa zipi zimekabidhiwa majukumu.",
+      "Roles and Permissions allow the administrator to control access": "Majukumu na Ruhusa huruhusu msimamizi kudhibiti ufikiaji wa Xmylo kulingana na majukumu gani yamekabidhiwa kwa Watumiaji na Ruhusa zipi zimekabidhiwa majukumu.",
       "Rows": "Safu",
       "S3 Amazon Service Configuration": "Usanidi wa Huduma ya Amazon S3",
       "SMS": "SMS",
@@ -6022,7 +6003,7 @@
       "Scheduler Jobs can set batch jobs": "Kwa kutumia Kazi za Mratibu, unaweza kuweka kazi za kundi kukamilishwa kwa vipindi vya kawaida. Kutoka kwa ukurasa huu unaweza kuratibu, kurekebisha au kufuta kazi.",
       "Search": "Tafuta",
       "Search Journal Entry": "Tafuta Ingizo la Jarida",
-      "Search and assign this beneficiary to an existing Mifos client account": "Tafuta na uweke mpokeaji huyu kwenye akaunti ya mteja wa Mifos iliyopo",
+      "Search and assign this beneficiary to an existing Mifos client account": "Tafuta na uweke mpokeaji huyu kwenye akaunti ya mteja wa Xmylo iliyopo",
       "Search bar to filter fixed deposit products.": "Upau wa utafutaji ili kuchuja bidhaa za amana zisizobadilika.",
       "Search by Text": "Tafuta kwa Maandishi",
       "Search by user": "Tafuta na mtumiaji",
@@ -6086,7 +6067,7 @@
       "Template I am trying to use": "Hiki ndicho kiolezo ninachojaribu kutumia. Je, ni sawa.",
       "Templates": "Violezo",
       "Tenant": "Mpangaji",
-      "The Chart of Accounts - General Ledger Setup": "Chati ya Akaunti - Mipangilio ya Leja ya Jumla hukuruhusu kupanga akaunti zako tofauti ndani ya Mifos X.",
+      "The Chart of Accounts - General Ledger Setup": "Chati ya Akaunti - Mipangilio ya Leja ya Jumla hukuruhusu kupanga akaunti zako tofauti ndani ya Xmylo.",
       "The report request": "Ombi la ripoti limetumwa na ripoti itasafirishwa hadi kwenye hazina ya faili",
       "The usage of stronger passwords": "Bainisha viwango vya kutekeleza utumiaji wa manenosiri yenye nguvu zaidi",
       "These are predefined postings": "Haya ni machapisho yaliyofafanuliwa awali",
@@ -6115,7 +6096,7 @@
       "Transactions": "Shughuli",
       "Triggered": "Zilizoletewa",
       "Two Factor Authentication": "Uthibitishaji wa Sababu Mbili",
-      "Two types of charges—fees and penalties": "Mifos hutumia aina mbili za malipo—ada na adhabu. Ada hutozwa kwa huduma—kwa mfano, ada za uanachama, ada za malipo ya mkopo, ada za uondoaji. Adhabu hutozwa ili kuwakatisha tamaa wateja kutoka kwa kukiuka masharti ya bidhaa",
+      "Two types of charges—fees and penalties": "Xmylo hutumia aina mbili za malipo—ada na adhabu. Ada hutozwa kwa huduma—kwa mfano, ada za uanachama, ada za malipo ya mkopo, ada za uondoaji. Adhabu hutozwa ili kuwakatisha tamaa wateja kutoka kwa kukiuka masharti ya bidhaa",
       "Two-factor authentication configuration": "Mipangilio ya usanidi wa uthibitishaji wa vipengele viwili",
       "TXN Loans": "Miamala ya mikopo",
       "TXN Savings": "Miamala ya akiba",
@@ -6601,7 +6582,7 @@
       "Closed": "Imefungwa",
       "Dashboard Export": "Uhamishaji wa Dashibodi",
       "Generated on": "Imetolewa tarehe",
-      "Automated export": "Huu ni uhamishaji wa kiotomatiki kutoka Dashibodi ya Kimataifa ya Mifos X",
+      "Automated export": "Huu ni uhamishaji wa kiotomatiki kutoka Dashibodi ya Kimataifa ya Xmylo",
       "Discount Fee Adjustment": "Marekebisho ya Ada ya Punguzo",
       "Remaining discount fee available to adjust": "Ada ya punguzo iliyosalia inayoweza kurekebishwa",
       "Cannot precede the discount fee date": "Haiwezi kutangulia tarehe ya ada ya punguzo",
@@ -7730,7 +7711,7 @@
       "expand": "Onyesha maswali",
       "collapse": "Ficha maswali"
     },
-    "brand": "Mifos X Copilot",
+    "brand": "Xmylo Copilot",
     "currentSession": "Kipindi cha sasa",
     "newChat": "Mazungumzo mapya",
     "close": "Funga",
@@ -7755,7 +7736,7 @@
       "send": "Tuma ujumbe",
       "stop": "Simamisha uzalishaji"
     },
-    "disclaimer": "Mifos X Copilot hukusaidia kupata majibu. Kila kinachohamisha pesa bado kinahitaji idhini yako.",
+    "disclaimer": "Xmylo Copilot hukusaidia kupata majibu. Kila kinachohamisha pesa bado kinahitaji idhini yako.",
     "nav": {
       "recentChats": "Mazungumzo ya hivi karibuni",
       "chat": "Mazungumzo",
@@ -7790,7 +7771,7 @@
       "delete": "Futa mazungumzo"
     },
     "help": {
-      "capabilitiesTitle": "Mifos X Copilot inaweza kufanya nini",
+      "capabilitiesTitle": "Xmylo Copilot inaweza kufanya nini",
       "capabilities": {
         "lookup": "Kutafuta mteja na kuonyesha wasifu wake",
         "loans": "Kuonyesha maelezo ya mkopo na ratiba za ulipaji",
@@ -7814,23 +7795,23 @@
       "confirmation": "Uthibitisho"
     },
     "confirmWarning": "Hii inahamisha pesa halisi. Kagua maelezo, kisha thibitisha.",
-    "openAssistant": "Fungua Mifos X Copilot",
+    "openAssistant": "Fungua Xmylo Copilot",
     "launcher": {
-      "working": "Mifos X Copilot inashughulikia ombi lako. Fungua Copilot.",
-      "replying": "Mifos X Copilot inajibu. Fungua Copilot."
+      "working": "Xmylo Copilot inashughulikia ombi lako. Fungua Copilot.",
+      "replying": "Xmylo Copilot inajibu. Fungua Copilot."
     },
     "newChatTitle": "Mazungumzo mapya",
     "errors": {
       "timedOut": "Msaidizi amechukua muda mrefu kujibu. Tafadhali jaribu tena.",
       "invalidLength": "Ujumbe ni tupu au mrefu sana. Tafadhali ufupishe na ujaribu tena.",
       "injectionBlocked": "Ujumbe unaonekana kama jaribio la kukiuka maelekezo, hivyo haukutumwa. Tafadhali uandike upya.",
-      "streamFailed": "Imeshindwa kufikia Mifos X Copilot. Tafadhali jaribu tena."
+      "streamFailed": "Imeshindwa kufikia Xmylo Copilot. Tafadhali jaribu tena."
     },
     "confirm": {
       "reference": "Rejeleo",
       "pendingAnnouncement": "Kagua maelezo kabla kitendo hiki hakijatekelezwa."
     },
-    "assistantAvatarAlt": "Mifos X Copilot",
+    "assistantAvatarAlt": "Xmylo Copilot",
     "cardLabels": {
       "activationDate": "Tarehe ya uanzishaji",
       "activeLoans": "Mikopo inayotumika",
@@ -7930,12 +7911,12 @@
       "share": "Shiriki"
     },
     "export": {
-      "heading": "Jibu la Mifos Copilot",
+      "heading": "Jibu la Xmylo Copilot",
       "question": "Swali",
       "client": "Mteja",
       "askedBy": "Aliyeuliza",
-      "disclaimer": "Limetayarishwa na Mifos Copilot kutoka kumbukumbu za Fineract. Linganisha na kumbukumbu asili kabla ya kuchukua hatua.",
-      "shareTitle": "Jibu la Mifos Copilot",
+      "disclaimer": "Limetayarishwa na Xmylo Copilot kutoka kumbukumbu za Fineract. Linganisha na kumbukumbu asili kabla ya kuchukua hatua.",
+      "shareTitle": "Jibu la Xmylo Copilot",
       "copiedToClipboard": "Jibu na kiungo vimenakiliwa",
       "failed": "Faili haikuweza kutengenezwa. Tafadhali jaribu tena.",
       "fileNameFallback": "copilot",

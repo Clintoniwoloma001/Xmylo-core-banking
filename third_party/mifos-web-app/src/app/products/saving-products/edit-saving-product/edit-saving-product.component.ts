@@ -11,6 +11,7 @@ import { ChangeDetectionStrategy, Component, ViewChild, inject } from '@angular/
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 
+import { environment } from 'environments/environment';
 import { ProductEditorComponent } from '../product-editor/product-editor.component';
 
 /** Custom Components */
@@ -187,10 +188,12 @@ export class CoreEditSavingProductComponent {
   template: `
     @for (product of [template]; track product.id) {
       @if (coreEditor) {
-        <p>{{ 'SavingsEditor.CoreEditNotice' | translate }}</p>
-        <a mat-button [routerLink]="[]" [queryParams]="{ core: null }">{{
-          'SavingsEditor.ReturnUnified' | translate
-        }}</a>
+        @if (policyEnabled) {
+          <p>{{ 'SavingsEditor.CoreEditNotice' | translate }}</p>
+          <a mat-button [routerLink]="[]" [queryParams]="{ core: null }">{{
+            'SavingsEditor.ReturnUnified' | translate
+          }}</a>
+        }
         <mifosx-core-edit-saving-product></mifosx-core-edit-saving-product>
       } @else {
         <mifosx-product-editor [template]="product"></mifosx-product-editor>
@@ -204,8 +207,9 @@ export class EditSavingProductComponent {
   private data = toSignal(this.route.data, { initialValue: this.route.snapshot.data });
   @ViewChild(ProductEditorComponent) editor?: ProductEditorComponent;
   @ViewChild(CoreEditSavingProductComponent) core?: CoreEditSavingProductComponent;
+  readonly policyEnabled = environment.savingsPolicyEnabled;
   get coreEditor() {
-    return this.query().get('core') === '1';
+    return !this.policyEnabled || this.query().get('core') === '1';
   }
   get template() {
     return this.data()['savingProductAndTemplate'];

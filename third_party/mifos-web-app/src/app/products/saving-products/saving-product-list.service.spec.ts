@@ -10,6 +10,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { of, throwError } from 'rxjs';
+import { environment } from 'environments/environment';
 import { ProductsService } from '../products.service';
 import { SavingProductListService, SavingsProductList } from './saving-product-list.service';
 
@@ -27,7 +28,12 @@ describe('SavingProductListService', () => {
   let products: { getSavingProducts: jest.Mock };
   let result: SavingsProductList;
 
+  afterEach(() => {
+    environment.savingsPolicyEnabled = false;
+  });
+
   beforeEach(() => {
+    environment.savingsPolicyEnabled = true;
     products = {
       getSavingProducts: jest.fn(() =>
         of([
@@ -174,5 +180,17 @@ describe('SavingProductListService', () => {
     http.expectOne('/savingsproducts/policy/1').flush({ ...policy(1), policy: null });
     http.expectOne('/savingsproducts/policy/2').flush({ ...policy(2), status: 'UNCONFIGURED' });
     expect(result.warning).toBe('unavailable');
+  });
+
+  it('lists products without policy calls or a warning when the policy plugin is not deployed', () => {
+    environment.savingsPolicyEnabled = false;
+    let listed: SavingsProductList | undefined;
+    service.load().subscribe((value) => (listed = value));
+    http.expectNone('/savingsproducts/policy/template');
+    expect(listed?.products.map((product) => product.id)).toEqual([
+      1,
+      2
+    ]);
+    expect(listed?.warning).toBeNull();
   });
 });

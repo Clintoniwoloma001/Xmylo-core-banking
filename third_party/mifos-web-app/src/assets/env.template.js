@@ -109,6 +109,9 @@
   // Hide client data (mask names)
   window['env']['complianceHideClientData'] = '$MIFOS_COMPLIANCE_HIDE_CLIENT_DATA';
 
+  // Savings product "unified policy" screens. Needs a Fineract plugin that is not part of Apache Fineract.
+  window['env']['savingsPolicyEnabled'] = '$SAVINGS_POLICY_ENABLED';
+
   window['env']['mifosInterbankTransfersApiUrl'] = '$MIFOS_INTERBANK_TRANSFERS_API_URL';
   window['env']['mifosInterbankTransfersApiProvider'] = '$MIFOS_INTERBANK_TRANSFERS_API_PROVIDER';
   window['env']['mifosInterbankTransfersApiVersion'] = '$MIFOS_INTERBANK_TRANSFERS_API_VERSION';
@@ -163,4 +166,6 @@
   window['env']['oidcClientId'] = '$FINERACT_PLUGIN_OIDC_CLIENT_ID';
   window['env']['oidcApiUrl'] = '$FINERACT_PLUGIN_OIDC_API_URL';
   window['env']['oidcFrontUrl'] = '$FINERACT_PLUGIN_OIDC_FRONTEND_URL';
+  window['env']['oidcScope'] = '$FINERACT_PLUGIN_OIDC_SCOPE';
+  window['env']['oidcPrompt'] = '$FINERACT_PLUGIN_OIDC_PROMPT';
 })(this);

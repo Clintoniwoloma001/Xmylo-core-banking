@@ -11,23 +11,19 @@
 <html lang="en" class="h-full bg-gray-100">
   <head>
     <meta charset="utf-8" />
-    <title>&nbsp;</title>
+    <title>Xmylo Core Banking</title>
+    <meta name="description" content="Xmylo Core Banking staff console" />
+    <meta name="theme-color" content="#1a1a2e" />
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
 
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
-    <link rel="icon" type="image/png" href="assets/images/MifosX_logo.png" sizes="182x184" />
-    <link rel="apple-touch-icon" type="image/png" href="apple-touch-icon.png" sizes="182x184" />
+    <link rel="icon" type="image/svg+xml" href="assets/images/xmylo-mark.svg" />
+    <link rel="apple-touch-icon" type="image/png" href="apple-touch-icon.png" sizes="180x180" />
     <link rel="manifest" href="manifest.json" />
 
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
-      rel="stylesheet"
-    />
-    <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Mono:300" rel="stylesheet" />
     <!-- Load environment variables -->
   </head>
   <body class="h-full">
@@ -104,17 +100,34 @@
       });
     </script>
 
-    <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
     <mifosx-web-app>
-      <div class="loader-wrapper">
-        <lottie-player
-          class="lottie-spinner"
-          src="assets/loading_animation.json"
-          background="transparent"
-          speed="1"
-          loop
-          autoplay
-        ></lottie-player>
+      <!-- Shown until Angular boots. Self-contained: no third-party script runs in the staff console. -->
+      <style>
+        .xmylo-boot {
+          position: fixed;
+          inset: 0;
+          display: grid;
+          place-items: center;
+          background: #f4f5fa;
+        }
+        .xmylo-boot img {
+          width: 56px;
+          height: 56px;
+          animation: xmylo-boot 1.2s ease-in-out infinite;
+        }
+        @keyframes xmylo-boot {
+          50% {
+            opacity: 0.35;
+          }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .xmylo-boot img {
+            animation: none;
+          }
+        }
+      </style>
+      <div class="xmylo-boot" role="status" aria-label="Loading Xmylo">
+        <img src="assets/images/xmylo-mark.svg" alt="" />
       </div>
     </mifosx-web-app>
   </body>

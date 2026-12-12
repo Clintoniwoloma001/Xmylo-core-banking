@@ -85,7 +85,8 @@ export class EditRoleComponent implements OnInit {
    */
   submit() {
     this.systemService.updateRole(this.roleForm.value, this.roleData.id).subscribe(() => {
-      if (environment.OIDC.oidcServerEnabled) {
+      // Xmylo: only the Fineract OIDC plugin (oidcApiUrl set) mirrors users and roles; plain Keycloak does not.
+      if (environment.OIDC.oidcServerEnabled && !!environment.OIDC.oidcApiUrl) {
         this.authService.updateRole(
           this.roleData.id,
           this.roleForm.get('name')?.value,

@@ -56,7 +56,7 @@
       }
 
       .mdc-line-ripple::after {
-        border-bottom-color: var(--md-sys-color-primary, #1074b9);
+        border-bottom-color: var(--md-sys-color-primary, #2e3c9e);
       }
 
       .mat-mdc-select {
@@ -114,7 +114,7 @@
 
     // Bottom indicator line
     .mdc-line-ripple::after {
-      border-bottom-color: var(--md-sys-color-primary, #1074b9);
+      border-bottom-color: var(--md-sys-color-primary, #2e3c9e);
     }
 
     // Input field
@@ -192,7 +192,7 @@
 
   ::ng-deep {
     .mdc-linear-progress__bar-inner {
-      border-color: var(--md-sys-color-primary, #1074b9);
+      border-color: var(--md-sys-color-primary, #2e3c9e);
     }
   }
 }
@@ -250,19 +250,19 @@
   align-items: center;
   gap: 1rem;
   padding: 2rem;
-  background: var(--md-sys-color-primary-container, #d1e4ff);
+  background: var(--md-sys-color-primary-container, #dfe3fb);
   border-radius: 16px;
 
   .success-icon {
     font-size: 3rem;
-    color: var(--md-sys-color-primary, #1074b9);
+    color: var(--md-sys-color-primary, #2e3c9e);
   }
 
   h3 {
     margin: 0;
     font-size: 1.25rem;
     font-weight: 600;
-    color: var(--md-sys-color-on-primary-container, #001d36);
+    color: var(--md-sys-color-on-primary-container, #11143a);
   }
 }
 
@@ -348,11 +348,11 @@
     background: var(--md-sys-color-primary-container, #003a6b);
 
     .success-icon {
-      color: var(--md-sys-color-primary, #5ba2ec);
+      color: var(--md-sys-color-primary, #93a0f0);
     }
 
     h3 {
-      color: var(--md-sys-color-on-primary-container, #d1e4ff);
+      color: var(--md-sys-color-on-primary-container, #dfe3fb);
     }
   }
 

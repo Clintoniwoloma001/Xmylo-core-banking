@@ -921,7 +921,7 @@
       "reason": "사유"
     }
   },
-  "APP_NAME": "Mifos® X WebApp",
+  "APP_NAME": "Xmylo Core Banking",
   "Logged in as": "다음 계정으로 로그인됨",
   "Remember me": "날 기억해",
   "errors": {
@@ -1310,6 +1310,10 @@
       "callbackError": {
         "type": "인증 오류",
         "message": "인증 중 오류가 발생했습니다. 다시 시도해 주세요."
+      },
+      "notStaff": {
+        "type": "Authentication Failed",
+        "message": "This login is for internet banking. Staff accounts only."
       }
     },
     "hooks": {
@@ -1497,10 +1501,10 @@
       "noHolidays": "이 기간에 예정된 공휴일이 없습니다.",
       "pendingHoliday": "활성화 대기 중"
     },
-    "Mifos Reporting Plugin for Eclipse Birt": "Mifos Reporting Plugin for Eclipse Birt",
+    "Mifos Reporting Plugin for Eclipse Birt": "Reporting plugin for Eclipse BIRT",
     "version": {
       "Tenant": "임차인",
-      "Mifos WebApp": "Mifos® WebApp",
+      "Mifos WebApp": "Xmylo Staff Console",
       "Apache Fineract": "Apache Fineract®",
       "Tenant ID": "테넌트 ID",
       "Server": "서버",
@@ -1512,38 +1516,12 @@
       "Fineract": "Fineract"
     },
     "licensing": {
-      "Apache Fineract Description": "<a href=\"https://fineract.apache.org/\" target=\"_blank\" rel=\"noopener noreferrer\">Apache Fineract</a> 플랫폼은 <a href=\"https://www.apache.org/licenses/LICENSE-2.0\" target=\"_blank\" rel=\"noopener noreferrer\">Apache 라이선스, 버전 2.0</a>에 따라 라이선스가 부여됩니다. Mifos 이니셔티브는 Apache Fineract를 뒤에서 주도하는 세력으로, 2011년에 Mifos X로 출시하고 2016년에 Apache에 기여하여 2017년에 Apache Software Foundation의 최상위 프로젝트로 졸업했습니다.",
-      "Mifos X Distribution": "Apache Fineract로 구동되는 오픈 소스 Mifos X 배포판(웹 앱, 모바일 앱 및 비즈니스 인텔리전스 엔진 포함)은 <a href=\"https://www.mozilla.org/en-US/MPL/2.0/\" target=\"_blank\" rel=\"noopener noreferrer\">Mozilla Public License, v2.0</a>에 따라 라이선스가 부여됩니다.",
-      "Legacy Codebase": "우리의 레거시 코드베이스(Mifos 2)는 <a href=\"https://www.apache.org/licenses/LICENSE-2.0\" target=\"_blank\" rel=\"noopener noreferrer\">Apache 2.0 라이선스</a>에 의해 규율됩니다. 라이선스 조건을 올바르게 준수하는 방법을 알아보려면 다음을 읽어보십시오.",
-      "How to License Code": "<a href=\"https://mifosforge.jira.com/wiki/spaces/RES/pages/174456833/How+to+properly+license+Mifos+code+that+you+are+contributing\" target=\"_blank\" rel=\"noopener noreferrer\">기여하는 Mifos 코드를 올바르게 라이선스하는 방법.</a>",
-      "Contributor Agreement": "<a href=\"https://mifos.org/resources/community/contributor-agreement/\" target=\"_blank\" rel=\"noopener noreferrer\">Mifos 기여자 계약</a>",
-      "License FAQs": "소스 코드를 수정할 때 이것이 무엇을 의미하는지의 함의는 <a href=\"https://www.apache.org/foundation/license-faq.html\" target=\"_blank\" rel=\"noopener noreferrer\">Apache 라이선스 FAQ</a>에서 확인할 수 있습니다",
-      "Adding External Software": "<a href=\"https://mifosforge.jira.com/wiki/spaces/RES/pages/174456843/Adding+External+Software+to+Mifos\" target=\"_blank\" rel=\"noopener noreferrer\">Mifos에 외부 소프트웨어를 추가할 때</a> 고려해야 할 사항.",
-      "Code of Conduct": "커뮤니티에서 협업할 때 준수해야 하는 Mifos <a href=\"https://mifos.org/resources/community/code-of-conduct/\" target=\"_blank\" rel=\"noopener noreferrer\">행동 강령</a>."
+      "Apache Fineract Description": "The core banking engine is <a href=\"https://fineract.apache.org/\" target=\"_blank\" rel=\"noopener noreferrer\">Apache Fineract</a>, licensed under the <a href=\"https://www.apache.org/licenses/LICENSE-2.0\" target=\"_blank\" rel=\"noopener noreferrer\">Apache License, Version 2.0</a>.",
+      "Mifos X Distribution": "This staff console is a modified version of the open-source <a href=\"https://github.com/openMF/web-app\" target=\"_blank\" rel=\"noopener noreferrer\">openMF web-app</a>, copyright the Mifos Initiative, licensed under the <a href=\"https://www.mozilla.org/en-US/MPL/2.0/\" target=\"_blank\" rel=\"noopener noreferrer\">Mozilla Public License, v2.0</a>."
     },
     "aboutUs": {
-      "Introduction": "Mifos 이니셔티브는 501(c)(3) 비영리 단체이자 개발자, 금융 기관 및 사회적 기업가들의 글로벌 커뮤니티입니다. 우리는 금융 서비스에 대한 접근이 기본적인 인권이라고 믿지만, 수십억 명의 사람들이 여전히 공식 금융 시스템에서 배제되어 있습니다.",
-      "Platform Description": "우리는 <a href=\"https://mifos.org\" target=\"_blank\" rel=\"noopener noreferrer\">Mifos X 플랫폼</a>—세계 최고의 오픈소스 핵심 뱅킹 시스템을 제공하여 이 격차를 해소합니다. 엔터프라이즈급 뱅킹 기술을 무료로 접근 가능하게 함으로써, 소액금융기관(MFI), 핀테크 및 NGO의 진입 장벽을 낮추어 그들이 영향력을 확대하고 \"라스트 마일\"을 효율적으로 서비스할 수 있도록 합니다.",
-      "Mission": "오픈소스 기술, 커뮤니티 및 지식 공유의 생태계를 촉진하여 금융 포용을 가속화합니다.",
-      "Vision": "모든 개인과 소기업이 위치나 소득 수준에 관계없이 번영하는 데 필요한 금융 도구에 접근할 수 있는 세상.",
-      "Why Open Source": "우리는 금융 인프라가 다음과 같아야 한다고 믿기 때문에 오픈소스 모델을 선택했습니다:",
-      "Transparent": "투명한",
-      "Transparent Description": "숨겨진 수수료나 블랙박스 알고리즘이 없습니다.",
-      "Affordable": "합리적인 가격",
-      "Affordable Description": "라이선스 비용을 없애면 파트너가 고객에게 더 많이 투자할 수 있습니다.",
-      "Innovative": "혁신적인",
-      "Innovative Description": "글로벌 개발자 커뮤니티는 어떤 단일 공급업체보다 플랫폼이 더 빠르게 발전할 수 있도록 보장합니다.",
-      "Secure": "안전한",
-      "Secure Description": "전 세계에서 코드를 주시하고 있어 보안과 안정성이 가장 중요합니다.",
-      "Ecosystem Introduction": "Mifos 이니셔티브는 플랫폼의 관리자이지만, 진정한 마법은 생태계에서 일어납니다:",
-      "The Mifos X Platform": "Mifos X 플랫폼",
-      "Platform Role": "견고한 핵심 뱅킹 엔진.",
-      "The Community": "커뮤니티",
-      "Community Role": "코드, 번역 및 지원에 기여하는 수백 명의 개발자와 구현자.",
-      "Certified Partners": "인증된 파트너",
-      "Partners Role": "현지 기관을 위해 Mifos를 맞춤화하고 배포하는 글로벌 구현 파트너 네트워크.",
-      "The Foundation": "재단",
-      "Foundation Role": "프로젝트의 장기적인 지속 가능성과 거버넌스를 보장하는 비영리 기관."
+      "Introduction": "Xmylo Core Banking is the system your institution uses to run its day-to-day banking.",
+      "Platform Description": "Staff use this console to manage customers, savings, loans, branches, approvals and the general ledger. Customers see the same accounts through Xmylo internet banking."
     },
     "accounting": {
       "Accrual (periodic)": "발생(정기적)",
@@ -2365,7 +2343,7 @@
       "Assets": "자산",
       "Assets / Liability": "자산/부채",
       "Assign Payout": "지급 배정",
-      "Assign to Mifos Client": "Mifos 고객에게 배정",
+      "Assign to Mifos Client": "Xmylo 고객에게 배정",
       "Audit Trails": "감사 추적",
       "Average Gap": "평균 격차",
       "Balance": "균형",
@@ -2413,7 +2391,7 @@
       "Configure Fund Sources for Payment Channels": "지불 채널에 대한 자금 출처 구성",
       "Configure Maker Checker Tasks": "Maker Checker 작업 구성",
       "Configure Maker-Checker Tasks": "Maker-Checker 작업 구성",
-      "Configure Mifos Organization Needs": "다음 가이드 투어는 조직의 필요에 따라 Mifos®를 구성하는 데 도움이 됩니다.",
+      "Configure Mifos Organization Needs": "다음 가이드 투어는 조직의 필요에 따라 Xmylo를 구성하는 데 도움이 됩니다.",
       "Confirm Payment": "결제 확인",
       "Confirm Payout": "지급 확인",
       "Confirm Transaction Details": "거래 세부정보 확인",
@@ -2543,7 +2521,7 @@
       "Last Active": "마지막 활성",
       "Liabilities": "부채",
       "List of Users with their details": "세부 정보가 포함된 사용자 목록",
-      "List of all codes in the Mifos system": "귀하의 조직에 대한 Mifos® 시스템의 모든 코드 목록입니다.",
+      "List of all codes in the Mifos system": "귀하의 조직에 대한 Xmylo 시스템의 모든 코드 목록입니다.",
       "List of all currently available data tables": "현재 사용 가능한 모든 데이터 테이블 목록입니다.",
       "List of all currently available reports": "현재 사용 가능한 모든 보고서 목록입니다. 자세한 내용을 보려면 클릭하세요.",
       "List of all maker checker tasks": "모든 Maker Checker 작업 목록입니다. 자세한 내용을 보려면 클릭하세요.",
@@ -2808,7 +2786,7 @@
       "View Transaction": "거래 보기",
       "View Transfer": "이체 보기",
       "Waive Charge": "요금 면제",
-      "Welcome to Mifos": "Mifos®에 오신 것을 환영합니다",
+      "Welcome to Mifos": "Xmylo에 오신 것을 환영합니다",
       "Why Open Source": "왜 오픈소스인가",
       "Withdraw Money From Saving Account": "저축 계좌에서 돈을 인출하세요",
       "Withhold Tax": "원천징수세",
@@ -2958,6 +2936,7 @@
       "Session": "세션"
     },
     "inputs": {
+      "Indigo": "Indigo",
       "Search by name or GL code": "이름 또는 GL 코드로 검색",
       "Usage": "용도",
       "Header": "헤더",
@@ -5349,6 +5328,8 @@
       "Remove tenant": "{{identifier}}의 레지스트리 항목을 제거합니다 — 데이터베이스는 그대로 유지되며 테넌트 데이터는 삭제되지 않습니다"
     },
     "text": {
+      "Staff sign in": "Staff sign in",
+      "Staff console tagline": "Customers, accounts, loans and the general ledger, in one place.",
       "Manage offices description": "조직의 지점 및 사무소와 그 상하 관계입니다.",
       "Showing offices of total": "전체 {{total}}개 지점 중 {{shown}}개 표시",
       "No offices match the search": "검색과 일치하는 지점이 없습니다.",
@@ -5455,7 +5436,7 @@
       "Accounting": "회계",
       "Accounting Closures": "회계 마감",
       "Accounting Rules": "회계 규칙",
-      "Accounting to journal entries": "Mifos X에서는 분개 항목에 대한 회계를 마감할 수 있습니다. 클로저는 모든 분기에 적용하거나 각 분기에 개별적으로 적용할 수 있습니다. 회계 장부에 영향을 미치는 거래를 방지하려면 조직이 정기적으로 회계를 마감하는 것이 중요합니다.",
+      "Accounting to journal entries": "Xmylo X에서는 분개 항목에 대한 회계를 마감할 수 있습니다. 클로저는 모든 분기에 적용하거나 각 분기에 개별적으로 적용할 수 있습니다. 회계 장부에 영향을 미치는 거래를 방지하려면 조직이 정기적으로 회계를 마감하는 것이 중요합니다.",
       "Accounts linked to Financial Activities": "금융활동과 연계된 계정은 회계거래를 생성하는 시스템을 수행하는 데 필요한 매핑된 계정입니다.",
       "Accrues income, expenses and liabilities": "제공된 날짜에 수입, 지출 및 부채가 발생합니다.",
       "Activated": "활성화됨",
@@ -5501,7 +5482,7 @@
       "Audit Trails": "감사 추적",
       "Audit logs of all the activities": "클라이언트 생성, 대출 지급 등과 같은 모든 활동에 대한 감사 로그",
       "available": "사용 가능",
-      "BIRT": "Mifos Reporting Plugin for Eclipse Birt",
+      "BIRT": "Reporting plugin for Eclipse BIRT",
       "Balances": "잔액",
       "Bar": "술집",
       "Breach Configurations": "위반 구성",
@@ -5556,7 +5537,7 @@
       "Committee": "위원회",
       "Compliant": "준수",
       "Configurations": "구성",
-      "Configurations page allows you to further customize": "구성 페이지에서는 조직이 Mifos 시스템을 사용하는 방식을 추가로 사용자 정의할 수 있습니다.",
+      "Configurations page allows you to further customize": "구성 페이지에서는 조직이 Xmylo 시스템을 사용하는 방식을 추가로 사용자 정의할 수 있습니다.",
       "Configure Maker Checker Tasks": "Maker Checker 작업 구성",
       "Copy": "복사",
       "Copy Account Number": "계좌번호 복사",
@@ -5648,7 +5629,7 @@
       "Define or modify Maker Checker tasks": "Maker Checker 작업 정의 또는 수정",
       "Define or modify entity to entity mappings": "엔터티 대 엔터티 매핑 정의 또는 수정",
       "Define or modify roles and associated permissions": "역할 및 관련 권한 정의 또는 수정",
-      "Define what currencies interactions within the Mifos X system": "이 섹션에서는 조직이 Mifos X 시스템 내 상호작용 전반에 걸쳐 어떤 통화를 사용할 것인지 정의할 수 있습니다.",
+      "Define what currencies interactions within the Mifos X system": "이 섹션에서는 조직이 Xmylo 시스템 내 상호작용 전반에 걸쳐 어떤 통화를 사용할 것인지 정의할 수 있습니다.",
       "Defines rules for taking multiple rules": "여러 규칙을 취하기 위한 규칙을 정의합니다.",
       "Delete clients signature": "정말로 이 클라이언트 서명을 삭제하시겠습니까?",
       "Delinquency Buckets": "연체 버킷",
@@ -5780,7 +5761,7 @@
       "Fund": "축적",
       "Fund Mapping": "자금 매핑",
       "Funds are associated with loans": "자금은 대출과 연결되어 있습니다",
-      "GLAccount Balances Application": "이를 통해 Mifos로 이전하려는 조직이 GL 계정 잔액(기존 회계 애플리케이션 또는 수동 시스템에서)을 Mifos X 회계로 이전하기가 더 쉬워졌습니다.",
+      "GLAccount Balances Application": "이를 통해 Xmylo로 이전하려는 조직이 GL 계정 잔액(기존 회계 애플리케이션 또는 수동 시스템에서)을 Xmylo 회계로 이전하기가 더 쉬워졌습니다.",
       "GSIM Account View": "GSIM 계정 보기",
       "Gap": "격차",
       "General": "일반적인",
@@ -5805,7 +5786,7 @@
       "Launch a page that create new data table": "그러면 새 데이터 테이블을 생성할 수 있는 페이지가 시작됩니다.",
       "Launch an alternative view for office hierarchy": "그러면 조직의 사무실 계층 구조를 볼 수 있는 대체 보기가 시작됩니다.",
       "Launch the Bulk import/Offices": "그러면 대량 가져오기/사무실 페이지가 시작됩니다.",
-      "Learn about the Mifos Initiative and our mission": "Mifos 이니셔티브와 우리의 사명에 대해 알아보세요",
+      "Learn about the Mifos Initiative and our mission": "About Xmylo Core Banking and what it covers",
       "List Account Transactions": "계정 거래 나열",
       "List Standing Instructions": "스탠딩 지침 나열",
       "List of Financial Activities and GL Account Mappings": "재무 활동 목록 및 GL 계정 매핑",
@@ -5885,8 +5866,8 @@
       "Mandatory": "필수적인",
       "Manual journal entry transactions recorded in a journal": "분개장에 기록된 수동 분개 거래",
       "Message Gateway": "메시지 게이트웨이",
-      "Mifos Initiative": "Mifos® 이니셔티브",
-      "Mifos X data-tables allow the user to add custom fields": "Mifos X 데이터 테이블을 사용하면 사용자는 클라이언트 프로필, 대출/저축 계좌, 그룹, 센터 또는 사무실에 기본 제공 필드 외에 사용자 정의 필드를 추가할 수 있습니다.",
+      "Mifos Initiative": "Xmylo",
+      "Mifos X data-tables allow the user to add custom fields": "Xmylo 데이터 테이블을 사용하면 사용자는 클라이언트 프로필, 대출/저축 계좌, 그룹, 센터 또는 사무실에 기본 제공 필드 외에 사용자 정의 필드를 추가할 수 있습니다.",
       "Migrate Opening Balances": "개방 잔액을 마이그레이션합니다",
       "Mild": "경미",
       "Missing required information. Please try again.": "필수 정보가 누락되었습니다. 다시 시도하세요.",
@@ -5951,7 +5932,7 @@
       "Passwords": "비밀번호",
       "Pay Charge": "요금 지불",
       "Payment Types": "결제 유형",
-      "Pentaho": "Mifos Reporting Plugin for Pentaho",
+      "Pentaho": "Reporting plugin for Pentaho",
       "Period Payment Rates": "기간별 지급률 목록",
       "Periodic Accrual Accounting": "정기 발생회계",
       "Personal Data": "개인 데이터",
@@ -5999,7 +5980,7 @@
       "Revert this transaction?": "이 거래를 되돌리시겠습니까?",
       "Review the transaction and recipient details below, then assign the payout.": "아래의 거래 및 수취인 세부정보를 확인한 후 지급을 배정하세요.",
       "Roles and Permissions": "역할 및 권한",
-      "Roles and Permissions allow the administrator to control access": "역할 및 권한을 통해 관리자는 사용자에게 할당된 역할과 역할에 할당된 권한에 따라 Mifos에 대한 액세스를 제어할 수 있습니다.",
+      "Roles and Permissions allow the administrator to control access": "역할 및 권한을 통해 관리자는 사용자에게 할당된 역할과 역할에 할당된 권한에 따라 Xmylo에 대한 액세스를 제어할 수 있습니다.",
       "Rows": "행",
       "S3 Amazon Service Configuration": "S3 Amazon 서비스 구성",
       "SMS": "SMS",
@@ -6021,7 +6002,7 @@
       "Scheduler Jobs can set batch jobs": "스케줄러 작업을 사용하면 일괄 작업이 정기적으로 완료되도록 설정할 수 있습니다. 이 페이지에서 작업을 예약, 수정 또는 삭제할 수 있습니다.",
       "Search": "찾다",
       "Search Journal Entry": "일지 검색",
-      "Search and assign this beneficiary to an existing Mifos client account": "이 수취인을 검색하여 기존 Mifos 고객 계정에 배정하세요",
+      "Search and assign this beneficiary to an existing Mifos client account": "이 수취인을 검색하여 기존 Xmylo 고객 계정에 배정하세요",
       "Search bar to filter fixed deposit products.": "정기예금 상품을 필터링하는 검색창입니다.",
       "Search by Text": "텍스트로 검색",
       "Search by user": "사용자가 검색하십시오",
@@ -6085,7 +6066,7 @@
       "Template I am trying to use": "제가 사용하려고 하는 템플릿입니다. 괜찮나요?",
       "Templates": "템플릿",
       "Tenant": "임차인",
-      "The Chart of Accounts - General Ledger Setup": "계정과목표 - 총계정원장 설정을 사용하면 Mifos X 내에서 다양한 계정을 구성할 수 있습니다.",
+      "The Chart of Accounts - General Ledger Setup": "계정과목표 - 총계정원장 설정을 사용하면 Xmylo 내에서 다양한 계정을 구성할 수 있습니다.",
       "The report request": "보고서 요청이 전송되었으며 보고서가 파일 저장소로 내보내집니다.",
       "The usage of stronger passwords": "더 강력한 비밀번호 사용을 시행하기 위한 표준 정의",
       "These are predefined postings": "사전 정의된 게시물입니다.",
@@ -6114,7 +6095,7 @@
       "Transactions": "업무",
       "Triggered": "트리거됨",
       "Two Factor Authentication": "2단계 인증",
-      "Two types of charges—fees and penalties": "Mifos는 수수료와 위약금이라는 두 가지 유형의 청구를 지원합니다. 서비스에는 회비, 대출 지불 수수료, 인출 수수료 등의 수수료가 부과됩니다. 고객이 제품 조건에서 벗어나는 것을 방지하기 위해 벌금이 부과됩니다.",
+      "Two types of charges—fees and penalties": "Xmylo는 수수료와 위약금이라는 두 가지 유형의 청구를 지원합니다. 서비스에는 회비, 대출 지불 수수료, 인출 수수료 등의 수수료가 부과됩니다. 고객이 제품 조건에서 벗어나는 것을 방지하기 위해 벌금이 부과됩니다.",
       "Two-factor authentication configuration": "이중 인증 구성 설정",
       "TXN Loans": "대출 거래",
       "TXN Savings": "저축 거래",
@@ -6601,7 +6582,7 @@
       "Closed": "종료됨",
       "Dashboard Export": "대시보드 내보내기",
       "Generated on": "생성 일시",
-      "Automated export": "Mifos X 글로벌 대시보드에서 자동으로 내보낸 파일입니다",
+      "Automated export": "Xmylo 글로벌 대시보드에서 자동으로 내보낸 파일입니다",
       "Discount Fee Adjustment": "할인 수수료 조정",
       "Remaining discount fee available to adjust": "조정 가능한 잔여 할인 수수료",
       "Cannot precede the discount fee date": "할인 수수료 날짜보다 이전일 수 없습니다",
@@ -7730,7 +7711,7 @@
       "expand": "질문 보기",
       "collapse": "질문 숨기기"
     },
-    "brand": "Mifos X Copilot",
+    "brand": "Xmylo Copilot",
     "currentSession": "현재 세션",
     "newChat": "새 채팅",
     "close": "닫기",
@@ -7755,7 +7736,7 @@
       "send": "메시지 보내기",
       "stop": "생성 중지"
     },
-    "disclaimer": "Mifos X Copilot은 답을 찾도록 돕습니다. 자금이 움직이는 작업은 여전히 승인이 필요합니다.",
+    "disclaimer": "Xmylo Copilot은 답을 찾도록 돕습니다. 자금이 움직이는 작업은 여전히 승인이 필요합니다.",
     "nav": {
       "recentChats": "최근 채팅",
       "chat": "채팅",
@@ -7790,7 +7771,7 @@
       "delete": "대화 삭제"
     },
     "help": {
-      "capabilitiesTitle": "Mifos X Copilot이 할 수 있는 일",
+      "capabilitiesTitle": "Xmylo Copilot이 할 수 있는 일",
       "capabilities": {
         "lookup": "고객을 찾아 프로필 보기",
         "loans": "대출 내역과 상환 일정 보기",
@@ -7814,23 +7795,23 @@
       "confirmation": "확인"
     },
     "confirmWarning": "실제 자금이 움직입니다. 내용을 확인한 후 승인하세요.",
-    "openAssistant": "Mifos X Copilot 열기",
+    "openAssistant": "Xmylo Copilot 열기",
     "launcher": {
-      "working": "Mifos X Copilot이 요청을 처리하고 있습니다. Copilot 열기.",
-      "replying": "Mifos X Copilot이 답변하고 있습니다. Copilot 열기."
+      "working": "Xmylo Copilot이 요청을 처리하고 있습니다. Copilot 열기.",
+      "replying": "Xmylo Copilot이 답변하고 있습니다. Copilot 열기."
     },
     "newChatTitle": "새 대화",
     "errors": {
       "timedOut": "어시스턴트의 응답이 너무 오래 걸렸습니다. 다시 시도해 주세요.",
       "invalidLength": "메시지가 비어 있거나 너무 깁니다. 줄여서 다시 시도해 주세요.",
       "injectionBlocked": "메시지가 지시 무시 시도로 보여 전송되지 않았습니다. 다시 작성해 주세요.",
-      "streamFailed": "Mifos X Copilot에 연결할 수 없습니다. 다시 시도해 주세요."
+      "streamFailed": "Xmylo Copilot에 연결할 수 없습니다. 다시 시도해 주세요."
     },
     "confirm": {
       "reference": "참조",
       "pendingAnnouncement": "이 작업이 실행되기 전에 내용을 확인하세요."
     },
-    "assistantAvatarAlt": "Mifos X Copilot",
+    "assistantAvatarAlt": "Xmylo Copilot",
     "cardLabels": {
       "activationDate": "활성화일",
       "activeLoans": "활성 대출",
@@ -7930,12 +7911,12 @@
       "share": "공유"
     },
     "export": {
-      "heading": "Mifos Copilot 답변",
+      "heading": "Xmylo Copilot 답변",
       "question": "질문",
       "client": "고객",
       "askedBy": "질문자",
-      "disclaimer": "Fineract 기록을 바탕으로 Mifos Copilot이 작성했습니다. 조치하기 전에 원본 기록과 대조하십시오.",
-      "shareTitle": "Mifos Copilot 답변",
+      "disclaimer": "Fineract 기록을 바탕으로 Xmylo Copilot이 작성했습니다. 조치하기 전에 원본 기록과 대조하십시오.",
+      "shareTitle": "Xmylo Copilot 답변",
       "copiedToClipboard": "답변과 링크를 클립보드에 복사했습니다",
       "failed": "파일을 만들지 못했습니다. 다시 시도해 주세요.",
       "fileNameFallback": "copilot",

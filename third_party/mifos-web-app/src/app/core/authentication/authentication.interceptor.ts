@@ -145,7 +145,8 @@ export class AuthenticationInterceptor implements HttpInterceptor {
       this.removeAuthorization();
       return;
     }
-    if (environment.oauth.enabled) {
+    // Xmylo: an OIDC sign-in (Keycloak) also hands Fineract a bearer token, not a Basic key.
+    if (environment.oauth.enabled || environment.OIDC.oidcServerEnabled) {
       httpOptions.headers[authorizationHeader] = `Bearer ${authenticationKey}`;
     } else {
       httpOptions.headers[authorizationHeader] = `Basic ${authenticationKey}`;

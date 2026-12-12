@@ -58,10 +58,14 @@ function getOIDCConfig(): AuthConfig {
     redirectUri: `${frontUrl}/callback`,
     postLogoutRedirectUri: `${frontUrl}/#/login`,
     responseType: 'code',
-    scope: 'openid profile email offline_access',
+    // Xmylo: configurable, so a deployment can leave out offline_access (long-lived refresh tokens).
+    scope: environment.OIDC.oidcScope || 'openid profile email offline_access',
+    // Xmylo: 'login' makes the provider ask for the password and code every time, even with an open SSO session.
+    customQueryParams: environment.OIDC.oidcPrompt ? { prompt: environment.OIDC.oidcPrompt } : undefined,
     oidc: true,
     useSilentRefresh: false,
-    requireHttps: environment.production,
+    // Xmylo: 'remoteOnly' still demands HTTPS except for a provider on localhost (the local stack).
+    requireHttps: environment.production ? 'remoteOnly' : false,
     showDebugInformation: !environment.production,
     sessionChecksEnabled: false,
     clearHashAfterLogin: false
