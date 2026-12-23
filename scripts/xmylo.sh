@@ -243,6 +243,7 @@ build_staff_bundle() {
   (
     cd "$STAFF_SRC"
     [[ -d node_modules ]] || npm ci --ignore-scripts --no-audit --no-fund
+    node version.js # writes src/environments/.env.ts (version shown in the footer); not kept in git
     npx ng build --configuration production
   )
 }

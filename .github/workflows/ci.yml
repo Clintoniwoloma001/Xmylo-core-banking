@@ -34,4 +34,5 @@ jobs:
         with: { node-version: 22 }
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm audit --omit=dev --audit-level=high
+      - run: node version.js # writes src/environments/.env.ts, which --ignore-scripts skips
       - run: npx ng build --configuration production

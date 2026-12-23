@@ -19,6 +19,8 @@ RUN npm ci --ignore-scripts --no-audit --no-fund
 
 COPY third_party/mifos-web-app/angular.json third_party/mifos-web-app/tsconfig*.json third_party/mifos-web-app/tailwind.config.js ./
 COPY third_party/mifos-web-app/src ./src
+# version.js writes this file from git, which is not in the image. A fresh clone does not have it yet.
+RUN [ -f src/environments/.env.ts ] || echo "export default { mifos_x: { version: 'local', hash: 'unknown', fullHash: 'unknown' }, allow_switching_backend_instance: true };" > src/environments/.env.ts
 RUN npx ng build --configuration production && mv dist/web-app/browser /bundle
 
 FROM scratch AS prebuilt
