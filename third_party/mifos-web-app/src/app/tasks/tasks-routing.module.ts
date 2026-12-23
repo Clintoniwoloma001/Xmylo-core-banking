@@ -41,12 +41,15 @@ import {
   clientApprovalBatchGuard,
   clientApprovalReadGuard
 } from './checker-inbox-and-tasks-tabs/client-approval/client-approval.guard';
+import { environment } from 'environments/environment';
 import { GetOffices } from './common-resolvers/getOffices.resolver';
 import { GetLoansToBeApproved } from './common-resolvers/getLoansToBeApproved.resolver';
 import { GetLoansToBeDisbursed } from './common-resolvers/getLoansToBeDisbursed.resolver';
 import { GetRescheduleLoans } from './common-resolvers/getRescheduleLoans.resolver';
 import { MakerCheckerTemplate } from './common-resolvers/makerCheckerTemplate.resolver';
 import { GetCheckerInboxDetailResolver } from './common-resolvers/getCheckerInboxDetail.resolver';
+
+const savingsPlugin = () => environment.enableEnrollmentPipeline;
 
 /** Tasks Routes */
 export const routes: Routes = [
@@ -86,6 +89,7 @@ export const routes: Routes = [
         },
         {
           path: 'requests',
+          canMatch: [savingsPlugin],
           component: CreditApplicationsComponent,
           canActivate: [creditApplicationsGuard],
           canDeactivate: [creditApplicationBatchGuard],
@@ -98,6 +102,7 @@ export const routes: Routes = [
         },
         {
           path: 'mass-rejection',
+          canMatch: [savingsPlugin],
           component: CreditApplicationsComponent,
           canActivate: [creditApplicationsGuard],
           canDeactivate: [creditApplicationBatchGuard],
@@ -105,10 +110,15 @@ export const routes: Routes = [
         },
         {
           path: 'pending-prospects',
+          canMatch: [savingsPlugin],
           component: PendingProspectsComponent,
           canActivate: [pendingProspectsGuard],
           data: { title: 'Pending Prospects', permissions: ['READ_PROSPECT'] }
         },
+        // Xmylo: without the savings plugin, old links open the screens that read core banking
+        { path: 'requests', redirectTo: 'loan-approval', pathMatch: 'full' },
+        { path: 'mass-rejection', redirectTo: 'loan-approval', pathMatch: 'full' },
+        { path: 'pending-prospects', redirectTo: 'client-approval', pathMatch: 'full' },
         {
           path: 'council-approval',
           component: CouncilApprovalComponent,

@@ -41,6 +41,7 @@ describe('DashboardComponent', () => {
   let fixture: ComponentFixture<DashboardComponent>;
   let queryParams: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
   const rbacEnabled = environment.productionModeEnableRBAC;
+  const plugin = environment.enableEnrollmentPipeline;
 
   async function create(permissions: string[] = [], rbac = rbacEnabled): Promise<void> {
     environment.productionModeEnableRBAC = rbac;
@@ -105,10 +106,30 @@ describe('DashboardComponent', () => {
     fixture.detectChanges();
   }
 
-  beforeEach(() => TestBed.resetTestingModule());
+  beforeEach(() => {
+    environment.enableEnrollmentPipeline = true;
+    TestBed.resetTestingModule();
+  });
 
   afterEach(() => {
     environment.productionModeEnableRBAC = rbacEnabled;
+    environment.enableEnrollmentPipeline = plugin;
+  });
+
+  it('Xmylo: without the savings plugin, shows only tabs core banking can fill, and task links still work', async () => {
+    environment.enableEnrollmentPipeline = false;
+    await create(['READ_LOAN'], true);
+    expect(tabLabels()).toEqual([
+      'labels.heading.Dashboard',
+      'labels.heading.Onboarding Board',
+      'operations.title',
+      'creditOrigination.dashboard.tab'
+    ]);
+    queryParams.next(convertToParamMap({ operationsTask: 'loan:1:approval' }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('mifosx-operations-dashboard')).toBeTruthy();
   });
 
   it('shows the dashboard tabs and hides Origination without loan read permission', async () => {

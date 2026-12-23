@@ -483,6 +483,8 @@ describe('OnboardingTasksComponent', () => {
         'READ_ENROLLMENT_STATUS'
       ], opensTask: true }
   ])('links a pending client to Operations only with enrollment read access: $permissions', (scenario) => {
+    const plugin = environment.enableEnrollmentPipeline;
+    environment.enableEnrollmentPipeline = true;
     environment.productionModeEnableRBAC = true;
     permissions = scenario.permissions;
     tasksService.getGroupedClientsData.mockReturnValue(
@@ -498,6 +500,7 @@ describe('OnboardingTasksComponent', () => {
     const actions = Array.from(fixture.nativeElement.querySelectorAll('td a')).map((link: HTMLElement) =>
       link.textContent?.trim()
     );
+    environment.enableEnrollmentPipeline = plugin;
     expect(actions.includes('operations.openTask')).toBe(scenario.opensTask);
     expect(actions).toContain('labels.buttons.View');
   });

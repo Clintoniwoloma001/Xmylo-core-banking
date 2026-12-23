@@ -10,6 +10,8 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, defer, map, of, timeout } from 'rxjs';
 import { TasksService } from 'app/tasks/tasks.service';
 import { LoansService } from 'app/loans/loans.service';
+import { AWAITING_APPROVAL, AWAITING_PAYOUT, CoreQueuesService, PendingLoan } from 'app/xmylo/core-queues.service';
+import { environment } from 'environments/environment';
 import { SystemService } from 'app/system/system.service';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { SettingsService } from 'app/settings/settings.service';
@@ -24,7 +26,10 @@ import {
   validTaskKey,
   creditTask,
   enrollmentTasks,
+  pendingClientTask,
   prospectTask,
+  waitingDays,
+  agingCategory,
   validId
 } from './operations-task.model';
 
@@ -74,7 +79,10 @@ export class OperationsDataService {
   private readonly loans = inject(LoansService);
   private readonly auth = inject(AuthenticationService);
   private readonly settings = inject(SettingsService);
+  private readonly core = inject(CoreQueuesService);
   readonly pageSize = 25;
+  /** Xmylo: the /v2 queues exist only where the savings plugin runs. Without it, core banking supplies them. */
+  readonly addon = environment.enableEnrollmentPipeline;
 
   hasPermission(permission: string): boolean {
     const permissions = this.auth.getCredentials()?.permissions ?? [];
@@ -108,7 +116,62 @@ export class OperationsDataService {
       this.identity()
     ]);
   }
+  /** Xmylo: the same queues from core banking. It has no separate prospect register, so there is no such queue. */
+  private loadCore(queue: Queue, pageIndex: number): Observable<QueuePage> {
+    const empty: QueuePage = { queue, state: 'denied', tasks: [], total: null, count: 0 };
+    if (queue === 'registrations' || !this.hasPermission(queue === 'enrollment' ? 'READ_CLIENT' : 'READ_LOAN'))
+      return of(empty);
+    const offset = pageIndex * this.pageSize;
+    const day = this.businessDay();
+    const page: Observable<{ total: number; count: number; tasks: OperationsTask[] }> =
+      queue === 'enrollment'
+        ? this.core.pendingClients(offset, this.pageSize).pipe(
+            map(({ pageItems, totalFilteredRecords }) => ({
+              total: totalFilteredRecords,
+              count: pageItems.length,
+              // Fineract can list a customer once per identity document
+              tasks: [
+                ...new Map(
+                  pageItems.map((row) => [
+                    row.id,
+                    row
+                  ])
+                ).values()
+              ].flatMap((row) => pendingClientTask(row, day))
+            }))
+          )
+        : this.core.loans(queue === 'approval' ? AWAITING_APPROVAL : AWAITING_PAYOUT, offset, this.pageSize).pipe(
+            map(({ pageItems, totalFilteredRecords }) => ({
+              total: totalFilteredRecords,
+              count: pageItems.length,
+              tasks: pageItems.flatMap((row) => this.coreLoanTask(row, queue, day))
+            }))
+          );
+    return page.pipe(
+      timeout(30000),
+      map((result): QueuePage => ({ queue, state: 'ready', ...result })),
+      catchError(() => of({ ...empty, state: 'error' as const }))
+    );
+  }
+  /** Approval waits from the day of application; payout waits from the day of approval. */
+  private coreLoanTask(row: PendingLoan, queue: 'approval' | 'disbursement', day: number[] | null): OperationsTask[] {
+    if (!validId(row.id)) throw new Error('Invalid loan');
+    const since = queue === 'approval' ? row.timeline?.submittedOnDate : row.timeline?.approvedOnDate;
+    const days = waitingDays(since, day);
+    return creditTask({ ...row, loanId: row.id, submittedOnDate: row.timeline?.submittedOnDate }, queue, day).map(
+      (task) => ({ ...task, startedAt: since, daysWaiting: days, agingCategory: agingCategory(days) })
+    );
+  }
+  private businessDay(): number[] | null {
+    const date = this.settings.businessDate;
+    return date instanceof Date && Number.isFinite(date.getTime()) ? [
+          date.getFullYear(),
+          date.getMonth() + 1,
+          date.getDate()
+        ] : null;
+  }
   load(queue: Queue, pageIndex: number): Observable<QueuePage> {
+    if (!this.addon) return this.loadCore(queue, pageIndex);
     const permissions = queue === 'registrations' ? ['READ_PROSPECT'] : queue === 'enrollment' ? [
               'READ_CLIENT',
               'READ_ENROLLMENT_STATUS'
@@ -198,6 +261,7 @@ export class OperationsDataService {
               row.clientName,
               row.accountNo
             ].some((value) => value != null && typeof value !== 'string')) return null;
+          if (!this.addon) return this.coreLoanTask(row, stage as 'approval' | 'disbursement', businessDate)[0] ?? null;
           return (
             creditTask(
               { ...row, loanId: row.id, submittedOnDate: row.timeline?.submittedOnDate },
@@ -206,6 +270,13 @@ export class OperationsDataService {
             )[0] ?? null
           );
         }),
+        catchError(() => of(null))
+      );
+    }
+    if (!this.addon && resource === 'enrollment' && this.hasPermission('READ_CLIENT')) {
+      return this.core.client(id).pipe(
+        timeout(30000),
+        map((row) => (String(row?.id) === id ? pendingClientTask(row, businessDate)[0] : null)),
         catchError(() => of(null))
       );
     }

@@ -74,6 +74,8 @@ import { InvestmentAccessService } from 'app/products/investment-products/invest
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ClientsViewComponent implements OnInit {
+  /** Xmylo: some screens need the optional savings plugin, which this bank does not run. */
+  readonly savingsPlugin = environment.enableEnrollmentPipeline;
   complianceHideClientData = environment.complianceHideClientData;
   /**
    * Mask a string, keeping first and last letter, masking the rest with *

@@ -83,6 +83,8 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SavingsAccountViewComponent implements OnInit {
+  /** Xmylo: some screens need the optional savings plugin, which this bank does not run. */
+  readonly savingsPlugin = environment.enableEnrollmentPipeline;
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private savingsService = inject(SavingsService);

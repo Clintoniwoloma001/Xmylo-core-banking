@@ -65,6 +65,8 @@ import { LoanProductBaseComponent } from 'app/products/loan-products/common/loan
 import { AnpaAccessService } from '../services/anpa-access.service';
 import { SystemService } from 'app/system/system.service';
 
+import { environment } from 'environments/environment';
+
 @Component({
   selector: 'mifosx-loans-view',
   templateUrl: './loans-view.component.html',
@@ -97,6 +99,8 @@ import { SystemService } from 'app/system/system.service';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class LoansViewComponent extends LoanProductBaseComponent implements OnInit {
+  /** Xmylo: some screens need the optional savings plugin, which this bank does not run. */
+  readonly savingsPlugin = environment.enableEnrollmentPipeline;
   readonly anpaAccess = inject(AnpaAccessService);
   private readonly destroyRef = inject(DestroyRef);
   private route = inject(ActivatedRoute);

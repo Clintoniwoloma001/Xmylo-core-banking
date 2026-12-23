@@ -5,6 +5,8 @@ import { LoansService } from 'app/loans/loans.service';
 import { SystemService } from 'app/system/system.service';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { SettingsService } from 'app/settings/settings.service';
+import { environment } from 'environments/environment';
+import { CoreQueuesService } from 'app/xmylo/core-queues.service';
 import { OperationsDataService } from './operations-data.service';
 import { Queue, QueuePage } from './operations-task.model';
 
@@ -22,7 +24,11 @@ describe('OperationsDataService contracts', () => {
     service.load(queue, index).subscribe((page) => (result = page));
     return result;
   };
+  // These contracts belong to the optional savings plugin; this bank's own path is in operations-core.spec.ts.
+  const plugin = environment.enableEnrollmentPipeline;
+  afterEach(() => (environment.enableEnrollmentPipeline = plugin));
   beforeEach(() => {
+    environment.enableEnrollmentPipeline = true;
     permissions = ['ALL_FUNCTIONS'];
     tenant = 'synthetic';
     businessDate = new Date(2026, 10, 27);
@@ -38,6 +44,7 @@ describe('OperationsDataService contracts', () => {
     TestBed.configureTestingModule({
       providers: [
         OperationsDataService,
+        { provide: CoreQueuesService, useValue: {} },
         { provide: TasksService, useValue: tasks },
         { provide: SystemService, useValue: audit },
         { provide: LoansService, useValue: loans },

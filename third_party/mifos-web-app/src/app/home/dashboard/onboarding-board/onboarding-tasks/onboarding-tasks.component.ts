@@ -204,7 +204,9 @@ export class OnboardingTasksComponent implements OnInit {
 
   private mapClients(clients: PendingClient[]): OnboardingTask[] {
     // Operations resolves client activation tasks from enrollment status, so link only when both are readable.
-    const canOpenActivation = this.hasPermission('READ_CLIENT') && this.hasPermission('READ_ENROLLMENT_STATUS');
+    const canOpenActivation =
+      this.hasPermission('READ_CLIENT') &&
+      (!environment.enableEnrollmentPipeline || this.hasPermission('READ_ENROLLMENT_STATUS'));
     return clients.map((client) => ({
       operationsKey: canOpenActivation && client.status?.id === 100 ? `enrollment:${client.id}:ACTIVATION` : undefined,
       typeLabel: 'labels.inputs.Client Approval',

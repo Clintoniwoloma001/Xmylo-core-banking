@@ -47,6 +47,16 @@ export class DashboardExportService {
 
     // Process each widget
     widgets.forEach((widget) => {
+      if (widget.state.failed) {
+        data.push(
+          [
+            widget.title,
+            'Could not be loaded'
+          ],
+          []
+        );
+        return;
+      }
       if (widget.state.loading || widget.state.empty) {
         return;
       }
@@ -70,7 +80,7 @@ export class DashboardExportService {
 
         widget.state.labels.forEach((label, index) => {
           const rowLabel = widget.state.translateLabels ? this.getTranslation(label, label) : label;
-          const row = [rowLabel];
+          const row = [/^[=+\-@\t\r]/.test(rowLabel) ? `'${rowLabel}` : rowLabel]; // no formulas in a spreadsheet
           widget.state.datasets?.forEach((dataset) => {
             row.push((dataset.data[index] || 0).toString());
           });
@@ -141,6 +151,11 @@ export class DashboardExportService {
     }
   }
 
+  /** Xmylo: branch and product names are typed by people, so they never reach the page as markup. */
+  private escape(text: string): string {
+    return text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  }
+
   /**
    * Generate HTML for PDF export
    */
@@ -175,11 +190,15 @@ export class DashboardExportService {
     `;
 
     widgets.forEach((widget) => {
+      if (widget.state.failed) {
+        html += `<h2>${this.escape(widget.title)}</h2><p>Could not be loaded</p>`;
+        return;
+      }
       if (widget.state.loading || widget.state.empty) {
         return;
       }
 
-      html += `<h2>${widget.title}</h2>`;
+      html += `<h2>${this.escape(widget.title)}</h2>`;
 
       if (widget.state.metricValue !== undefined) {
         html += `<p class="metric">${metricValText}: ${widget.state.metricValue}</p>`;
@@ -196,7 +215,7 @@ export class DashboardExportService {
         widget.state.labels.forEach((label, index) => {
           const rowLabel = widget.state.translateLabels ? this.getTranslation(label, label) : label;
           html += '<tr>';
-          html += `<td>${rowLabel}</td>`;
+          html += `<td>${this.escape(rowLabel)}</td>`;
           widget.state.datasets?.forEach((dataset) => {
             html += `<td>${dataset.data[index] || 0}</td>`;
           });

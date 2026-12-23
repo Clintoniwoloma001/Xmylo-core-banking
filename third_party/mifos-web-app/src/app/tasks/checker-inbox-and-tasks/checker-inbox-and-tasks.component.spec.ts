@@ -23,6 +23,45 @@ import { CheckerInboxAndTasksComponent } from './checker-inbox-and-tasks.compone
 describe('CheckerInboxAndTasksComponent', () => {
   let fixture: ComponentFixture<CheckerInboxAndTasksComponent>;
   const rbacEnabled = environment.productionModeEnableRBAC;
+  const plugin = environment.enableEnrollmentPipeline;
+
+  beforeEach(() => (environment.enableEnrollmentPipeline = true));
+  afterEach(() => (environment.enableEnrollmentPipeline = plugin));
+
+  it('Xmylo: without the savings plugin, lists only queues core banking can fill', async () => {
+    environment.enableEnrollmentPipeline = false;
+    createComponent(['ALL_FUNCTIONS']);
+    const paths = fixture.componentInstance.queueGroups.flatMap((group) => group.queues.map((queue) => queue.path));
+    expect(paths).toEqual([
+      'checker-inbox',
+      'client-approval',
+      'loan-approval',
+      'council-approval',
+      'loan-disbursal',
+      'reschedule-loan'
+    ]);
+    const children = (routes[0].children ?? []).flatMap((route) => route.children ?? [route]);
+    for (const [
+      from,
+      to
+    ] of [
+      [
+        'requests',
+        'loan-approval'
+      ],
+      [
+        'mass-rejection',
+        'loan-approval'
+      ],
+      [
+        'pending-prospects',
+        'client-approval'
+      ]
+    ]) {
+      const open = children.filter((route) => route.path === from && !route.canMatch);
+      expect(open.map((route) => route.redirectTo)).toEqual([to]);
+    }
+  });
 
   function createComponent(permissions: string[] = ['APPROVE_LOAN_CHECKER']) {
     TestBed.resetTestingModule();

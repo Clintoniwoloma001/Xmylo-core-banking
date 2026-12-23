@@ -12,7 +12,7 @@ import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
 
 /** rxjs Imports */
-import { map, Observable, tap } from 'rxjs';
+import { forkJoin, map, Observable, tap } from 'rxjs';
 import type { MakerCheckerRecord } from './checker-inbox-and-tasks-tabs/checker-inbox/checker-inbox-audit';
 import { parseExactJson } from 'app/products/saving-products/product-editor/interest-rate.model';
 import { CheckerInboxCountService } from './checker-inbox-count.service';
@@ -289,24 +289,52 @@ export class TasksService {
    * Get all loans to be approved
    */
   getAllLoansToBeApproved(): Observable<any> {
-    const httpParams = new HttpParams().set('limit', '1000').set('sqlSearch', 'l.loan_status_id in (100,200)');
-    return this.http.get('/loans', { params: httpParams });
+    return forkJoin([
+      this.loansWithStatus(100),
+      this.loansWithStatus(200)
+    ]).pipe(
+      map(
+        ([
+          approval,
+          payout
+        ]) => ({
+          totalFilteredRecords: approval.totalFilteredRecords + payout.totalFilteredRecords,
+          pageItems: [
+            ...approval.pageItems,
+            ...payout.pageItems
+          ]
+        })
+      )
+    );
+  }
+
+  /** Xmylo: core banking ignores sqlSearch and answered with every loan, active ones included. It honours status. */
+  private loansWithStatus(status: number): Observable<any> {
+    return this.http.get('/loans', { params: new HttpParams().set('limit', '1000').set('status', status) });
   }
 
   /**
    * Get all loans to be disbursed
    */
   getAllLoansToBeDisbursed(): Observable<any> {
-    const httpParams = new HttpParams().set('limit', '1000').set('sqlSearch', 'l.loan_status_id in (200)');
-    return this.http.get('/loans', { params: httpParams });
+    return this.loansWithStatus(200);
   }
 
   /**
    * Get all savings accounts to be approved
    */
   getAllSavingsToBeApproved(): Observable<any> {
-    const httpParams = new HttpParams().set('limit', '1000').set('sqlSearch', 's.status_enum in (100,200)');
-    return this.http.get('/savingsaccounts', { params: httpParams });
+    // Xmylo: this list has no status filter in core banking, so take the 1,000 newest and keep those still pending.
+    const httpParams = new HttpParams().set('limit', '1000').set('orderBy', 'id').set('sortOrder', 'DESC');
+    return this.http.get<any>('/savingsaccounts', { params: httpParams }).pipe(
+      map((page) => {
+        const pageItems = page.pageItems.filter((account: any) => [
+            100,
+            200
+          ].includes(account.status?.id));
+        return { totalFilteredRecords: pageItems.length, pageItems };
+      })
+    );
   }
 
   /**

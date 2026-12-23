@@ -31,18 +31,6 @@
         </mat-select>
       </mat-form-field>
 
-      <mat-form-field class="product-field" appearance="outline">
-        <mat-label>{{ 'labels.inputs.Product' | translate }}</mat-label>
-        <mat-select [formControl]="filtersForm.controls.productId">
-          <mat-option value="">{{ 'labels.inputs.All' | translate }}</mat-option>
-          @for (product of products; track product.id) {
-            <mat-option [value]="product.id">
-              {{ product.name }}
-            </mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
-
       @if (clientGroups.length) {
         <mat-form-field class="client-group-field" appearance="outline">
           <mat-label>{{ 'labels.inputs.Client Group' | translate }}</mat-label>

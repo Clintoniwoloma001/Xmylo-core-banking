@@ -25,6 +25,7 @@ describe('Operations dashboard state and request lifecycle', () => {
   let identity: string;
   let businessDate: string;
   const data = {
+    addon: true,
     pageSize: 25,
     load: jest.fn(),
     audits: jest.fn(),

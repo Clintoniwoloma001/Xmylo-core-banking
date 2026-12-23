@@ -193,7 +193,8 @@ export class DashboardEngineComponent implements OnInit, OnChanges, OnDestroy {
               widgetId: widget.id,
               state: {
                 loading: false,
-                empty: true
+                empty: true,
+                failed: true
               }
             });
           })
@@ -217,7 +218,8 @@ export class DashboardEngineComponent implements OnInit, OnChanges, OnDestroy {
             ...accumulator,
             [widget.id]: {
               loading: false,
-              empty: true
+              empty: true,
+              failed: true
             }
           }),
           {}

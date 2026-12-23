@@ -23,11 +23,13 @@
         <mifosx-onboarding-board [offices]="offices"></mifosx-onboarding-board>
       </ng-template>
     </mat-tab>
-    <mat-tab label="{{ 'commercialPipeline.tab' | translate }}">
-      <ng-template matTabContent>
-        <mifosx-commercial-panel [offices]="offices"></mifosx-commercial-panel>
-      </ng-template>
-    </mat-tab>
+    @if (addon) {
+      <mat-tab label="{{ 'commercialPipeline.tab' | translate }}">
+        <ng-template matTabContent>
+          <mifosx-commercial-panel [offices]="offices"></mifosx-commercial-panel>
+        </ng-template>
+      </mat-tab>
+    }
     <mat-tab label="{{ 'operations.title' | translate }}">
       <ng-template matTabContent>
         <mifosx-operations-dashboard></mifosx-operations-dashboard>
@@ -35,7 +37,11 @@
     </mat-tab>
     <mat-tab *mifosxHasPermission="'READ_LOAN'" label="{{ 'creditOrigination.dashboard.tab' | translate }}">
       <ng-template matTabContent>
-        <mifosx-origination-dashboard [offices]="offices" [products]="products"></mifosx-origination-dashboard>
+        @if (addon) {
+          <mifosx-origination-dashboard [offices]="offices" [products]="products"></mifosx-origination-dashboard>
+        } @else {
+          <xmylo-loan-pipeline [offices]="offices" [products]="products"></xmylo-loan-pipeline>
+        }
       </ng-template>
     </mat-tab>
   </mat-tab-group>

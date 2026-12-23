@@ -277,6 +277,40 @@ SELECT level AS "Level", name AS "Branch / officer", n0 AS "Last month number", 
  late AS "In arrears number", arrears AS "Loan arrears (NGN)", COALESCE(pct30, 0) AS "PAR 30 days + %", par AS "Principal at risk (NGN)", par30 AS "Principal at risk 30 days + (NGN)", officer_id AS "Officer ID"
 FROM r ORDER BY place, sub, "Branch / officer"$r$);
 
+-- 6. The figures on the staff console's Dashboard. Hidden from the report list.
+INSERT INTO new_report VALUES
+('Xmylo Dashboard Totals', 'Internal', 'office', 'Used by the staff console dashboard: position today.',
+$r$WITH c AS (SELECT c.* FROM m_client c JOIN m_office o ON o.id = c.office_id WHERE o.hierarchy LIKE concat((SELECT hierarchy FROM m_office WHERE id = ${officeId}), '%') AND o.hierarchy LIKE concat('${currentUserHierarchy}', '%')), l AS (SELECT ln.*, c.gender_cv_id FROM m_loan ln JOIN c ON c.id = ln.client_id)
+SELECT (SELECT COUNT(*) FROM c WHERE status_enum = 300) AS "clients", (SELECT COUNT(*) FROM l WHERE loan_status_id = 300) AS "loans",
+ (SELECT COALESCE(SUM(sa.account_balance_derived), 0) FROM m_savings_account sa JOIN c ON c.id = sa.client_id WHERE sa.status_enum = 300) AS "savings",
+ (SELECT COUNT(DISTINCT l.client_id) FROM l JOIN m_code_value g ON g.id = l.gender_cv_id WHERE l.loan_status_id = 300 AND lower(g.code_value) = 'female') AS "women",
+ (SELECT COUNT(*) FROM c WHERE status_enum = 300 AND EXTRACT(YEAR FROM age(current_date, date_of_birth)) BETWEEN 18 AND 35) AS "youth",
+ (SELECT ROUND(COALESCE(AVG(principal_disbursed_derived), 0), 2) FROM l WHERE loan_status_id = 300) AS "average_loan",
+ (SELECT COALESCE(SUM(approved_principal), 0) FROM l WHERE loan_status_id = 200) AS "to_disburse"$r$),
+
+('Xmylo Dashboard Trends', 'Internal', 'office', 'Used by the staff console dashboard: new business and balances by day, week, month and year.',
+$r$WITH c AS (SELECT c.id, c.activation_date, c.status_enum FROM m_client c JOIN m_office o ON o.id = c.office_id WHERE o.hierarchy LIKE concat((SELECT hierarchy FROM m_office WHERE id = ${officeId}), '%') AND o.hierarchy LIKE concat('${currentUserHierarchy}', '%')),
+ b AS (SELECT k.scale, k.n, CAST(date_trunc(k.scale, current_date) - k.n * k.step AS date) AS starts, CAST(date_trunc(k.scale, current_date) - (k.n - 1) * k.step AS date) AS ends
+  FROM (SELECT 'day' AS scale, INTERVAL '1 day' AS step, generate_series(0, 11) AS n UNION ALL SELECT 'week', INTERVAL '7 day', generate_series(0, 11) UNION ALL SELECT 'month', INTERVAL '1 month', generate_series(0, 11) UNION ALL SELECT 'year', INTERVAL '1 year', generate_series(0, 4)) k),
+ e AS (SELECT on_day, SUM(clients) AS clients, SUM(loans) AS loans, SUM(lent) AS lent, SUM(due) AS due, SUM(collected) AS collected, SUM(savings) AS savings, SUM(portfolio) AS portfolio FROM (
+  SELECT activation_date AS on_day, 1 AS clients, 0 AS loans, 0 AS lent, 0 AS due, 0 AS collected, 0 AS savings, 0 AS portfolio FROM c WHERE activation_date IS NOT NULL
+  UNION ALL SELECT ln.disbursedon_date, 0, 1, 0, 0, 0, 0, 0 FROM m_loan ln JOIN c ON c.id = ln.client_id WHERE ln.disbursedon_date IS NOT NULL
+  UNION ALL SELECT t.transaction_date, 0, 0, CASE WHEN t.transaction_type_enum = 1 THEN t.amount ELSE 0 END, 0, CASE WHEN t.transaction_type_enum IN (2, 5, 28) THEN t.amount ELSE 0 END, 0, CASE WHEN t.transaction_type_enum = 1 THEN t.amount ELSE -COALESCE(t.principal_portion_derived, 0) END
+   FROM m_loan_transaction t JOIN m_loan ln ON ln.id = t.loan_id JOIN c ON c.id = ln.client_id WHERE t.is_reversed = false AND t.transaction_type_enum IN (1, 2, 4, 5, 6, 9, 21, 22, 23, 28)
+  UNION ALL SELECT s.duedate, 0, 0, 0, COALESCE(s.principal_amount, 0) + COALESCE(s.interest_amount, 0) + COALESCE(s.fee_charges_amount, 0) + COALESCE(s.penalty_charges_amount, 0), 0, 0, 0
+   FROM m_loan_repayment_schedule s JOIN m_loan ln ON ln.id = s.loan_id JOIN c ON c.id = ln.client_id WHERE ln.loan_status_id IN (300, 600, 601, 700) AND s.duedate <= current_date
+  UNION ALL SELECT t.transaction_date, 0, 0, 0, 0, 0, CASE WHEN t.transaction_type_enum IN (1, 3, 8) THEN t.amount ELSE -t.amount END, 0
+   FROM m_savings_account_transaction t JOIN m_savings_account sa ON sa.id = t.savings_account_id JOIN c ON c.id = sa.client_id WHERE t.is_reversed = false AND t.transaction_type_enum IN (1, 2, 3, 4, 5, 7, 8, 17, 18, 19)) x GROUP BY on_day)
+SELECT b.scale AS "scale", to_char(b.starts, 'YYYY-MM-DD') AS "starts", COALESCE(SUM(e.clients) FILTER (WHERE e.on_day >= b.starts), 0) AS "clients", COALESCE(SUM(e.loans) FILTER (WHERE e.on_day >= b.starts), 0) AS "loans", COALESCE(SUM(e.lent) FILTER (WHERE e.on_day >= b.starts), 0) AS "disbursed",
+ COALESCE(SUM(e.due) FILTER (WHERE e.on_day >= b.starts), 0) AS "due", COALESCE(SUM(e.collected) FILTER (WHERE e.on_day >= b.starts), 0) AS "collected", COALESCE(SUM(e.savings), 0) AS "savings", COALESCE(SUM(e.portfolio), 0) AS "portfolio"
+FROM b LEFT JOIN e ON e.on_day < b.ends GROUP BY b.scale, b.n, b.starts ORDER BY b.scale, b.starts$r$),
+
+('Xmylo Dashboard Breakdown', 'Internal', 'office', 'Used by the staff console dashboard: loans by product, and balances by branch.',
+$r$WITH l AS (SELECT o.id AS office_id, p.name AS product, ln.principal_outstanding_derived AS owed FROM m_loan ln JOIN m_client c ON c.id = ln.client_id JOIN m_office o ON o.id = c.office_id JOIN m_product_loan p ON p.id = ln.product_id WHERE ln.loan_status_id = 300 AND o.hierarchy LIKE concat((SELECT hierarchy FROM m_office WHERE id = ${officeId}), '%') AND o.hierarchy LIKE concat('${currentUserHierarchy}', '%'))
+SELECT 'product' AS "kind", product AS "name", SUM(owed) AS "loans", 0 AS "savings" FROM l GROUP BY product
+UNION ALL SELECT 'branch', o.name, COALESCE((SELECT SUM(owed) FROM l WHERE l.office_id = o.id), 0), COALESCE((SELECT SUM(sa.account_balance_derived) FROM m_savings_account sa JOIN m_client c ON c.id = sa.client_id WHERE c.office_id = o.id AND sa.status_enum = 300), 0) FROM m_office o WHERE o.hierarchy LIKE concat((SELECT hierarchy FROM m_office WHERE id = ${officeId}), '%') AND o.hierarchy LIKE concat('${currentUserHierarchy}', '%')
+ORDER BY 1, 3 DESC, 2$r$);
+
 UPDATE stretchy_report r SET report_sql = n.sql, description = n.about, report_category = n.category, use_report = (n.category <> 'Internal') FROM new_report n WHERE r.report_name = n.name;
 INSERT INTO stretchy_report (report_name, report_type, report_category, report_sql, description, core_report, use_report, self_service_user_report)
 SELECT n.name, 'Table', n.category, n.sql, n.about, false, n.category <> 'Internal', false FROM new_report n WHERE NOT EXISTS (SELECT 1 FROM stretchy_report r WHERE r.report_name = n.name);

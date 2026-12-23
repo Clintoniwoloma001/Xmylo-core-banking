@@ -10,19 +10,27 @@
   <header class="operations-header">
     <div>
       <h1>{{ 'operations.title' | translate }}</h1>
-      <p class="muted">{{ 'operations.subtitle' | translate }}</p>
+      <p class="muted">
+        {{
+          data.addon
+            ? ('operations.subtitle' | translate)
+            : 'New customers waiting for activation, and loans waiting for approval or payout. Colours show how long each has waited.'
+        }}
+      </p>
     </div>
     <button mat-stroked-button type="button" color="primary" (click)="refresh()" [disabled]="loading">
       <mat-icon aria-hidden="true">refresh</mat-icon>{{ 'operations.refresh' | translate }}
     </button>
   </header>
-  <div class="rule-banner" role="status">
-    <mat-icon aria-hidden="true">info_outline</mat-icon>
-    <div>
-      <strong>{{ 'operations.rule' | translate }}</strong>
-      <p>{{ 'operations.ruleUnavailable' | translate }}</p>
+  @if (data.addon) {
+    <div class="rule-banner" role="status">
+      <mat-icon aria-hidden="true">info_outline</mat-icon>
+      <div>
+        <strong>{{ 'operations.rule' | translate }}</strong>
+        <p>{{ 'operations.ruleUnavailable' | translate }}</p>
+      </div>
     </div>
-  </div>
+  }
   @if (loading) {
     <div class="loading" role="status">
       <mat-spinner diameter="24"></mat-spinner>{{ 'operations.loading' | translate }}
@@ -63,17 +71,24 @@
             @if (card.area === 'prospect') {
               <div>
                 <span>{{ 'operations.onboarding' | translate }}</span
-                ><strong>{{ countQueue('enrollment') ?? '—' }}</strong>
+                ><strong>{{ (data.addon ? countQueue('enrollment') : total('enrollment')) ?? '—' }}</strong>
               </div>
-              <div>
-                <span>{{ 'operations.registrations' | translate }}</span
-                ><strong>{{ countQueue('registrations') ?? '—' }}</strong>
-              </div>
+              @if (data.addon) {
+                <div>
+                  <span>{{ 'operations.registrations' | translate }}</span
+                  ><strong>{{ countQueue('registrations') ?? '—' }}</strong>
+                </div>
+              }
             } @else {
               <div>
                 <span>{{ 'operations.toApprove' | translate }}</span
                 ><strong>{{ approvals ?? '—' }}</strong>
               </div>
+              @if (!data.addon) {
+                <div>
+                  <span>Waiting for payout</span><strong>{{ total('disbursement') ?? '—' }}</strong>
+                </div>
+              }
             }
           </div>
           <div class="distribution" aria-hidden="true">
@@ -86,9 +101,11 @@
             ><span class="at-risk">{{ 'operations.atRisk' | translate }}</span
             ><span class="overdue">{{ 'operations.overdue' | translate }}</span>
           </div>
-          <small class="metric-scope">{{
-            (card.area === 'prospect' ? 'operations.prospectScope' : 'operations.loanScope') | translate
-          }}</small>
+          @if (data.addon) {
+            <small class="metric-scope">{{
+              (card.area === 'prospect' ? 'operations.prospectScope' : 'operations.loanScope') | translate
+            }}</small>
+          }
         </mat-card-content>
       </mat-card>
     }
@@ -165,7 +182,7 @@
           <ng-container matColumnDef="area"
             ><th mat-header-cell *matHeaderCellDef>{{ 'operations.area' | translate }}</th>
             <td mat-cell *matCellDef="let task">
-              <span [class]="'area-badge ' + task.source">{{ 'operations.' + task.source | translate }}</span>
+              <span [class]="'area-badge ' + task.source">{{ areaLabel(task) | translate }}</span>
             </td></ng-container
           >
           <tr mat-header-row *matHeaderRowDef="columns"></tr>
@@ -230,7 +247,7 @@
         }
         @if (selected; as task) {
           <div class="detail-badges">
-            <span [class]="'area-badge ' + task.source">{{ 'operations.' + task.source | translate }}</span
+            <span [class]="'area-badge ' + task.source">{{ areaLabel(task) | translate }}</span
             ><span [class]="'age-chip ' + task.agingCategory">{{
               task.daysWaiting === null
                 ? ('operations.unknownAge' | translate)

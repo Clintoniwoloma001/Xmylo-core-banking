@@ -81,8 +81,9 @@ export class OperationsDashboardComponent implements OnInit {
   lookupLoading = false;
   private readonly historyRequest = new Subject<OperationsTask | null>();
   readonly search = this.formBuilder.nonNullable.control('');
+  /** Xmylo: prospect registrations exist only with the savings plugin. */
   readonly queues: Queue[] = [
-    'registrations',
+    ...(this.data.addon ? (['registrations'] as const) : []),
     'enrollment',
     'approval',
     'disbursement'
@@ -102,7 +103,11 @@ export class OperationsDashboardComponent implements OnInit {
     { id: 'unknown', label: extract('operations.unknownAge') }
   ];
   readonly cards = [
-    { area: 'prospect' as const, icon: 'person_outline', title: extract('operations.prospects') },
+    {
+      area: 'prospect' as const,
+      icon: 'person_outline',
+      title: this.data.addon ? extract('operations.prospects') : 'New customers'
+    },
     { area: 'loan' as const, icon: 'account_balance_wallet', title: extract('operations.loans') }
   ];
   pages: QueuePage[] = [];
@@ -361,7 +366,13 @@ export class OperationsDashboardComponent implements OnInit {
     return this.pages.find((page) => page.queue === queue && page.state === 'ready')?.tasks.length ?? null;
   }
   get approvals(): number | null {
-    return this.pages.find((page) => page.queue === 'approval' && page.state === 'ready')?.total ?? null;
+    return this.total('approval');
+  }
+  total(queue: Queue): number | null {
+    return this.pages.find((page) => page.queue === queue && page.state === 'ready')?.total ?? null;
+  }
+  areaLabel(task: OperationsTask): string {
+    return !this.data.addon && task.source === 'onboarding' ? 'Customer' : `operations.${task.source}`;
   }
   get partialError(): boolean {
     return this.pages.some((page) => page.state === 'error');

@@ -1,0 +1,90 @@
+<h1>Loan applications in progress</h1>
+<div class="row">
+  <mat-form-field
+    ><mat-label>Branch</mat-label
+    ><mat-select [ngModel]="office()" (ngModelChange)="office.set($event)">
+      <mat-option value="">All branches</mat-option>
+      @for (o of offices(); track o.id) {
+        <mat-option [value]="o.id">{{ o.name }}</mat-option>
+      }
+    </mat-select></mat-form-field
+  >
+  <mat-form-field
+    ><mat-label>Loan product</mat-label
+    ><mat-select [ngModel]="product()" (ngModelChange)="product.set($event)">
+      <mat-option value="">All products</mat-option>
+      @for (p of products(); track p.id) {
+        <mat-option [value]="p.id">{{ p.name }}</mat-option>
+      }
+    </mat-select></mat-form-field
+  >
+  <button mat-raised-button color="primary" (click)="load()" [disabled]="busy()">Refresh</button>
+</div>
+@if (error()) {
+  <p class="msg bad" role="alert">The loans could not be loaded. Select Refresh to try again.</p>
+}
+@if (busy() && !loans()) {
+  <p class="msg" role="status">Loading loans…</p>
+}
+@if (loans()) {
+  @if (cut()) {
+    <p class="msg">Only the first 1,000 loans of each step are shown and counted.</p>
+  }
+  <div class="scroll">
+    <table>
+      <tr>
+        <th>Step</th>
+        <th class="num">Loans</th>
+        <th class="num">Amount</th>
+      </tr>
+      @for (t of totals(); track t.title) {
+        <tr>
+          <td>{{ t.title }}</td>
+          <td class="num">{{ t.count }}</td>
+          <td class="num">{{ naira(t.amount) }}</td>
+        </tr>
+      }
+    </table>
+  </div>
+  <h2>Longest waiting first</h2>
+  <div class="scroll">
+    <table>
+      <tr>
+        <th>Loan</th>
+        <th>Customer</th>
+        <th>Product</th>
+        <th class="num">Amount</th>
+        <th>Step</th>
+        <th>Since</th>
+        <th class="num">Days waiting</th>
+        <th>Account officer</th>
+      </tr>
+      @for (r of rows(); track r.loan.id) {
+        <tr>
+          <td>
+            @if (r.loan.clientId) {
+              <a [routerLink]="['/clients', r.loan.clientId, 'loans-accounts', r.loan.id]">{{ r.loan.accountNo }}</a>
+            } @else {
+              {{ r.loan.accountNo }}
+            }
+          </td>
+          <td>{{ r.loan.clientName }}</td>
+          <td>{{ r.loan.loanProductName }}</td>
+          <td class="num">{{ naira(r.amount) }}</td>
+          <td>{{ r.stage }}</td>
+          <td>{{ date(r.since) }}</td>
+          <td class="num">
+            <span class="pill" [ngClass]="(r.days ?? 0) > tooLong ? 'bad' : (r.days ?? 0) > 5 ? 'wait' : 'good'">{{
+              r.days ?? 'Unknown'
+            }}</span>
+          </td>
+          <td>{{ r.loan.loanOfficerName || 'Not assigned' }}</td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="8">No loans are waiting.</td>
+        </tr>
+      }
+    </table>
+  </div>
+}

@@ -482,16 +482,10 @@ export class DashboardWidgetComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   private formatCurrency(value: number): string {
-    const abs = Math.abs(value);
-    const sign = value < 0 ? '-' : '';
-
-    if (abs >= 1_000_000) {
-      return `${sign}$${(abs / 1_000_000).toFixed(1)}M`;
-    }
-    if (abs >= 1_000) {
-      return `${sign}$${(abs / 1_000).toFixed(1)}K`;
-    }
-    return `${sign}$${abs.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+    return `₦${value.toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`.replace(
+      '₦-',
+      '-₦'
+    );
   }
 
   private renderChart(): void {

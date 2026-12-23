@@ -13,7 +13,7 @@
       <span>{{ widget.titleKey | translate }}</span>
     </div>
 
-    @if (state?.contextKey && widget.type !== 'metric') {
+    @if (state?.contextKey) {
       <span class="widget-context">
         {{ state.contextKey | translate }}
       </span>
@@ -23,6 +23,8 @@
   <div class="widget-content">
     @if (state?.loading) {
       <div class="widget-placeholder"></div>
+    } @else if (state?.failed) {
+      <div class="widget-empty" role="alert">These figures could not be loaded.</div>
     } @else if (state?.empty) {
       <div class="widget-empty">
         {{ 'labels.text.No Data' | translate }}

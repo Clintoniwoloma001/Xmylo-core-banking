@@ -40,7 +40,9 @@ export type AnalyticsWidgetAdapter =
   | 'portfolio-growth-by-group'
   | 'new-client-onboarding-trends'
   | 'loan-portfolio-distribution'
-  | 'georeference-map';
+  | 'georeference-map'
+  | 'balance-trends'
+  | 'branch-balances';
 export interface AnalyticsWidgetDefinition {
   id: string;
   titleKey: string;
@@ -76,6 +78,8 @@ export interface AnalyticsDetailItem {
 export interface AnalyticsWidgetState {
   loading: boolean;
   empty: boolean;
+  /** Xmylo: the figures could not be read. Shown as such, never as a number. */
+  failed?: boolean;
   metricValue?: number;
   contextKey?: string;
   trendPercent?: number;

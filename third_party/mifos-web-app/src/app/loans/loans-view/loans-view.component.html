@@ -341,19 +341,21 @@
           </a>
         }
         @if (loanProductService.isLoanProduct && loanDetailsData.clientId) {
-          <a
-            mat-tab-link
-            *mifosxHasPermission="'READ_LOAN'"
-            [routerLink]="['./origination-status']"
-            [queryParams]="{
-              productType: loanProductService.productType.value
-            }"
-            routerLinkActive
-            #originationStatus="routerLinkActive"
-            [active]="originationStatus.isActive"
-          >
-            {{ 'creditOrigination.title' | translate }}
-          </a>
+          @if (savingsPlugin) {
+            <a
+              mat-tab-link
+              *mifosxHasPermission="'READ_LOAN'"
+              [routerLink]="['./origination-status']"
+              [queryParams]="{
+                productType: loanProductService.productType.value
+              }"
+              routerLinkActive
+              #originationStatus="routerLinkActive"
+              [active]="originationStatus.isActive"
+            >
+              {{ 'creditOrigination.title' | translate }}
+            </a>
+          }
         }
         <a
           mat-tab-link

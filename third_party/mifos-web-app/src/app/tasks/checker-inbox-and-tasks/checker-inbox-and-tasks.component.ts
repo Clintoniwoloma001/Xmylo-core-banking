@@ -34,6 +34,7 @@ import { _ as extract } from '@ngx-translate/core';
 import { RouterLinkActive, RouterOutlet } from '@angular/router';
 import { CheckerInboxCountService } from '../checker-inbox-count.service';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { environment } from 'environments/environment';
 
 @Component({
   selector: 'mifosx-checker-inbox-and-tasks',
@@ -72,8 +73,13 @@ export class CheckerInboxAndTasksComponent {
             'APPROVE_LOAN',
             'APPROVE_LOAN_CHECKER'
           ] },
-        { path: 'requests', label: 'labels.inputs.Credit Applications', permissions: ['READ_LOAN'] },
-        { path: 'pending-prospects', label: 'labels.inputs.Pending Prospects', permissions: ['READ_PROSPECT'] }
+        // Xmylo: these need the savings plugin. Loan Approval and Client Approval below read core banking.
+        ...(environment.enableEnrollmentPipeline
+          ? [
+              { path: 'requests', label: 'labels.inputs.Credit Applications', permissions: ['READ_LOAN'] },
+              { path: 'pending-prospects', label: 'labels.inputs.Pending Prospects', permissions: ['READ_PROSPECT'] }
+            ]
+          : [])
       ]
     },
     {
@@ -94,7 +100,9 @@ export class CheckerInboxAndTasksComponent {
       queues: [
         { path: 'loan-disbursal', label: 'labels.inputs.Loan Disbursal', permissions: ['READ_LOAN'] },
         { path: 'reschedule-loan', label: 'labels.inputs.Reschedule Loan', permissions: ['READ_RESCHEDULELOAN'] },
-        { path: 'mass-rejection', label: 'labels.heading.Mass Rejection', permissions: ['READ_LOAN'] }
+        ...(environment.enableEnrollmentPipeline
+          ? [{ path: 'mass-rejection', label: 'labels.heading.Mass Rejection', permissions: ['READ_LOAN'] }]
+          : [])
       ]
     }
   ];

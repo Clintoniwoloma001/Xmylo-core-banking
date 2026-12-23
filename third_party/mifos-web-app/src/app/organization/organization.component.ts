@@ -48,6 +48,8 @@ import { environment } from 'environments/environment';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class OrganizationComponent implements AfterViewInit {
+  /** Xmylo: some screens need the optional savings plugin, which this bank does not run. */
+  readonly savingsPlugin = environment.enableEnrollmentPipeline;
   private activatedRoute = inject(ActivatedRoute);
   private router = inject(Router);
   private configurationWizardService = inject(ConfigurationWizardService);

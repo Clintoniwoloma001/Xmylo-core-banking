@@ -7,6 +7,7 @@
  */
 
 import { EnrollmentCase, EnrollmentStage, PendingProspect } from 'app/tasks/tasks.service';
+import { PendingClient } from 'app/xmylo/core-queues.service';
 
 export type OperationsArea = 'prospect' | 'onboarding' | 'loan';
 export type AgingCategory = 'neutral' | 'on-time' | 'at-risk' | 'overdue' | 'unknown';
@@ -166,6 +167,35 @@ export function enrollmentTasks(row: EnrollmentCase): OperationsTask[] {
         'general'
       ]
     }));
+}
+/** Xmylo: a customer registered in core banking and not yet activated. */
+export function pendingClientTask(row: PendingClient, businessDate: unknown): OperationsTask[] {
+  if (row.status?.id !== 100) throw new Error('Unexpected client status');
+  const days = waitingDays(row.timeline?.submittedOnDate, businessDate);
+  return [
+    {
+      key: `enrollment:${row.id}:ACTIVATION`,
+      source: 'onboarding',
+      sourceId: String(row.id),
+      queue: 'enrollment',
+      title: 'operations.activation',
+      customerName: row.displayName,
+      reference: row.accountNo,
+      ownerState: 'unknown',
+      status: 'PENDING',
+      stage: 'ACTIVATION',
+      startedAt: row.timeline?.submittedOnDate,
+      daysWaiting: days,
+      agingCategory: agingCategory(days),
+      flags: [],
+      eligibleActions: [],
+      route: [
+        '/clients',
+        row.id,
+        'general'
+      ]
+    }
+  ];
 }
 export function creditTask(
   row: CreditQueueRecord,

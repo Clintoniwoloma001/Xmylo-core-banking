@@ -22,6 +22,8 @@ import { OnboardingBoardComponent } from './onboarding-board/onboarding-board.co
 import { OperationsDashboardComponent } from './operations-dashboard/operations-dashboard.component';
 import { CommercialPanelComponent } from './commercial-panel/commercial-panel.component';
 import { OriginationDashboardComponent } from './origination-dashboard/origination-dashboard.component';
+import { LoanPipelineComponent } from 'app/xmylo/loan-pipeline.component';
+import { environment } from 'environments/environment';
 import { TranslateService } from '@ngx-translate/core';
 
 /**
@@ -41,6 +43,7 @@ import { TranslateService } from '@ngx-translate/core';
     OnboardingBoardComponent,
     CommercialPanelComponent,
     OriginationDashboardComponent,
+    LoanPipelineComponent,
     OperationsDashboardComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -67,7 +70,9 @@ export class DashboardComponent implements OnInit {
   clientGroups: any[] = [];
 
   /** Index of the Operations tab, opened by `?operationsTask=` links from the boards. */
-  readonly operationsTab = 3;
+  readonly operationsTab = environment.enableEnrollmentPipeline ? 3 : 2;
+  /** Xmylo: the Commercial panel and the upstream Origination view need the savings plugin. */
+  readonly addon = environment.enableEnrollmentPipeline;
   /** Selected tab. Analytics stays the landing view. */
   readonly selectedTab = signal(0);
   /** Whether the URL still carries an `?operationsTask=` link. */
