@@ -1,0 +1,180 @@
+<h1>Scheduled reports</h1>
+@if (error()) {
+  <p class="msg bad" role="alert">{{ error() }}</p>
+}
+@if (done()) {
+  <p class="msg good" role="status">{{ done() }}</p>
+}
+@if (access() && !access()!.scheduledReports) {
+  <p class="msg">Your role does not include scheduled reports. It needs permission to read report mailing jobs.</p>
+}
+@if (data(); as d) {
+  @if (form(); as f) {
+    <div class="card">
+      <h2>{{ f.id ? 'Change schedule' : 'New schedule' }}</h2>
+      <div class="row">
+        <mat-form-field><mat-label>Name</mat-label><input matInput [(ngModel)]="f.name" maxlength="80" /></mat-form-field>
+        <mat-form-field>
+          <mat-label>How often</mat-label>
+          <mat-select [(ngModel)]="f.frequency">
+            <mat-option value="daily">Every day (end of day)</mat-option>
+            <mat-option value="weekly">Every week</mat-option>
+            <mat-option value="monthly">Every month (end of month)</mat-option>
+          </mat-select>
+        </mat-form-field>
+        @if (f.frequency === 'weekly') {
+          <mat-form-field>
+            <mat-label>Day</mat-label>
+            <mat-select [(ngModel)]="f.weekday">
+              @for (n of days; track n; let i = $index) {
+                <mat-option [value]="i">{{ n }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        }
+        @if (f.frequency === 'monthly') {
+          <mat-form-field>
+            <mat-label>Day of the month</mat-label>
+            <mat-select [(ngModel)]="f.monthDay">
+              @for (n of monthDays; track n) {
+                <mat-option [value]="n">{{ n }}{{ n === 1 ? ' (covers the whole month before)' : '' }}</mat-option>
+              }
+              <mat-option value="last">Last day (covers this month)</mat-option>
+            </mat-select>
+          </mat-form-field>
+        }
+        <mat-form-field>
+          <mat-label>Time (Lagos)</mat-label><input matInput type="time" [(ngModel)]="f.time" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>Branch</mat-label>
+          <mat-select [(ngModel)]="f.officeId">
+            @for (o of d.offices; track o.id) {
+              <mat-option [value]="o.id">{{ o.name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>File type</mat-label>
+          <mat-select [(ngModel)]="f.format">
+            <mat-option value="xlsx">Excel, one file</mat-option>
+            <mat-option value="csv">CSV, one file per report</mat-option>
+            <mat-option value="docx">Word, one file</mat-option>
+            <mat-option value="all">Excel, Word and CSV</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <p class="small">
+        @if (f.frequency === 'daily') {
+          {{ f.time < '12:00' ? 'Sent before noon, it covers the day before in full.' : 'Sent after noon, it covers that day so far.' }}
+        }
+      </p>
+      <h3>Reports</h3>
+      @for (r of d.catalogue; track r.name) {
+        <div>
+          <mat-checkbox [checked]="f.reports.includes(r.name)" (change)="toggle(r.name)">
+            {{ r.name }} <span class="small">{{ r.about }}</span>
+          </mat-checkbox>
+        </div>
+      }
+      <mat-form-field class="wide">
+        <mat-label>Email to (one address per line)</mat-label>
+        <textarea matInput rows="4" [(ngModel)]="emails"></textarea>
+        <mat-hint>{{
+          d.mail.domains.length ? 'Only ' + d.mail.domains.join(', ') + ' addresses.' : 'Leave empty to only keep the files here.'
+        }}</mat-hint>
+      </mat-form-field>
+      <div class="row"><mat-checkbox [(ngModel)]="f.active">On</mat-checkbox></div>
+      <div class="row">
+        <button mat-raised-button color="primary" (click)="save()" [disabled]="busy()">Save</button>
+        <button mat-raised-button (click)="form.set(null)">Cancel</button>
+      </div>
+    </div>
+  } @else {
+    <div class="scroll">
+      <table>
+        <tr>
+          <th>Schedule</th>
+          <th>When</th>
+          <th>Reports</th>
+          <th>Email to</th>
+          <th>Next</th>
+          <th></th>
+        </tr>
+        @for (s of d.schedules; track s.id) {
+          <tr>
+            <td>{{ s.name }}<br /><span class="small">{{ office(s.officeId) }}</span></td>
+            <td>{{ when(s) }}</td>
+            <td class="small">{{ s.reports.join(', ') }}</td>
+            <td class="small">{{ s.recipients.length ? s.recipients.join(', ') : 'No one yet: files are kept below' }}</td>
+            <td>{{ s.active ? time(s.nextRunAt) : 'Off' }}</td>
+            <td>
+              @if (access()?.manageReports) {
+                <button type="button" class="link" (click)="edit(s)">Change</button>
+                <button type="button" class="link" (click)="now(s, false)" [disabled]="busy()">Produce now</button>
+                @if (s.recipients.length) {
+                  <button type="button" class="link" (click)="now(s, true)" [disabled]="busy()">Email now</button>
+                }
+                <button type="button" class="link" (click)="remove(s)" [disabled]="busy()">Delete</button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6">No schedules yet.</td>
+          </tr>
+        }
+      </table>
+    </div>
+    @if (access()?.manageReports) {
+      <div class="row">
+        <button mat-raised-button color="primary" (click)="edit()">New schedule</button>
+        <mat-form-field>
+          <mat-label>Send a test email to</mat-label><input matInput type="email" [(ngModel)]="testTo" />
+          <mat-hint>Sent through {{ d.mail.label }}</mat-hint>
+        </mat-form-field>
+        <button mat-raised-button (click)="test()" [disabled]="busy() || !testTo">Send test</button>
+      </div>
+    }
+  }
+  <h2>Produced reports</h2>
+  <div class="scroll">
+    <table>
+      <tr>
+        <th>Schedule</th>
+        <th>Covers</th>
+        <th>Produced</th>
+        <th>Result</th>
+        <th>Files</th>
+      </tr>
+      @for (r of d.runs; track r.id) {
+        <tr>
+          <td>{{ r.name }}</td>
+          <td>{{ period(r) }}</td>
+          <td>{{ time(r.createdAt) }}</td>
+          <td>
+            <span class="pill" [ngClass]="status(r)[1]">{{ status(r)[0] }}</span>
+            @if (r.problem) {
+              <p class="small">{{ r.problem }}</p>
+              @if (access()?.manageReports) {
+                <button type="button" class="link" (click)="retry(r)" [disabled]="busy()">Try now</button>
+              }
+            }
+            @for (x of r.recipients; track x.email) {
+              <div class="small">{{ x.email }}: {{ x.sentAt ? 'sent ' + time(x.sentAt) : 'not sent yet' }}</div>
+            }
+          </td>
+          <td>
+            @for (f of r.files; track f; let i = $index) {
+              <button style="display: block; text-align: left" type="button" class="link" (click)="file(r, i)" [disabled]="busy()">{{ f }}</button>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5">Nothing produced yet.</td>
+        </tr>
+      }
+    </table>
+  </div>
+}

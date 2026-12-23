@@ -1,0 +1,13 @@
+{
+  "name": "Xmylo Core Banking",
+  "short_name": "Xmylo",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f5fa",
+  "theme_color": "#1a1a2e",
+  "description": "Xmylo Core Banking staff console",
+  "icons": [
+    { "src": "assets/images/xmylo-icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/images/xmylo-mark.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

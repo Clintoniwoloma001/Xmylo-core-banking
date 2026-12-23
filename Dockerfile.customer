@@ -1,0 +1,32 @@
+# Xmylo customer internet banking: the React app and the small Node server that holds bank sessions.
+
+FROM node:22-bookworm-slim AS build
+WORKDIR /app
+COPY apps/customer-web/package.json apps/customer-web/package-lock.json ./
+RUN npm ci --ignore-scripts --no-audit --no-fund
+COPY apps/customer-web/ ./
+RUN npm run build && npm test
+
+FROM node:22-bookworm-slim
+ENV NODE_ENV=production \
+    PORT=8080 \
+    HOST=0.0.0.0 \
+    STATIC_DIR=/app/dist \
+    FINERACT_UPSTREAM=https://fineract:8443 \
+    XMYLO_TENANT=default \
+    XMYLO_IDLE_MINUTES=10 \
+    XMYLO_DATA_DIR=/data
+WORKDIR /app
+# The server uses only Node's standard library, so the runtime image needs no node_modules.
+COPY --from=build /app/server ./server
+COPY --from=build /app/dist ./dist
+COPY --from=build /app/package.json ./package.json
+RUN rm -f server/*.test.mjs \
+ && mkdir -p /data && chown node:node /data && chmod 700 /data
+# Transfer PINs (hashed) and fingerprint / face keys live here; mount a volume on it.
+VOLUME /data
+USER node
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
+  CMD node -e "fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
+CMD ["node", "server/index.mjs"]

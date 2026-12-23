@@ -1,0 +1,63 @@
+<p>Enter the customer's BVN, NIN or both. We check them and fill in the rest of the form.</p>
+<div class="row">
+  <mat-form-field
+    ><mat-label>BVN</mat-label
+    ><input
+      matInput
+      inputmode="numeric"
+      maxlength="11"
+      autocomplete="off"
+      [(ngModel)]="bvn"
+      (ngModelChange)="changed()"
+  /></mat-form-field>
+  <mat-form-field
+    ><mat-label>NIN</mat-label
+    ><input
+      matInput
+      inputmode="numeric"
+      maxlength="11"
+      autocomplete="off"
+      [(ngModel)]="nin"
+      (ngModelChange)="changed()"
+  /></mat-form-field>
+  <button mat-raised-button type="button" color="primary" (click)="check()" [disabled]="busy() || (!bvn && !nin)">
+    {{ busy() ? 'Checking…' : 'Check' }}
+  </button>
+</div>
+@if (error()) {
+  <p class="msg bad" role="alert">{{ error() }}</p>
+}
+@if (answer(); as a) {
+  @for (p of a.problems; track $index) {
+    <p class="msg bad" role="alert">
+      {{ p.message }}
+      @if (a.existing) {
+        <a [routerLink]="['/clients', a.existing.clientId, 'general']">Open {{ a.existing.name }}</a>
+      }
+    </p>
+  }
+  @if (a.ok) {
+    <p class="msg good" role="status">
+      Confirmed: {{ a.person.firstName }} {{ a.person.middleName }} {{ a.person.lastName }}, born
+      {{ a.person.dateOfBirth }}. Opens at {{ a.tierOnOpening }}.
+    </p>
+    <h2>Home address</h2>
+    <p class="small">Filled in from the ID record when it has one. Change it if the customer has moved.</p>
+    <div class="row">
+      <mat-form-field
+        ><mat-label>Street address</mat-label><input matInput maxlength="200" [(ngModel)]="address.line"
+      /></mat-form-field>
+      <mat-form-field
+        ><mat-label>City or town</mat-label><input matInput maxlength="60" [(ngModel)]="address.city"
+      /></mat-form-field>
+      <mat-form-field
+        ><mat-label>State</mat-label><input matInput maxlength="40" [(ngModel)]="address.state"
+      /></mat-form-field>
+    </div>
+  }
+}
+<div class="row">
+  <button mat-raised-button type="button" matStepperNext>
+    {{ answer()?.ok ? 'Continue' : 'Skip: company, or no BVN / NIN yet' }}
+  </button>
+</div>

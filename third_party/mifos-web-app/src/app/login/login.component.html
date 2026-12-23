@@ -1,0 +1,114 @@
+﻿<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+<!-- Modern Material Design 3 Login Layout -->
+<div class="login-wrapper">
+  <!-- Left Panel - Hero Section (Hidden on tablet and mobile) -->
+  <div class="hero-panel hide-lt-lg" [class.production-mode]="productionMode">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <!-- Default Mode: Full content -->
+      @if (!productionMode) {
+        <div class="hero-text">
+          <h1 class="hero-title">{{ 'APP_NAME' | translate }}</h1>
+          <p class="hero-subtitle">{{ 'labels.text.Staff console tagline' | translate }}</p>
+        </div>
+      }
+      <!-- Production Mode: Minimal branding at bottom -->
+      @if (productionMode) {
+        <div class="hero-branding-bottom">
+          <h1 class="hero-title-minimal">{{ 'APP_NAME' | translate }}</h1>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Right Panel - Login Form -->
+  <div class="login-panel">
+    <!-- Header Controls -->
+    <div class="login-header">
+      @if (allowServerSwitch()) {
+        <mifosx-server-selector
+          class="header-control"
+          appearance="outline"
+          subscriptSizing="dynamic"
+          [showLabel]="false"
+        >
+        </mifosx-server-selector>
+      }
+      <mifosx-theme-toggle class="header-control theme-toggle"></mifosx-theme-toggle>
+      <mifosx-language-selector
+        class="header-control"
+        appearance="outline"
+        subscriptSizing="dynamic"
+        [showLabel]="false"
+      >
+      </mifosx-language-selector>
+    </div>
+
+    <!-- Main Login Card -->
+    <div class="login-card-container">
+      <div class="login-card">
+        <!-- Logo Section -->
+        <div class="logo-section">
+          @if (!themeDarkEnabled) {
+            <img [src]="logoPath" (error)="onLogoError()" alt="{{ 'APP_NAME' | translate }} Logo" class="logo-image" />
+          } @else {
+            <img
+              [src]="logoPathDark"
+              (error)="onLogoErrorDark()"
+              alt="{{ 'APP_NAME' | translate }} Logo"
+              class="logo-image"
+            />
+          }
+        </div>
+
+        <!-- Form Section -->
+        <div class="form-section">
+          <h2 class="form-title">{{ 'labels.text.Staff sign in' | translate }}</h2>
+          <!-- Tenant Selector -->
+          @if (showTenantSelector) {
+            <div class="tenant-section">
+              <mifosx-tenant-selector></mifosx-tenant-selector>
+            </div>
+          }
+
+          <!-- Login Forms -->
+          @if (!resetPassword && !twoFactorAuthenticationRequired) {
+            <mifosx-login-form></mifosx-login-form>
+          }
+
+          @if (resetPassword) {
+            <mifosx-reset-password></mifosx-reset-password>
+          }
+
+          @if (twoFactorAuthenticationRequired) {
+            <mifosx-two-factor-authentication></mifosx-two-factor-authentication>
+          }
+        </div>
+
+        @if (displayBackendInfo) {
+          <mifosx-connection-card [server]="server" [tenant]="tenantIdentifier"></mifosx-connection-card>
+        }
+      </div>
+
+      <!-- Footer -->
+      <div class="login-footer">
+        <button
+          mat-icon-button
+          (click)="reloadSettings()"
+          class="reload-button"
+          title="Reload Settings"
+          matTooltip="Reload Settings"
+          attr.aria-label="Reload Settings"
+        >
+          <mifosx-m3-icon name="refresh"></mifosx-m3-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

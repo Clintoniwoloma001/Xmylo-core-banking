@@ -1,0 +1,30 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+.exchange-rate-form-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  max-width: 820px;
+  margin: 0 auto;
+
+  .exchange-rate-field {
+    flex: 1 1 320px;
+    min-width: 260px;
+    margin-bottom: 8px;
+  }
+
+  .status,
+  .form-error {
+    flex-basis: 100%;
+  }
+}
+
+.form-error {
+  margin-bottom: 4px;
+}

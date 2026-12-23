@@ -1,0 +1,122 @@
+/* Xmylo: shared by the compliance, payments and credit screens. */
+:host {
+  display: block;
+  padding: 16px;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+h1 {
+  font-size: 1.5rem;
+  margin: 0 0 12px;
+}
+h2 {
+  font-size: 1.1rem;
+  margin: 24px 0 8px;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.tile {
+  border: 1px solid rgb(128 128 128 / 30%);
+  border-radius: 8px;
+  padding: 12px 16px;
+}
+.tile strong {
+  display: block;
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+}
+.scroll {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th {
+  text-align: left;
+  font-weight: 600;
+  white-space: nowrap;
+}
+th,
+td {
+  padding: 8px 12px 8px 0;
+  border-bottom: 1px solid rgb(128 128 128 / 25%);
+  vertical-align: top;
+}
+td.num,
+th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin: 12px 0;
+}
+.row mat-form-field {
+  flex: 1 1 200px;
+  max-width: 340px;
+}
+.wide {
+  width: 100%;
+}
+.msg {
+  padding: 10px 14px;
+  border-radius: 6px;
+  margin: 12px 0;
+  background: rgb(33 110 190 / 12%);
+}
+.msg.bad {
+  background: rgb(200 40 40 / 14%);
+}
+.msg.good {
+  background: rgb(30 140 80 / 14%);
+}
+.pill {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 99px;
+  background: rgb(128 128 128 / 18%);
+  white-space: nowrap;
+  font-size: 0.85rem;
+}
+.pill.bad {
+  background: rgb(200 40 40 / 18%);
+}
+.pill.good {
+  background: rgb(30 140 80 / 18%);
+}
+.pill.wait {
+  background: rgb(210 140 20 / 22%);
+}
+.small {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+.link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+.card {
+  border: 1px solid rgb(128 128 128 / 30%);
+  border-radius: 8px;
+  padding: 16px;
+  margin: 16px 0;
+}
+.details {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-width: 60ch;
+}

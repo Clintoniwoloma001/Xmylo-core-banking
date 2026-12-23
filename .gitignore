@@ -1,0 +1,28 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+target/
+node_modules/
+dist/
+build/
+.DS_Store
+.idea/
+.vscode/
+*.iml
+*.log
+*.dump
+*.sql.gz
+*.backup
+docker-data/
+coverage/
+.nyc_output/
+# Internet banking dev data (transfer PINs, device keys)
+apps/customer-web/.data/
+# Angular build cache (staff console)
+.angular/
+# Sample report files made on this machine
+samples/

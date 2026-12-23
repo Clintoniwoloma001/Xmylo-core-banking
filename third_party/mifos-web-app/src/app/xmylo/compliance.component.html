@@ -1,0 +1,545 @@
+<h1>Compliance and audit</h1>
+@if (error()) {
+  <p class="msg bad" role="alert">{{ error() }}</p>
+}
+@if (done()) {
+  <p class="msg good" role="status">{{ done() }}</p>
+}
+@if (access() && !access()!.compliance) {
+  <p class="msg">Your role does not include compliance. Ask an administrator for the Compliance Officer role.</p>
+}
+@if (access()?.compliance) {
+  <mat-tab-group animationDuration="0" [(selectedIndex)]="selected" (selectedIndexChange)="change($event)">
+    <mat-tab label="Overview">
+      @if (overview(); as o) {
+        <div class="tiles">
+          <div class="tile">
+            <strong>{{ o.customers }}</strong
+            >customers screened
+          </div>
+          <div class="tile">
+            <strong>{{ (o.cases.open || 0) + (o.cases.investigating || 0) + (o.cases.escalated || 0) }}</strong
+            >open cases
+          </div>
+          <div class="tile">
+            <strong>{{ o.casesOverdue }}</strong
+            >cases past their due time
+          </div>
+          <div class="tile">
+            <strong>{{ o.reports.draft + o.reports.approved }}</strong
+            >reports still to file
+          </div>
+          <div class="tile">
+            <strong>{{ o.reports.overdue }}</strong
+            >reports overdue
+          </div>
+        </div>
+        @if (o.mode === 'simulator') {
+          <p class="msg">
+            Test mode: identity checks and backup screening use made-up answers. Add provider keys before going live.
+          </p>
+        }
+        <h2>Customers by screening result</h2>
+        <table>
+          @for (row of entries(o.byResult); track row[0]) {
+            <tr>
+              <td>
+                <span class="pill" [ngClass]="tone(row[0])">{{ row[0] }}</span>
+              </td>
+              <td class="num">{{ row[1] }}</td>
+            </tr>
+          }
+        </table>
+        <h2>Customers by KYC tier</h2>
+        <table>
+          @for (row of entries(o.byTier); track row[0]) {
+            <tr>
+              <td>{{ row[0] }}</td>
+              <td class="num">{{ row[1] }}</td>
+            </tr>
+          }
+        </table>
+        <h2>Checking services</h2>
+        <div class="scroll">
+          <table>
+            <tr>
+              <th>Used for</th>
+              <th>Provider</th>
+              <th>Mode</th>
+              <th class="num">Answered</th>
+              <th class="num">Failed</th>
+              <th>Last problem</th>
+            </tr>
+            @for (h of o.providers; track h.duty + h.provider) {
+              <tr>
+                <td>{{ words(h.duty) }}</td>
+                <td>{{ h.provider }}</td>
+                <td>{{ words(h.mode) }}</td>
+                <td class="num">{{ h.ok }}</td>
+                <td class="num">{{ h.failed }}</td>
+                <td class="details">{{ h.lastError }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6">No checks since the service last started.</td>
+              </tr>
+            }
+          </table>
+        </div>
+      }
+    </mat-tab>
+
+    <mat-tab label="Customers">
+      <div class="row">
+        <mat-form-field>
+          <mat-label>Show</mat-label>
+          <mat-select [(ngModel)]="result" (selectionChange)="refresh()">
+            <mat-option value="">Everyone, most urgent first</mat-option>
+            @for (r of entries(overview()?.byResult); track r[0]) {
+              <mat-option [value]="r[0]">{{ r[0] }} ({{ r[1] }})</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <div class="scroll">
+        <table>
+          <tr>
+            <th>Customer</th>
+            <th>Result</th>
+            <th>Tier</th>
+            <th>BVN</th>
+            <th>NIN</th>
+            <th>Screened by</th>
+            <th>When</th>
+          </tr>
+          @for (c of customers()?.customers; track c.clientId) {
+            <tr>
+              <td>
+                <a [routerLink]="['/clients', c.clientId, 'general']">{{ c.name || 'Customer ' + c.clientId }}</a>
+              </td>
+              <td>
+                <span class="pill" [ngClass]="tone(c.result)">{{ c.result }}</span>
+              </td>
+              <td>{{ c.tier }}</td>
+              <td>{{ c.bvn }}</td>
+              <td>{{ c.nin }}</td>
+              <td>{{ c.screenedBy }}</td>
+              <td>{{ time(c.screenedAt) }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7">No customers here.</td>
+            </tr>
+          }
+        </table>
+      </div>
+      <p class="small">To clear or restrict a customer, open them and use their "Compliance review" tab.</p>
+    </mat-tab>
+
+    <mat-tab label="Cases">
+      @if (openCase(); as c) {
+        <div class="card">
+          <button type="button" class="link" (click)="openCase.set(null)">Back to all cases</button>
+          <h2>{{ c.title }}</h2>
+          <p>
+            <span class="pill" [ngClass]="tone(c.status)">{{ words(c.status) }}</span> {{ words(c.kind) }}, opened
+            {{ time(c.createdAt) }}, due {{ time(c.dueAt) }}
+            @if (c.assignee) {
+              , with {{ c.assignee }}
+            }
+          </p>
+          @if (c.clientId) {
+            <p>
+              <a [routerLink]="['/clients', c.clientId, 'general']">Open customer {{ c.clientId }}</a>
+            </p>
+          }
+          <p class="details">{{ text(c.detail) }}</p>
+          @for (n of c.notes; track $index) {
+            <p class="details">
+              <strong>{{ n.actor || n.by }}</strong> <span class="small">{{ time(n.at) }}</span
+              ><br />{{ n.note || n.text }}
+            </p>
+          }
+          @if (access()!.complianceOfficer && c.status !== 'closed') {
+            <mat-form-field class="wide">
+              <mat-label>Note</mat-label>
+              <textarea matInput rows="3" [(ngModel)]="note"></textarea>
+            </mat-form-field>
+            <div class="row">
+              <button mat-raised-button (click)="saveCase()" [disabled]="busy() || !note">Add note</button>
+              <button mat-raised-button (click)="saveCase('investigating')" [disabled]="busy()">Take this case</button>
+              <button mat-raised-button (click)="saveCase('escalated')" [disabled]="busy()">Escalate</button>
+              <button mat-raised-button (click)="reportCase(c)" [disabled]="busy()">Draft an STR</button>
+              <button
+                mat-raised-button
+                color="primary"
+                (click)="saveCase('closed')"
+                [disabled]="busy() || note.length < 10"
+              >
+                Close with this note
+              </button>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="row">
+          <mat-form-field>
+            <mat-label>Show</mat-label>
+            <mat-select [(ngModel)]="caseStatus" (selectionChange)="refresh()">
+              <mat-option value="active">Everything not closed</mat-option>
+              <mat-option value="escalated">Escalated</mat-option>
+              <mat-option value="closed">Closed</mat-option>
+              <mat-option value="">All</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="scroll">
+          <table>
+            <tr>
+              <th>Case</th>
+              <th>Kind</th>
+              <th>Status</th>
+              <th>With</th>
+              <th>Due</th>
+            </tr>
+            @for (c of cases(); track c.id) {
+              <tr>
+                <td>
+                  <button type="button" class="link" (click)="showCase(c.id)">{{ c.title }}</button>
+                </td>
+                <td>{{ words(c.kind) }}</td>
+                <td>
+                  <span class="pill" [ngClass]="tone(c.status)">{{ words(c.status) }}</span>
+                </td>
+                <td>{{ c.assignee }}</td>
+                <td>
+                  {{ time(c.dueAt) }}
+                  @if (c.overdue) {
+                    <span class="pill bad">Overdue</span>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5">No cases. They open by themselves when a check or a payment needs attention.</td>
+              </tr>
+            }
+          </table>
+        </div>
+        @if (access()!.complianceOfficer) {
+          <div class="card">
+            <h2>Open a case by hand</h2>
+            <div class="row">
+              <mat-form-field>
+                <mat-label>Kind</mat-label>
+                <mat-select [(ngModel)]="newCase.kind">
+                  <mat-option value="transaction">Unusual transaction</mat-option>
+                  <mat-option value="fraud">Fraud</mat-option>
+                  <mat-option value="other">Other</mat-option>
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field
+                ><mat-label>Customer ID (optional)</mat-label
+                ><input matInput inputmode="numeric" [(ngModel)]="newCase.clientId"
+              /></mat-form-field>
+              <mat-form-field
+                ><mat-label>Title</mat-label><input matInput maxlength="200" [(ngModel)]="newCase.title"
+              /></mat-form-field>
+            </div>
+            <mat-form-field class="wide"
+              ><mat-label>What happened</mat-label><textarea matInput rows="3" [(ngModel)]="newCase.note"></textarea>
+            </mat-form-field>
+            <button mat-raised-button color="primary" (click)="createCase()" [disabled]="busy() || !newCase.title">
+              Open case
+            </button>
+          </div>
+        }
+      }
+    </mat-tab>
+
+    <mat-tab label="Screen a person">
+      <p>Check anyone against sanctions, PEP and adverse media lists: a director, a supplier or a new hire.</p>
+      <div class="row">
+        <mat-form-field
+          ><mat-label>First name</mat-label><input matInput [(ngModel)]="person.firstName"
+        /></mat-form-field>
+        <mat-form-field
+          ><mat-label>Middle name</mat-label><input matInput [(ngModel)]="person.middleName"
+        /></mat-form-field>
+        <mat-form-field
+          ><mat-label>Last name</mat-label><input matInput [(ngModel)]="person.lastName"
+        /></mat-form-field>
+        <mat-form-field
+          ><mat-label>Date of birth</mat-label><input matInput type="date" [(ngModel)]="person.dateOfBirth"
+        /></mat-form-field>
+        <button
+          mat-raised-button
+          color="primary"
+          (click)="screen()"
+          [disabled]="busy() || !access()!.complianceOfficer || !person.firstName || !person.lastName"
+        >
+          Check
+        </button>
+      </div>
+      @if (answer(); as a) {
+        <p class="msg" [ngClass]="hits(a).length ? 'bad' : 'good'">
+          {{
+            hits(a).length
+              ? hits(a).length + ' possible match(es). Compare the details before deciding.'
+              : 'No matches.'
+          }}
+          Checked with {{ a.provider }}, reference {{ a.reference }}.
+        </p>
+        @if (hits(a).length) {
+          <table>
+            <tr>
+              <th>Name on the list</th>
+              <th>Type</th>
+              <th class="num">Match</th>
+              <th>List</th>
+              <th>Details</th>
+            </tr>
+            @for (h of hits(a); track $index) {
+              <tr>
+                <td>{{ h.name }}</td>
+                <td>{{ h.kind }}</td>
+                <td class="num">{{ percent(h.score) }}</td>
+                <td>{{ h.source }}</td>
+                <td class="details">{{ h.details }}</td>
+              </tr>
+            }
+          </table>
+        }
+      }
+    </mat-tab>
+
+    <mat-tab label="Sanctions and PEP lists">
+      <p>
+        Customers are checked against these lists first. The connected provider (for example Prembly) is the backup, and
+        covers any kind of list missing here.
+      </p>
+      <div class="scroll">
+        <table>
+          <tr>
+            <th>List</th>
+            <th>Kind</th>
+            <th class="num">Names</th>
+            <th>Updated</th>
+            <th></th>
+          </tr>
+          @for (l of lists()?.lists; track l.id) {
+            <tr>
+              <td>
+                {{ l.name }}
+                @if (l.stale) {
+                  <span class="pill bad">Out of date</span>
+                }
+              </td>
+              <td>{{ l.kindLabel }}</td>
+              <td class="num">{{ l.entries }}</td>
+              <td>{{ time(l.updatedAt || l.loadedAt) }}</td>
+              <td>
+                @if (access()!.complianceOfficer) {
+                  <button type="button" class="link" (click)="removeList(l)" [disabled]="busy()">Remove</button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5">No lists loaded yet. Every check goes to the backup provider.</td>
+            </tr>
+          }
+        </table>
+      </div>
+      @if (access()!.complianceOfficer) {
+        <div class="card">
+          <h2>Download an official list</h2>
+          <div class="row">
+            @for (s of lists()?.sources; track s.key) {
+              <button mat-raised-button (click)="downloadList(s.key)" [disabled]="busy()">{{ s.name }}</button>
+            }
+          </div>
+          <p class="small">This can take a minute or two.</p>
+        </div>
+        <div class="card">
+          <h2>Upload a list</h2>
+          <p class="small">
+            For the Nigerian sanctions list (NIGSAC), your own PEP list or an internal watch-list. A CSV with a "name"
+            column; "aliases", "date_of_birth", "reference" and "details" are optional. The same name replaces the
+            earlier version.
+          </p>
+          <div class="row">
+            <mat-form-field
+              ><mat-label>List name</mat-label><input matInput maxlength="80" [(ngModel)]="upload.name"
+            /></mat-form-field>
+            <mat-form-field>
+              <mat-label>Kind</mat-label>
+              <mat-select [(ngModel)]="upload.kind">
+                @for (k of lists()?.kinds | keyvalue; track k.key) {
+                  <mat-option [value]="k.key">{{ k.value }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <input type="file" accept=".csv,text/csv" aria-label="CSV file" (change)="pick($event)" />
+            <button
+              mat-raised-button
+              color="primary"
+              (click)="uploadList()"
+              [disabled]="busy() || !upload.csv || upload.name.length < 3"
+            >
+              Upload
+            </button>
+          </div>
+        </div>
+      }
+    </mat-tab>
+
+    <mat-tab label="Regulatory reports">
+      <p>
+        Suspicious (STR) and currency (CTR) transaction reports for the NFIU. One officer drafts, another approves, then
+        file it on goAML and record the reference.
+      </p>
+      <div class="scroll">
+        <table>
+          <tr>
+            <th>Report</th>
+            <th>Customer</th>
+            <th>Status</th>
+            <th>Prepared by</th>
+            <th>Due</th>
+            <th></th>
+          </tr>
+          @for (r of reports(); track r.id) {
+            <tr>
+              <td>{{ r.kind }} {{ r.id }}</td>
+              <td>{{ r.content.customer || r.clientId }}</td>
+              <td>
+                <span class="pill" [ngClass]="tone(r.status)">{{ words(r.status) }}</span> {{ r.filedRef }}
+              </td>
+              <td>{{ r.preparedBy }}</td>
+              <td>
+                {{ time(r.dueAt) }}
+                @if (r.overdue) {
+                  <span class="pill bad">Overdue</span>
+                }
+              </td>
+              <td>
+                <button type="button" class="link" (click)="download('compliance/reports/' + r.id + '/export')">
+                  Download
+                </button>
+                @if (access()!.complianceOfficer && r.status === 'draft' && r.preparedBy !== access()!.user) {
+                  <button type="button" class="link" (click)="approve(r)" [disabled]="busy()">Approve</button>
+                }
+                @if (access()!.complianceOfficer && r.status === 'approved') {
+                  <span class="row"
+                    ><input
+                      aria-label="goAML reference"
+                      placeholder="goAML reference"
+                      [(ngModel)]="reference[r.id]"
+                    /><button type="button" class="link" (click)="file(r)" [disabled]="busy() || !reference[r.id]">
+                      Record filing
+                    </button></span
+                  >
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6">No reports yet.</td>
+            </tr>
+          }
+        </table>
+      </div>
+      @if (access()!.complianceOfficer) {
+        <div class="card">
+          <h2>Draft a report</h2>
+          <div class="row">
+            <mat-form-field>
+              <mat-label>Report</mat-label>
+              <mat-select [(ngModel)]="report.kind">
+                <mat-option value="STR">Suspicious transaction (STR)</mat-option>
+                <mat-option value="CTR">Currency transaction (CTR)</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field
+              ><mat-label>Customer ID</mat-label><input matInput inputmode="numeric" [(ngModel)]="report.clientId"
+            /></mat-form-field>
+            <mat-form-field
+              ><mat-label>Days of transactions to include</mat-label
+              ><input matInput type="number" min="1" max="365" [(ngModel)]="report.days"
+            /></mat-form-field>
+          </div>
+          <mat-form-field class="wide"
+            ><mat-label>Narrative</mat-label><textarea matInput rows="5" [(ngModel)]="report.narrative"></textarea
+            ><mat-hint
+              >At least 50 characters for an STR: who, what, when, and why it is suspicious.</mat-hint
+            ></mat-form-field
+          >
+          <div class="row">
+            <button mat-raised-button color="primary" (click)="draft()" [disabled]="busy() || !report.clientId">
+              Save draft
+            </button>
+          </div>
+        </div>
+      }
+    </mat-tab>
+
+    <mat-tab label="Audit log">
+      @if (!canAudit()) {
+        <p class="msg">Only compliance officers can read the audit log.</p>
+      } @else {
+        <div class="row">
+          <mat-form-field>
+            <mat-label>Event</mat-label>
+            <mat-select [(ngModel)]="auditType" (selectionChange)="refresh()">
+              <mat-option value="">All events</mat-option>
+              @for (t of audit().types; track t) {
+                <mat-option [value]="t">{{ words(t) }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field
+            ><mat-label>Customer ID</mat-label
+            ><input matInput inputmode="numeric" [(ngModel)]="auditClient" (change)="refresh()"
+          /></mat-form-field>
+          <button mat-raised-button (click)="exportAudit()" [disabled]="busy()">Download CSV</button>
+          <button mat-raised-button (click)="verify()" [disabled]="busy()">Check nothing was altered</button>
+        </div>
+        @if (seal(); as s) {
+          <p class="msg" [ngClass]="s.ok ? 'good' : 'bad'">
+            {{
+              s.ok
+                ? 'All ' + s.entries + ' entries are intact.'
+                : 'Entry ' + s.brokenAt + ' was altered, removed or moved. Investigate now.'
+            }}
+          </p>
+        }
+        <div class="scroll">
+          <table>
+            <tr>
+              <th>No.</th>
+              <th>When</th>
+              <th>Event</th>
+              <th>Who</th>
+              <th>Customer</th>
+              <th>Details</th>
+            </tr>
+            @for (e of audit().events; track e.seq) {
+              <tr>
+                <td class="num">{{ e.seq }}</td>
+                <td>{{ time(e.at) }}</td>
+                <td>{{ words(e.type) }}</td>
+                <td>{{ e.actor || 'System' }}</td>
+                <td>{{ e.clientId }}</td>
+                <td class="details small">{{ text(e.detail) }}</td>
+              </tr>
+            }
+          </table>
+        </div>
+        @if (audit().events.length && audit().events.length % 100 === 0) {
+          <button mat-raised-button (click)="older()" [disabled]="busy()">Show older</button>
+        }
+      }
+    </mat-tab>
+  </mat-tab-group>
+}

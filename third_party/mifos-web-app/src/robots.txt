@@ -1,0 +1,5 @@
+# www.robotstxt.org/
+
+# Staff console: keep out of search engines
+User-agent: *
+Disallow: /

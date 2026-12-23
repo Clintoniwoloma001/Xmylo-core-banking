@@ -1,0 +1,453 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<section class="audit-workspace">
+  <header class="audit-header">
+    <div>
+      <h1>{{ 'auditRedesign.title' | translate }}</h1>
+      <p>{{ 'auditRedesign.description' | translate }}</p>
+    </div>
+    @if (canRead) {
+      <div class="header-actions">
+        <button mat-stroked-button [matMenuTriggerFor]="savedMenu">
+          <mat-icon>filter_list</mat-icon>{{ activePreset || ('auditRedesign.savedFilters' | translate) }}
+        </button>
+        <mat-menu #savedMenu="matMenu">
+          <button mat-menu-item (click)="showPresets = !showPresets">
+            {{ 'auditRedesign.managePresets' | translate }}
+          </button>
+          <button mat-menu-item (click)="today()">{{ 'auditRedesign.officeToday' | translate }}</button>
+          @if (hasFailedStatus) {
+            <button mat-menu-item (click)="failedOperations()">{{ label('Failed', 'statuses') }}</button>
+          }
+          <button mat-menu-item (click)="mine()">{{ 'auditRedesign.myEvents' | translate }}</button>
+          @for (preset of presets; track preset.name) {
+            <button mat-menu-item (click)="restore(preset)">{{ preset.name }}</button>
+          }
+        </mat-menu>
+        <button
+          mat-flat-button
+          color="primary"
+          class="export-button"
+          [disabled]="exporting || loading"
+          (click)="downloadCSV()"
+        >
+          <mat-icon>download</mat-icon>{{ 'auditRedesign.export' | translate }}
+        </button>
+      </div>
+    }
+  </header>
+  @if (!canRead) {
+    <mat-card
+      ><mat-card-content role="alert">{{ 'auditRedesign.permission' | translate }}</mat-card-content></mat-card
+    >
+  } @else {
+    <mat-card class="filter-card">
+      <form [formGroup]="filters" (ngSubmit)="apply()">
+        <div class="filter-toolbar">
+          <div class="search-controls">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="mode-field"
+              ><mat-label>{{ 'auditRedesign.searchMode' | translate }}</mat-label>
+              <mat-select formControlName="mode"
+                ><mat-option value="trail">{{ 'auditRedesign.trailId' | translate }}</mat-option
+                ><mat-option value="resource">{{ 'auditRedesign.resourceId' | translate }}</mat-option
+                ><mat-option value="user">{{ 'auditRedesign.user' | translate }}</mat-option></mat-select
+              >
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-field"
+              ><mat-label>{{ 'auditRedesign.search' | translate }}</mat-label>
+              <input
+                matInput
+                formControlName="search"
+                [placeholder]="'auditRedesign.search' | translate"
+                maxlength="128"
+              />
+              <mat-icon matSuffix>search</mat-icon>
+            </mat-form-field>
+          </div>
+          <button
+            mat-stroked-button
+            type="button"
+            class="date-button"
+            [class.active-filter]="
+              filters.value.from || filters.value.to || filters.value.checkedFrom || filters.value.checkedTo
+            "
+            [attr.aria-expanded]="showDates"
+            aria-controls="audit-dates"
+            (click)="showDates = !showDates"
+          >
+            <mat-icon>date_range</mat-icon>{{ 'auditRedesign.madeRange' | translate }}
+            @if (filters.value.from || filters.value.to) {
+              <span>{{ filters.value.from || '…' }} – {{ filters.value.to || '…' }}</span>
+            }
+          </button>
+          @for (
+            option of [
+              { key: 'entityName', label: 'entity', values: template.entityNames },
+              { key: 'actionName', label: 'action', values: template.actionNames }
+            ];
+            track option.key
+          ) {
+            <mat-form-field
+              appearance="outline"
+              subscriptSizing="dynamic"
+              [class.active-filter]="filters.get(option.key)?.value"
+              ><mat-label>{{ 'auditRedesign.' + option.label | translate }}</mat-label>
+              <mat-select [formControlName]="option.key" (selectionChange)="apply(option.key)"
+                ><mat-option value="">{{ 'auditRedesign.all' | translate }}</mat-option>
+                @for (value of option.values; track value) {
+                  <mat-option [value]="value">{{
+                    label(value, option.key === 'entityName' ? 'entities' : 'actions')
+                  }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          }
+          <mat-form-field
+            appearance="outline"
+            subscriptSizing="dynamic"
+            [class.active-filter]="filters.value.processingResult"
+            ><mat-label>{{ 'auditRedesign.status' | translate }}</mat-label
+            ><mat-select formControlName="processingResult" (selectionChange)="apply('processingResult')"
+              ><mat-option value="">{{ 'auditRedesign.all' | translate }}</mat-option>
+              @for (status of template.processingResults; track status.id) {
+                <mat-option [value]="'' + status.id">{{ label(status.processingResult, 'statuses') }}</mat-option>
+              }
+            </mat-select></mat-form-field
+          >
+          @for (
+            option of [
+              { key: 'makerId', label: 'madeBy' },
+              { key: 'checkerId', label: 'checker' }
+            ];
+            track option.key
+          ) {
+            <mat-form-field
+              appearance="outline"
+              subscriptSizing="dynamic"
+              [class.active-filter]="filters.get(option.key)?.value"
+              ><mat-label>{{ 'auditRedesign.' + option.label | translate }}</mat-label
+              ><mat-select [formControlName]="option.key" (selectionChange)="apply(option.key)"
+                ><mat-option value="">{{ 'auditRedesign.all' | translate }}</mat-option>
+                @for (user of template.appUsers; track user.id) {
+                  <mat-option [value]="'' + user.id">{{ user.username }}</mat-option>
+                }
+              </mat-select></mat-form-field
+            >
+          }
+          <button mat-button type="submit">{{ 'auditRedesign.apply' | translate }}</button>
+          <button mat-button type="button" (click)="clear()">{{ 'auditRedesign.clear' | translate }}</button>
+        </div>
+        @if (showDates) {
+          <div id="audit-dates" class="date-controls">
+            <p>{{ 'auditRedesign.timezone' | translate }}</p>
+            @for (
+              option of [
+                { key: 'from', label: 'madeFrom' },
+                { key: 'to', label: 'madeTo' },
+                { key: 'checkedFrom', label: 'checkedFrom' },
+                { key: 'checkedTo', label: 'checkedTo' }
+              ];
+              track option.key
+            ) {
+              <mat-form-field appearance="outline" subscriptSizing="dynamic"
+                ><mat-label>{{ 'auditRedesign.' + option.label | translate }}</mat-label
+                ><input matInput type="datetime-local" step="1" [formControlName]="option.key"
+              /></mat-form-field>
+            }
+          </div>
+        }
+        @if (invalid) {
+          <p class="validation-error" role="alert">{{ 'auditRedesign.invalid' | translate }}</p>
+        }
+      </form>
+      @if (showPresets) {
+        <mat-expansion-panel class="preset-panel" [expanded]="true">
+          <mat-expansion-panel-header
+            ><mat-panel-title>{{
+              'auditRedesign.managePresets' | translate
+            }}</mat-panel-title></mat-expansion-panel-header
+          >
+          <p>{{ 'auditRedesign.presetScope' | translate }}</p>
+          <div class="preset-controls">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic"
+              ><mat-label>{{ 'auditRedesign.presetName' | translate }}</mat-label
+              ><input matInput [formControl]="presetName" maxlength="64" /></mat-form-field
+            ><button mat-button (click)="savePreset()">{{ 'auditRedesign.save' | translate }}</button>
+          </div>
+          @for (preset of presets; track preset.name) {
+            <div class="preset-controls">
+              <button mat-button (click)="restore(preset)">{{ preset.name }}</button
+              ><button mat-button (click)="deletePreset(preset)">{{ 'auditRedesign.deletePreset' | translate }}</button>
+            </div>
+          }
+        </mat-expansion-panel>
+      }
+    </mat-card>
+    @if (exporting) {
+      <div class="export-progress" role="status">
+        <mat-progress-bar mode="indeterminate" /><span>{{
+          'auditRedesign.exportProgress' | translate: { count: exported }
+        }}</span
+        ><button mat-button (click)="cancelExport()">{{ 'auditRedesign.cancel' | translate }}</button>
+      </div>
+    }
+    @if (feedback) {
+      <p role="status">{{ 'auditRedesign.' + feedback | translate }}</p>
+    }
+    @if (history) {
+      <div class="history-notice">
+        <button mat-button (click)="backToEvent()">
+          <mat-icon>arrow_back</mat-icon>{{ 'auditRedesign.backToEvent' | translate }}
+        </button>
+        <p>{{ 'auditRedesign.historyScope' | translate: history }}</p>
+      </div>
+    }
+    <div class="audit-layout" [class.has-selection]="selected">
+      <mat-card class="events-card">
+        <div class="events-summary">
+          <strong>{{
+            (history ? 'auditRedesign.historyEvents' : 'auditRedesign.matching')
+              | translate: { count: history ? rows.length : total }
+          }}</strong
+          ><span>{{ 'auditRedesign.serverPage' | translate }}</span>
+        </div>
+        @if (loading) {
+          <mat-progress-bar mode="indeterminate" [attr.aria-label]="'auditRedesign.loading' | translate" />
+        }
+        @if (error) {
+          <p role="alert" class="empty-state">
+            {{ 'auditRedesign.loadError' | translate
+            }}<button mat-button (click)="exact ? apply() : load()">{{ 'auditRedesign.retry' | translate }}</button>
+          </p>
+        }
+        <div class="table-scroll" tabindex="0" role="region" [attr.aria-label]="'auditRedesign.title' | translate">
+          <table
+            class="audit-table"
+            matSort
+            matSortActive="id"
+            matSortDirection="desc"
+            (matSortChange)="sort($event)"
+            [matSortDisabled]="exact"
+          >
+            <caption class="visually-hidden">
+              {{
+                'auditRedesign.title' | translate
+              }}
+            </caption>
+            <thead>
+              <tr>
+                <th mat-sort-header="id">{{ 'auditRedesign.trailId' | translate }}</th>
+                <th mat-sort-header="actionName">{{ 'auditRedesign.action' | translate }}</th>
+                <th mat-sort-header="entityName">{{ 'auditRedesign.entity' | translate }}</th>
+                <th mat-sort-header="resourceId">{{ 'auditRedesign.resource' | translate }}</th>
+                <th mat-sort-header="maker">{{ 'auditRedesign.madeBy' | translate }}</th>
+                <th mat-sort-header="processingResult">{{ 'auditRedesign.status' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (event of rows; track event.id; let index = $index) {
+                @if (dayStart(index)) {
+                  <tr class="day-heading">
+                    <th colspan="6" scope="rowgroup">{{ date(event.timestamp) }}</th>
+                  </tr>
+                }
+                <tr class="event-row" [class.selected]="selected?.id === event.id" (click)="select(event)">
+                  <td>
+                    <button
+                      mat-button
+                      class="trail-button"
+                      [id]="'audit-trail-' + event.id"
+                      [attr.aria-pressed]="selected?.id === event.id"
+                      (click)="select(event); $event.stopPropagation()"
+                    >
+                      {{ event.id }}
+                    </button>
+                  </td>
+                  <td>
+                    <span class="badge" [attr.data-tone]="tone(event.actionName)">{{
+                      label(event.actionName, 'actions')
+                    }}</span>
+                  </td>
+                  <td>
+                    <strong>{{ label(event.entityName, 'entities') }}</strong
+                    ><small>{{ 'auditRedesign.resourceNumber' | translate: { id: event.resourceId || '—' } }}</small>
+                  </td>
+                  <td>
+                    {{
+                      event.officeName || ('auditRedesign.resourceNumber' | translate: { id: event.resourceId || '—' })
+                    }}
+                  </td>
+                  <td>
+                    <div class="maker">
+                      <span class="avatar" aria-hidden="true">{{ event.maker.slice(0, 2).toLocaleUpperCase() }}</span>
+                      <div>
+                        <strong>{{ event.maker || ('auditRedesign.notRecorded' | translate) }}</strong
+                        ><small>{{ date(event.timestamp, true) }}</small>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="badge status-badge" [attr.data-tone]="tone(event.processingResult)">{{
+                      label(event.processingResult, 'statuses')
+                    }}</span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (!loading && !error && !rows.length) {
+          <p class="empty-state" role="status">
+            {{ (history ? 'auditRedesign.noHistoryPage' : 'auditRedesign.empty') | translate }}
+          </p>
+        }
+        @if (!exact) {
+          <mat-paginator
+            [length]="total"
+            [pageIndex]="pageIndex"
+            [pageSize]="pageSize"
+            [pageSizeOptions]="[25, 50, 100]"
+            (page)="page($event)"
+            [attr.aria-label]="'auditRedesign.pagination' | translate"
+          />
+        }
+      </mat-card>
+      @if (selected) {
+        <mat-card class="detail-card" [attr.aria-label]="'auditRedesign.eventDetails' | translate">
+          <div class="detail-top">
+            <span class="badge" [attr.data-tone]="tone(selected.actionName)">{{
+              label(selected.actionName, 'actions')
+            }}</span
+            ><span>{{ label(selected.entityName, 'entities') }}</span
+            ><span class="trail-id">#{{ selected.id }}</span
+            ><button mat-icon-button (click)="closeDetail()" [attr.aria-label]="'auditRedesign.close' | translate">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+          @if (detailLoading) {
+            <mat-progress-bar mode="indeterminate" />
+            <p role="status">{{ 'auditRedesign.loading' | translate }}</p>
+          }
+          @if (detailError) {
+            <p role="alert">{{ 'auditRedesign.detailError' | translate }}</p>
+            <button mat-button (click)="select(selected)">{{ 'auditRedesign.retry' | translate }}</button>
+          }
+          @if (detail; as event) {
+            <h2>{{ label(event.entityName, 'entities') }}</h2>
+            <p class="detail-subtitle">
+              {{ 'auditRedesign.resourceNumber' | translate: { id: event.resourceId || '—' } }}
+            </p>
+            @if (resourceLink(); as link) {
+              <a mat-button [routerLink]="link">{{ 'auditRedesign.openOffice' | translate }}</a>
+            }
+            <ol class="processing-timeline">
+              <li>
+                <mat-icon>person</mat-icon>
+                <div>
+                  <strong
+                    >{{ 'auditRedesign.madeBy' | translate }}
+                    {{ event.maker || ('auditRedesign.notRecorded' | translate) }}</strong
+                  ><small>{{ timestamp(event.timestamp) }}</small>
+                </div>
+              </li>
+              <li>
+                <mat-icon>{{ event.checker ? 'fact_check' : 'help_outline' }}</mat-icon>
+                <div>
+                  <strong>{{ 'auditRedesign.' + checkerState(event) | translate }} {{ event.checker }}</strong>
+                  @if (event.checker) {
+                    <small>{{ timestamp(event.checkedTimestamp) }}</small>
+                  } @else {
+                    <small>{{ 'auditRedesign.checkerNotice' | translate }}</small>
+                  }
+                </div>
+              </li>
+              <li>
+                <mat-icon>{{ tone(event.processingResult) === 'success' ? 'check_circle' : 'info' }}</mat-icon>
+                <div>
+                  <strong>{{ label(event.processingResult, 'statuses') }}</strong>
+                </div>
+              </li>
+            </ol>
+            <h3>{{ 'auditRedesign.submittedChanges' | translate }}</h3>
+            <p class="comparison-notice">{{ 'auditRedesign.previousUnavailable' | translate }}</p>
+            <dl class="submitted-fields">
+              @for (field of command?.fields; track field.key) {
+                <div>
+                  <dt>{{ label(field.key, 'fields') }}</dt>
+                  <dd>
+                    <pre>{{ field.value }}</pre>
+                  </dd>
+                </div>
+              }
+            </dl>
+            @if (!command?.fields?.length) {
+              <p>{{ 'auditRedesign.noSafeFields' | translate }}</p>
+            }
+            <button
+              mat-button
+              [attr.aria-expanded]="jsonOpen"
+              aria-controls="audit-request-json"
+              (click)="jsonOpen = !jsonOpen"
+            >
+              <mat-icon>code</mat-icon>{{ 'auditRedesign.viewJson' | translate }}
+            </button>
+            @if (jsonOpen) {
+              <pre id="audit-request-json" class="request-json">{{
+                command?.valid ? command.json : ('auditRedesign.invalidJson' | translate)
+              }}</pre>
+            }
+            <h3>{{ 'auditRedesign.requestDetails' | translate }}</h3>
+            <dl class="request-details">
+              <div>
+                <dt>{{ 'auditRedesign.clientIp' | translate }}</dt>
+                <dd [class.missing-ip]="!event.ip">
+                  @if (!event.ip) {
+                    <mat-icon>warning_amber</mat-icon>
+                  }
+                  {{ event.ip || ('auditRedesign.notRecorded' | translate) }}
+                </dd>
+              </div>
+              <div>
+                <dt>{{ 'auditRedesign.office' | translate }}</dt>
+                <dd>{{ event.officeName || ('auditRedesign.notRecorded' | translate) }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'auditRedesign.status' | translate }}</dt>
+                <dd>{{ label(event.processingResult, 'statuses') }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'auditRedesign.resourceId' | translate }}</dt>
+                <dd>{{ event.resourceId || ('auditRedesign.notRecorded' | translate) }}</dd>
+              </div>
+            </dl>
+            <div class="detail-actions">
+              <button mat-stroked-button (click)="copy()">
+                <mat-icon>content_copy</mat-icon>{{ 'auditRedesign.copy' | translate }}</button
+              ><button
+                mat-stroked-button
+                [disabled]="!!history || !event.resourceId || !event.entityName"
+                (click)="resourceHistory()"
+              >
+                <mat-icon>history</mat-icon>{{ 'auditRedesign.history' | translate: { id: event.resourceId } }}</button
+              ><a mat-button [routerLink]="[event.id]">{{ 'auditRedesign.standalone' | translate }}</a>
+            </div>
+          }
+        </mat-card>
+      }
+    </div>
+  }
+</section>

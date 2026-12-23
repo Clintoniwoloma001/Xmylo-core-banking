@@ -1,0 +1,134 @@
+@if (error()) {
+  <p class="msg bad" role="alert">{{ error() }}</p>
+}
+@if (done()) {
+  <p class="msg good" role="status">{{ done() }}</p>
+}
+@if (decision(); as d) {
+  <h2>
+    Credit decision <span class="pill" [ngClass]="tone(d.status)">{{ word(d.status) }}</span>
+  </h2>
+  <p class="small">Checked {{ time(d.createdAt) }} by {{ d.actor }}. Credit policy {{ d.policy }}.</p>
+  <div class="tiles">
+    <div class="tile">
+      <strong>{{ d.score }} / 100</strong>score, grade {{ d.grade }}
+    </div>
+    <div class="tile">
+      <strong>{{ d.debtToIncome === null ? 'Unknown' : d.debtToIncome + '%' }}</strong
+      >of income goes to debt, this loan included
+    </div>
+    <div class="tile">
+      <strong>{{ naira(d.monthlyIncome) }}</strong
+      >monthly income
+    </div>
+    <div class="tile">
+      <strong>{{ naira(d.instalment) }}</strong
+      >monthly repayment on this loan
+    </div>
+  </div>
+  @if (d.reasons.length) {
+    <h2>Reasons</h2>
+    <ul>
+      @for (r of d.reasons; track r.code) {
+        <li>{{ r.message }}</li>
+      }
+    </ul>
+  }
+  <h2>Scorecard</h2>
+  <table>
+    @for (p of d.scorecard; track p.label) {
+      <tr>
+        <td>{{ p.label }}</td>
+        <td class="num">{{ p.points }} of {{ p.max }}</td>
+      </tr>
+    }
+  </table>
+  <h2>Credit bureau</h2>
+  @if (!d.report) {
+    <p class="msg">No bureau record was available when this was checked.</p>
+  } @else if (d.report.noHistory) {
+    <p>{{ d.report.provider }}: no borrowing history found.</p>
+  } @else {
+    <p>
+      {{ d.report.provider }} ({{ d.report.bureaus.join(', ') }}). {{ d.report.activeLoans }} active loan(s),
+      {{ naira(d.report.outstanding) }} outstanding, {{ naira(d.report.overdue) }} overdue, longest arrears
+      {{ d.report.maxDaysInArrears }} days.
+    </p>
+    <div class="scroll">
+      <table>
+        <tr>
+          <th>Lender</th>
+          <th>Bureau</th>
+          <th class="num">Amount</th>
+          <th class="num">Outstanding</th>
+          <th class="num">Overdue</th>
+          <th>Status</th>
+          <th>Performance</th>
+        </tr>
+        @for (f of d.report.facilities; track $index) {
+          <tr>
+            <td>{{ f.lender }}</td>
+            <td>{{ f.bureau }}</td>
+            <td class="num">{{ naira(f.amount) }}</td>
+            <td class="num">{{ naira(f.outstanding) }}</td>
+            <td class="num">{{ naira(f.overdue) }}</td>
+            <td>{{ f.status }}</td>
+            <td>{{ f.performance }}</td>
+          </tr>
+        }
+      </table>
+    </div>
+  }
+  @if (d.override; as o) {
+    <p class="msg">
+      Changed from "{{ word(o.from) }}" to "{{ word(o.to) }}" by {{ o.by }}, {{ at(o.at) }}: {{ o.reason }}
+    </p>
+  }
+  @if (access()?.creditOverride) {
+    <div class="card">
+      <h2>Override this decision</h2>
+      <p class="small">
+        Someone other than the person who ran the check, within their approval limit. It is kept in the audit log.
+      </p>
+      <mat-form-field class="wide"
+        ><mat-label>Reason (at least 15 characters)</mat-label
+        ><textarea matInput rows="2" [(ngModel)]="reason"></textarea>
+      </mat-form-field>
+      <div class="row">
+        <button
+          mat-raised-button
+          color="primary"
+          (click)="override('approve')"
+          [disabled]="busy() || reason.trim().length < 15 || d.status === 'approve'"
+        >
+          Approve anyway
+        </button>
+        <button
+          mat-raised-button
+          (click)="override('decline')"
+          [disabled]="busy() || reason.trim().length < 15 || d.status === 'decline'"
+        >
+          Decline
+        </button>
+      </div>
+    </div>
+  }
+} @else if (loaded()) {
+  <p>
+    {{ access()?.credit ? 'No credit check has been run for this loan yet.' : 'Your role does not include loans.' }}
+  </p>
+}
+@if (access()?.creditCheck) {
+  <div class="card">
+    <h2>{{ decision() ? 'Run the check again' : 'Run a credit check' }}</h2>
+    <div class="row">
+      <mat-form-field
+        ><mat-label>Customer's monthly income (₦)</mat-label><input matInput inputmode="decimal" [(ngModel)]="income"
+      /></mat-form-field>
+      <mat-checkbox [(ngModel)]="consent">The customer has agreed in writing to a credit bureau check</mat-checkbox>
+      <button mat-raised-button color="primary" (click)="check()" [disabled]="busy() || !consent || !income">
+        {{ busy() ? 'Checking…' : 'Check credit' }}
+      </button>
+    </div>
+  </div>
+}

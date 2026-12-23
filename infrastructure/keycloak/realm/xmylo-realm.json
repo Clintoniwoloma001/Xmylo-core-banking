@@ -1,0 +1,613 @@
+{
+  "realm": "xmylo",
+  "displayName": "Xmylo",
+  "enabled": true,
+  "sslRequired": "external",
+  "loginTheme": "xmylo",
+  "emailTheme": "keycloak",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "rememberMe": false,
+  "loginWithEmailAllowed": false,
+  "duplicateEmailsAllowed": true,
+  "editUsernameAllowed": false,
+  "verifyEmail": false,
+  "internationalizationEnabled": false,
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "failureFactor": 5,
+  "waitIncrementSeconds": 60,
+  "maxFailureWaitSeconds": 900,
+  "maxDeltaTimeSeconds": 43200,
+  "quickLoginCheckMilliSeconds": 1000,
+  "minimumQuickLoginWaitSeconds": 60,
+  "passwordPolicy": "length(12) and maxLength(64) and upperCase(1) and lowerCase(1) and digits(1) and specialChars(1) and notUsername and notEmail and passwordHistory(3)",
+  "otpPolicyType": "totp",
+  "otpPolicyAlgorithm": "HmacSHA1",
+  "otpPolicyDigits": 6,
+  "otpPolicyPeriod": 30,
+  "otpPolicyLookAheadWindow": 1,
+  "otpPolicyCodeReusable": false,
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "offlineSessionIdleTimeout": 2592000,
+  "revokeRefreshToken": true,
+  "refreshTokenMaxReuse": 0,
+  "eventsEnabled": true,
+  "eventsExpiration": 31536000,
+  "adminEventsEnabled": true,
+  "adminEventsDetailsEnabled": true,
+  "smtpServer": {
+    "host": "${XMYLO_KC_SMTP_HOST}",
+    "port": "${XMYLO_KC_SMTP_PORT}",
+    "from": "${XMYLO_KC_SMTP_FROM}",
+    "fromDisplayName": "Xmylo",
+    "auth": "${XMYLO_KC_SMTP_AUTH}",
+    "ssl": "false",
+    "starttls": "${XMYLO_KC_SMTP_STARTTLS}",
+    "user": "${XMYLO_KC_SMTP_USER}",
+    "password": "${XMYLO_KC_SMTP_PASSWORD}"
+  },
+  "roles": {
+    "realm": [
+      {
+        "name": "staff",
+        "description": "Bank staff: may sign in to the staff console"
+      },
+      {
+        "name": "customer",
+        "description": "Internet banking customer"
+      }
+    ]
+  },
+  "browserFlow": "xmylo browser",
+  "authenticatorConfig": [
+    {
+      "alias": "xmylo password amr",
+      "config": {
+        "default.reference.value": "pwd"
+      }
+    },
+    {
+      "alias": "xmylo otp amr",
+      "config": {
+        "default.reference.value": "otp"
+      }
+    },
+    {
+      "alias": "xmylo customer password amr",
+      "config": {
+        "default.reference.value": "pwd"
+      }
+    },
+    {
+      "alias": "xmylo customer otp amr",
+      "config": {
+        "default.reference.value": "otp"
+      }
+    },
+    {
+      "alias": "xmylo staff password amr",
+      "config": {
+        "default.reference.value": "pwd"
+      }
+    },
+    {
+      "alias": "xmylo staff otp amr",
+      "config": {
+        "default.reference.value": "otp"
+      }
+    },
+    {
+      "alias": "not a customer",
+      "config": {
+        "condUserRole": "customer",
+        "negate": "true"
+      }
+    },
+    {
+      "alias": "customers only message",
+      "config": {
+        "denyErrorMessage": "xmyloCustomersOnly"
+      }
+    },
+    {
+      "alias": "not staff",
+      "config": {
+        "condUserRole": "staff",
+        "negate": "true"
+      }
+    },
+    {
+      "alias": "staff only message",
+      "config": {
+        "denyErrorMessage": "xmyloStaffOnly"
+      }
+    }
+  ],
+  "authenticationFlows": [
+    {
+      "id": "5b0d7a52-6f1e-4a0e-9c51-1f3a0e7d0001",
+      "alias": "xmylo browser",
+      "description": "Every sign-in needs the password and a code from the user's authenticator app. Users without one set it up first.",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-cookie",
+          "requirement": "ALTERNATIVE",
+          "priority": 10,
+          "authenticatorFlow": false,
+          "userSetupAllowed": false
+        },
+        {
+          "flowAlias": "xmylo browser forms",
+          "requirement": "ALTERNATIVE",
+          "priority": 20,
+          "authenticatorFlow": true,
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "id": "5b0d7a52-6f1e-4a0e-9c51-1f3a0e7d0002",
+      "alias": "xmylo browser forms",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-username-password-form",
+          "authenticatorConfig": "xmylo password amr",
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "authenticatorFlow": false,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "auth-otp-form",
+          "authenticatorConfig": "xmylo otp amr",
+          "requirement": "REQUIRED",
+          "priority": 20,
+          "authenticatorFlow": false,
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "id": "5b0d7a52-6f1e-4a0e-9c51-1f3a0e7d0011",
+      "alias": "xmylo customer browser",
+      "description": "Internet banking: password and authenticator code, customers only.",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "flowAlias": "xmylo customer sign-in",
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "authenticatorFlow": true,
+          "userSetupAllowed": false
+        },
+        {
+          "flowAlias": "xmylo customers only",
+          "requirement": "CONDITIONAL",
+          "priority": 20,
+          "authenticatorFlow": true,
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "id": "5b0d7a52-6f1e-4a0e-9c51-1f3a0e7d0012",
+      "alias": "xmylo customer sign-in",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-cookie",
+          "requirement": "ALTERNATIVE",
+          "priority": 10,
+          "authenticatorFlow": false,
+          "userSetupAllowed": false
+        },
+        {
+          "flowAlias": "xmylo customer forms",
+          "requirement": "ALTERNATIVE",
+          "priority": 20,
+          "authenticatorFlow": true,
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "id": "5b0d7a52-6f1e-4a0e-9c51-1f3a0e7d0013",
+      "alias": "xmylo customer forms",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-username-password-form",
+          "authenticatorConfig": "xmylo customer password amr",
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "authenticatorFlow": false,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "auth-otp-form",
+          "authenticatorConfig": "xmylo customer otp amr",
+          "requirement": "REQUIRED",
+          "priority": 20,
+          "authenticatorFlow": false,
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "id": "5b0d7a52-6f1e-4a0e-9c51-1f3a0e7d0014",
+      "alias": "xmylo customers only",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "conditional-user-role",
+          "authenticatorConfig": "not a customer",
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "authenticatorFlow": false,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "deny-access-authenticator",
+          "authenticatorConfig": "customers only message",
+          "requirement": "REQUIRED",
+          "priority": 20,
+          "authenticatorFlow": false,
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "id": "5b0d7a52-6f1e-4a0e-9c51-1f3a0e7d0021",
+      "alias": "xmylo staff browser",
+      "description": "Staff console: password and authenticator code, staff only.",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "flowAlias": "xmylo staff sign-in",
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "authenticatorFlow": true,
+          "userSetupAllowed": false
+        },
+        {
+          "flowAlias": "xmylo staff only",
+          "requirement": "CONDITIONAL",
+          "priority": 20,
+          "authenticatorFlow": true,
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "id": "5b0d7a52-6f1e-4a0e-9c51-1f3a0e7d0022",
+      "alias": "xmylo staff sign-in",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-cookie",
+          "requirement": "ALTERNATIVE",
+          "priority": 10,
+          "authenticatorFlow": false,
+          "userSetupAllowed": false
+        },
+        {
+          "flowAlias": "xmylo staff forms",
+          "requirement": "ALTERNATIVE",
+          "priority": 20,
+          "authenticatorFlow": true,
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "id": "5b0d7a52-6f1e-4a0e-9c51-1f3a0e7d0023",
+      "alias": "xmylo staff forms",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-username-password-form",
+          "authenticatorConfig": "xmylo staff password amr",
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "authenticatorFlow": false,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "auth-otp-form",
+          "authenticatorConfig": "xmylo staff otp amr",
+          "requirement": "REQUIRED",
+          "priority": 20,
+          "authenticatorFlow": false,
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "id": "5b0d7a52-6f1e-4a0e-9c51-1f3a0e7d0024",
+      "alias": "xmylo staff only",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "conditional-user-role",
+          "authenticatorConfig": "not staff",
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "authenticatorFlow": false,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "deny-access-authenticator",
+          "authenticatorConfig": "staff only message",
+          "requirement": "REQUIRED",
+          "priority": 20,
+          "authenticatorFlow": false,
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "id": "5b0d7a52-6f1e-4a0e-9c51-1f3a0e7d0031",
+      "alias": "xmylo direct grant",
+      "description": "Password grants (not used by the Xmylo apps) also need the authenticator code.",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "direct-grant-validate-username",
+          "requirement": "REQUIRED",
+          "priority": 10,
+          "authenticatorFlow": false,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "direct-grant-validate-password",
+          "requirement": "REQUIRED",
+          "priority": 20,
+          "authenticatorFlow": false,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "direct-grant-validate-otp",
+          "requirement": "REQUIRED",
+          "priority": 30,
+          "authenticatorFlow": false,
+          "userSetupAllowed": false
+        }
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "xmylo-internet-banking",
+      "name": "Xmylo internet banking",
+      "description": "Customer internet banking. Confidential: the app's server holds the tokens; the browser never sees them.",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${XMYLO_IB_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": false,
+      "consentRequired": false,
+      "fullScopeAllowed": false,
+      "rootUrl": "${XMYLO_IB_URL:http://localhost:4200}",
+      "baseUrl": "/",
+      "redirectUris": [
+        "${XMYLO_IB_URL:http://localhost:4200}/api/auth/callback",
+        "http://localhost:5173/api/auth/callback"
+      ],
+      "webOrigins": [],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${XMYLO_IB_URL:http://localhost:4200}/login##http://localhost:5173/login",
+        "client.session.idle.timeout": "900",
+        "client.session.max.lifespan": "28800",
+        "use.refresh.tokens": "true",
+        "login_theme": "xmylo"
+      },
+      "authenticationFlowBindingOverrides": {
+        "browser": "5b0d7a52-6f1e-4a0e-9c51-1f3a0e7d0011"
+      },
+      "defaultClientScopes": [
+        "basic",
+        "acr",
+        "profile",
+        "email"
+      ],
+      "optionalClientScopes": [],
+      "protocolMappers": [
+        {
+          "name": "fineract audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "fineract",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "authentication methods",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-amr-mapper",
+          "config": {
+            "access.token.claim": "true",
+            "id.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "xmylo-staff-console",
+      "name": "Xmylo staff console",
+      "description": "Staff and back-office console (browser app, PKCE).",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": false,
+      "consentRequired": false,
+      "fullScopeAllowed": false,
+      "rootUrl": "${XMYLO_STAFF_URL:http://localhost:4201}",
+      "baseUrl": "/",
+      "redirectUris": [
+        "${XMYLO_STAFF_URL:http://localhost:4201}/callback"
+      ],
+      "webOrigins": [
+        "${XMYLO_STAFF_URL:http://localhost:4201}"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${XMYLO_STAFF_URL:http://localhost:4201}/*",
+        "use.refresh.tokens": "true",
+        "login_theme": "xmylo-staff"
+      },
+      "authenticationFlowBindingOverrides": {
+        "browser": "5b0d7a52-6f1e-4a0e-9c51-1f3a0e7d0021"
+      },
+      "defaultClientScopes": [
+        "basic",
+        "acr",
+        "profile",
+        "email"
+      ],
+      "optionalClientScopes": [],
+      "protocolMappers": [
+        {
+          "name": "fineract audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "fineract",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "authentication methods",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-amr-mapper",
+          "config": {
+            "access.token.claim": "true",
+            "id.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "staff role",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "realm_access.roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "xmylo-ops",
+      "name": "Xmylo operations scripts",
+      "description": "Machine login for ./scripts/xmylo.sh seed. Acts in Fineract as the xmylo-ops super user. Client credentials only.",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${XMYLO_OPS_CLIENT_SECRET}",
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "consentRequired": false,
+      "fullScopeAllowed": false,
+      "attributes": {
+        "access.token.lifespan": "600"
+      },
+      "defaultClientScopes": [
+        "basic"
+      ],
+      "optionalClientScopes": [],
+      "protocolMappers": [
+        {
+          "name": "fineract audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "fineract",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "admin-cli",
+      "name": "${client_admin-cli}",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false,
+      "protocol": "openid-connect"
+    }
+  ],
+  "directGrantFlow": "xmylo direct grant",
+  "users": [
+    {
+      "id": "xmylo-ops",
+      "username": "service-account-xmylo-ops",
+      "enabled": true,
+      "serviceAccountClientId": "xmylo-ops"
+    }
+  ],
+  "scopeMappings": [
+    {
+      "client": "xmylo-staff-console",
+      "roles": [
+        "staff"
+      ]
+    }
+  ]
+}

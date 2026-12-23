@@ -1,0 +1,12 @@
+{
+  "name": "xmylo-compliance",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Xmylo compliance service: Prembly AML / PEP screening, BVN and NIN checks, KYC tiers and transfer limits",
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node server/index.mjs",
+    "test": "node --test server/*.test.mjs"
+  }
+}

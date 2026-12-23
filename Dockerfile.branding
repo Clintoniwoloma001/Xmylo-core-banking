@@ -1,0 +1,27 @@
+FROM openmf/web-app:master
+
+# Apply Xmylo branding by modifying the index.html head and title
+# The Vite React app uses index.html as the HTML template
+
+# Set environment variables for Xmylo Nigerian MFB configuration
+ENV FINERACT_API_URL=https://localhost:8443
+ENV FINERACT_API_URLS=https://localhost:8443
+ENV FINERACT_API_PROVIDER=/fineract-provider/api
+ENV FINERACT_API_VERSION=/v1
+ENV FINERACT_PLATFORM_TENANT_IDENTIFIER=default
+ENV MIFOS_DEFAULT_LANGUAGE=en-US
+ENV MIFOS_SUPPORTED_LANGUAGES=en-US
+ENV MIFOS_PRELOAD_CLIENTS=true
+ENV MIFOS_DEFAULT_CHAR_DELIMITER=,
+ENV MIFOS_OAUTH_SERVER_ENABLED=false
+ENV NGN_CURRENCY=true
+ENV TIMEZONE_AFRICA_LAGOS=true
+
+# Copy custom index.html with Xmylo branding
+# This overrides the default title and adds branding meta tags
+COPY xmylo-index.html /usr/share/nginx/html/index.html
+
+# Copy custom favicon (note: the app may use its own favicon handl# Copy custom favicon (note: the app may use its own favicoil# Copy custom favicon (note: thg in the index.html instead
+
+# Add Xmylo branding meta tags via environment substitution
+# The app's HTML title and heading will reflect Xmylo branding

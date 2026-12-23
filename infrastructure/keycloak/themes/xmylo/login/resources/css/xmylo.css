@@ -1,0 +1,140 @@
+/* Xmylo look for Keycloak's sign-in pages (keycloak.v2, PatternFly 5), matching internet banking. */
+
+@font-face {
+  font-family: 'Reddit Sans Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url('../fonts/reddit-sans-latin-wght-normal.woff2') format('woff2-variations');
+}
+
+@font-face {
+  font-family: 'Bricolage Grotesque Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('../fonts/bricolage-grotesque-latin-wght-normal.woff2') format('woff2-variations');
+}
+
+:root {
+  --xmylo-ink: #1a1a2e;
+  --xmylo-indigo: #2e3c9e;
+  --xmylo-indigo-strong: #243085;
+  --xmylo-indigo-light: #93a0f0;
+  --xmylo-brass: #e0a23a;
+  --xmylo-page: #f4f5fa;
+  --xmylo-line: #e2e4ee;
+  --xmylo-text-2: #4f5370;
+
+  --pf-v5-global--FontFamily--text: 'Reddit Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --pf-v5-global--FontFamily--heading: 'Bricolage Grotesque Variable', 'Reddit Sans Variable', system-ui, sans-serif;
+  --pf-v5-global--FontFamily--redhat-updatedfont--text: var(--pf-v5-global--FontFamily--text);
+  --pf-v5-global--FontFamily--redhat-updatedfont--heading: var(--pf-v5-global--FontFamily--heading);
+  --pf-v5-global--primary-color--100: var(--xmylo-indigo);
+  --pf-v5-global--primary-color--200: var(--xmylo-indigo-strong);
+  --pf-v5-global--link--Color: var(--xmylo-indigo);
+  --pf-v5-global--link--Color--hover: var(--xmylo-indigo-strong);
+  --pf-v5-global--active-color--100: var(--xmylo-indigo);
+  --keycloak-card-top-color: var(--xmylo-brass);
+}
+
+/* Ink page with the brand's interlocking rings, as on the internet banking sign-in page. */
+.login-pf body {
+  background: var(--xmylo-ink);
+  font-family: var(--pf-v5-global--FontFamily--text);
+}
+
+.login-pf body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 100% 100%, transparent 57%, rgb(224 162 58 / 30%) 58%, rgb(224 162 58 / 30%) 68%, transparent 69%) 0 0 / 150px 150px,
+    radial-gradient(circle at 0 0, transparent 57%, rgb(147 160 240 / 18%) 58%, rgb(147 160 240 / 18%) 68%, transparent 69%) 75px 75px / 150px 150px;
+  -webkit-mask-image: radial-gradient(ellipse at 85% 10%, #000 10%, transparent 65%);
+  mask-image: radial-gradient(ellipse at 85% 10%, #000 10%, transparent 65%);
+}
+
+.pf-v5-c-login {
+  position: relative;
+}
+
+.pf-v5-c-login__container {
+  grid-template-columns: minmax(0, 30rem);
+}
+
+/* Wordmark: the Xmylo mark and name. */
+#kc-header-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  color: #fff;
+  font-family: var(--pf-v5-global--FontFamily--heading);
+  font-size: 1.75rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+#kc-header-wrapper::before {
+  content: '';
+  width: 36px;
+  height: 36px;
+  flex: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23fff'/%3E%3Cpath d='M30 30C30 19.5 22.5 12 12 12C12 22.5 19.5 30 30 30Z' fill='%231a1a2e'/%3E%3Cpath d='M34 34C34 44.5 41.5 52 52 52C52 41.5 44.5 34 34 34Z' fill='%231a1a2e'/%3E%3Cpath d='M30 34C19.5 34 12 41.5 12 52C22.5 52 30 44.5 30 34Z' fill='%231a1a2e'/%3E%3Cpath d='M34 30C44.5 30 52 22.5 52 12C41.5 12 34 19.5 34 30Z' fill='%23e0a23a'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+/* The card. */
+.pf-v5-c-login__main {
+  overflow: hidden;
+  border-radius: 20px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 12%), 0 18px 48px rgb(0 0 0 / 28%);
+}
+
+.pf-v5-c-login__main-header {
+  border-top: 4px solid var(--xmylo-brass);
+}
+
+.pf-v5-c-title,
+#kc-page-title {
+  font-family: var(--pf-v5-global--FontFamily--heading);
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.pf-v5-c-form__label-text {
+  font-weight: 600;
+}
+
+.pf-v5-c-button.pf-m-primary {
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.pf-v5-c-button.pf-m-primary:focus-visible {
+  outline: 3px solid rgb(46 60 158 / 35%);
+  outline-offset: 2px;
+}
+
+/* One-time code boxes read as codes. */
+#otp,
+#totp {
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.3em;
+}
+
+/* Authenticator set-up: keep the QR code on white with room to scan. */
+#kc-totp-secret-qr-code {
+  padding: 0.5rem;
+  border: 1px solid var(--xmylo-line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.pf-v5-c-login__main-footer-band {
+  color: var(--xmylo-text-2);
+}
+

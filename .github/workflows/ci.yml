@@ -1,0 +1,38 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  services:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node --test apps/compliance/server/*.test.mjs apps/hub/server/*.test.mjs apps/hub/server/payments/*.test.mjs
+  internet-banking:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: apps/customer-web } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --no-fund
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npx tsc --noEmit -p .
+      - run: node --test server/*.test.mjs
+      - run: npm run build
+  staff-console:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: third_party/mifos-web-app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm audit --omit=dev --audit-level=high
+      - run: node version.js # writes src/environments/.env.ts, which --ignore-scripts skips
+      - run: npx ng build --configuration production

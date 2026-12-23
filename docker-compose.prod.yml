@@ -1,0 +1,146 @@
+# Production settings on top of docker-compose.yml. Used by ./scripts/xmylo.sh when .env.fineract has
+# XMYLO_ENV=production. Only Caddy (ports 80 and 443) is reachable from outside; every check and payment uses a
+# live provider, and the services refuse to start without one. Steps: docs/GO-LIVE.md
+x-logs: &logs
+  driver: json-file
+  options: { max-size: "50m", max-file: "10" }
+
+services:
+  proxy:
+    image: caddy:2.10-alpine
+    depends_on: [customer, staff, keycloak]
+    environment:
+      XMYLO_IB_DOMAIN: "${XMYLO_IB_DOMAIN:?set XMYLO_IB_DOMAIN}"
+      XMYLO_STAFF_DOMAIN: "${XMYLO_STAFF_DOMAIN:?set XMYLO_STAFF_DOMAIN}"
+      XMYLO_IDENTITY_DOMAIN: "${XMYLO_IDENTITY_DOMAIN:?set XMYLO_IDENTITY_DOMAIN}"
+      XMYLO_STAFF_ALLOW: "${XMYLO_STAFF_ALLOW:-private_ranges}"
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - xmylo-caddy:/data
+    healthcheck:
+      test: ["CMD", "caddy", "validate", "--config", "/etc/caddy/Caddyfile"]
+      interval: 60s
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    read_only: true
+    tmpfs: [/tmp, /config]
+    pids_limit: 256
+    networks: [edge]
+    restart: unless-stopped
+    logging: *logs
+
+  db:
+    networks: !override [data]
+    ports: !reset []
+    logging: *logs
+
+  # The test mailbox is not part of production.
+  mailbox:
+    profiles: [never]
+
+  keycloak:
+    networks: !override [edge, core, data]
+    depends_on: !override
+      identity-db: { condition: service_completed_successfully }
+    ports: !reset []
+    environment:
+      KC_HOSTNAME: "https://${XMYLO_IDENTITY_DOMAIN}"
+      KC_PROXY_HEADERS: xforwarded
+      JAVA_OPTS_KC_HEAP: "-Xms512m -Xmx${XMYLO_KEYCLOAK_HEAP:-1g}"
+      XMYLO_IB_URL: "https://${XMYLO_IB_DOMAIN}"
+      XMYLO_STAFF_URL: "https://${XMYLO_STAFF_DOMAIN}"
+      XMYLO_KC_SMTP_HOST: "${XMYLO_SMTP_HOST:-smtp-relay.brevo.com}"
+      XMYLO_KC_SMTP_PORT: "${XMYLO_SMTP_PORT:-587}"
+      XMYLO_KC_SMTP_FROM: "${XMYLO_MAIL_FROM:?set XMYLO_MAIL_FROM}"
+      XMYLO_KC_SMTP_AUTH: "true"
+      XMYLO_KC_SMTP_STARTTLS: "true"
+      XMYLO_KC_SMTP_USER: "${XMYLO_SMTP_USER:?set XMYLO_SMTP_USER}"
+      XMYLO_KC_SMTP_PASSWORD: "${XMYLO_SMTP_PASSWORD:?set XMYLO_SMTP_PASSWORD}"
+    logging: *logs
+
+  fineract:
+    networks: !override [core, data]
+    ports: !reset []
+    environment:
+      SPRING_PROFILES_ACTIVE: ""
+      FINERACT_DEFAULT_MASTER_PASSWORD: "${FINERACT_MASTER_PASSWORD:?set FINERACT_MASTER_PASSWORD before the first start}"
+      FINERACT_INSECURE_HTTP_CLIENT: "false"
+      FINERACT_DEFAULT_TENANTDB_DESCRIPTION: "${XMYLO_BANK_NAME:?set XMYLO_BANK_NAME}"
+      FINERACT_SERVER_OAUTH_RESOURCE_URL: "https://${XMYLO_IDENTITY_DOMAIN}/realms/xmylo"
+      JAVA_TOOL_OPTIONS: "-Xms1g -Xmx${XMYLO_FINERACT_HEAP:-3g} -XX:+UseG1GC -XX:+ExitOnOutOfMemoryError"
+    logging: *logs
+
+  compliance:
+    networks: !override [core]
+    environment:
+      XMYLO_REQUIRE_LIVE_PROVIDERS: "true"
+      XMYLO_WATCHLIST_SOURCES: "${XMYLO_WATCHLIST_SOURCES:-un,ofac}"
+      XMYLO_SCREENING_MODE: "${XMYLO_SCREENING_MODE:-both}"
+      XMYLO_NEW_ACTIVATION_HOURS: "${XMYLO_NEW_ACTIVATION_HOURS:-24}"
+    logging: *logs
+
+  hub:
+    networks: !override [edge, core]
+    depends_on: !override
+      compliance: { condition: service_healthy }
+    environment:
+      XMYLO_REQUIRE_LIVE_PROVIDERS: "true"
+      XMYLO_OIDC_ISSUER: "https://${XMYLO_IDENTITY_DOMAIN}/realms/xmylo"
+      XMYLO_PUBLIC_URL: "https://${XMYLO_IB_DOMAIN}"
+      XMYLO_BANK_CODE: "${XMYLO_BANK_CODE:?set XMYLO_BANK_CODE}"
+      XMYLO_OFFICE_EXTERNAL_ID: "${XMYLO_OFFICE_EXTERNAL_ID:?set XMYLO_OFFICE_EXTERNAL_ID}"
+      XMYLO_TRANSFER_RAILS: "${XMYLO_TRANSFER_RAILS:?set XMYLO_TRANSFER_RAILS}"
+      XMYLO_BILLS_PROVIDER: "${XMYLO_BILLS_PROVIDER:?set XMYLO_BILLS_PROVIDER}"
+      XMYLO_REPORT_EMAIL_DOMAINS: "${XMYLO_REPORT_EMAIL_DOMAINS:?set XMYLO_REPORT_EMAIL_DOMAINS to the bank's own email domains}"
+      XMYLO_SMS_PROVIDER: "${XMYLO_SMS_PROVIDER:-termii}"
+      XMYLO_SMTP_HOST: "${XMYLO_SMTP_HOST:-smtp-relay.brevo.com}"
+      XMYLO_SMTP_PORT: "${XMYLO_SMTP_PORT:-587}"
+      XMYLO_SMTP_SECURITY: starttls
+      XMYLO_SMTP_USER: "${XMYLO_SMTP_USER}"
+      XMYLO_SMTP_PASSWORD: "${XMYLO_SMTP_PASSWORD}"
+      XMYLO_MAIL_FROM: "${XMYLO_BANK_NAME} <${XMYLO_MAIL_FROM}>"
+    logging: *logs
+
+  customer:
+    networks: !override [edge, core]
+    depends_on: !override
+      hub: { condition: service_healthy }
+      keycloak: { condition: service_healthy }
+      fineract: { condition: service_healthy }
+    ports: !reset []
+    environment:
+      XMYLO_SECURE_COOKIE: "true"
+      XMYLO_TRUST_PROXY: "true"
+      XMYLO_PUBLIC_URL: "https://${XMYLO_IB_DOMAIN}"
+      XMYLO_OIDC_ISSUER: "https://${XMYLO_IDENTITY_DOMAIN}/realms/xmylo"
+      XMYLO_SMTP_HOST: "${XMYLO_SMTP_HOST:-smtp-relay.brevo.com}"
+      XMYLO_SMTP_PORT: "${XMYLO_SMTP_PORT:-587}"
+      XMYLO_SMTP_SECURITY: starttls
+      XMYLO_SMTP_USER: "${XMYLO_SMTP_USER}"
+      XMYLO_SMTP_PASSWORD: "${XMYLO_SMTP_PASSWORD}"
+      XMYLO_MAIL_FROM: "${XMYLO_BANK_NAME} <${XMYLO_MAIL_FROM}>"
+    logging: *logs
+
+  staff:
+    networks: !override [edge, core]
+    ports: !reset []
+    environment:
+      FINERACT_PLUGIN_OIDC_BASE_URL: "https://${XMYLO_IDENTITY_DOMAIN}/realms/xmylo"
+      FINERACT_PLUGIN_OIDC_FRONTEND_URL: "https://${XMYLO_STAFF_DOMAIN}"
+    logging: *logs
+
+  identity-db:
+    networks: !override [data]
+
+# The proxy can reach the web apps, sign-in and the hub's webhook address, but not core banking, the compliance
+# service or the database. The database can be reached only by core banking and sign-in, and has no internet access.
+networks:
+  edge:
+  core:
+  data:
+    internal: true
+
+volumes:
+  xmylo-caddy:
