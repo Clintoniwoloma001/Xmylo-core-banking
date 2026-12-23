@@ -23,7 +23,9 @@ cp .env.example .env.fineract      # then set FINERACT_DB_PASSWORD and FINERACT_
 
 The first `up` takes a while: the staff console builds on your machine (Node.js 20.19 or newer, about a minute) and the customer image builds in Docker. After that, `up` starts in under a minute once Fineract is healthy.
 
-Other commands: `./scripts/xmylo.sh status`, `logs [db|fineract|staff|customer]`, `build [staff|customer|all]`, `down`.
+Other commands: `./scripts/xmylo.sh status`, `logs [db|fineract|keycloak|staff|customer|compliance|hub]`, `build [staff|customer|compliance|hub|all]`, `reports`, `backup`, `backup-check`, `security-check`, `preflight`, `down`.
+
+Going live: [docs/GO-LIVE.md](docs/GO-LIVE.md). What the RFP asks for and what is built: [docs/RFP-COMPLIANCE.md](docs/RFP-COMPLIANCE.md).
 
 Never run `docker compose down -v`. It deletes the bank database. The script never does.
 

@@ -9,12 +9,17 @@ import { IdentityUnavailable, SessionEnded, randomToken } from './oidc.mjs';
 import { PIN, pinProblem } from './security-store.mjs';
 import { ALGORITHMS, WebAuthnError, b64urlOf, verifyAssertion, verifyRegistration } from './webauthn.mjs';
 import { isEmail } from './mail.mjs';
+import { ServiceError } from './services.mjs';
+import { registerChannels } from './channels.mjs';
+import { ClientError } from './errors.mjs';
+import { createLimiter } from './limits.mjs';
 
 export const COOKIE = 'xmylo_sid';
 const LOGIN_COOKIE = 'xmylo_login';
 const DATE_FORMAT = 'dd MMMM yyyy';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const AMOUNT = /^\d{1,12}(\.\d{1,2})?$/;
+const KINDS = ['own', 'beneficiary', 'external', 'bill', 'instruction', 'approve'];
 
 export const LIMITS = {
   loginMs: 10 * 60_000, // to finish the Keycloak sign-in page
@@ -35,13 +40,6 @@ class Redirect {
   }
 }
 
-class ClientError extends Error {
-  constructor(status, message, extra = {}) {
-    super(message);
-    this.status = status;
-    this.extra = extra;
-  }
-}
 const invalid = (message, field) => new ClientError(400, message, field ? { field } : {});
 
 // ---------------------------------------------------------------- helpers
@@ -186,8 +184,12 @@ function friendly(body, fallback) {
  */
 export function createApi(deps) {
   const { fineract, oidc, sessions, store, mailer, secureCookie, trustProxy, idleMs, absoluteMs } = deps;
+  // The integration hub and compliance service; absent in tests and when a bank runs without them.
+  const hub = deps.hub ?? null;
+  const compliance = deps.compliance ?? null;
   const log = deps.log ?? ((line) => console.log(line));
   const now = deps.now ?? (() => new Date());
+  const limiter = createLimiter({ limits: deps.limits, log });
   const publicUrl = new URL(deps.publicUrl);
   const redirectUri = new URL('/api/auth/callback', publicUrl).toString();
   const webauthn = { rpId: publicUrl.hostname, origins: [publicUrl.origin] };
@@ -201,12 +203,12 @@ export function createApi(deps) {
   sweeper.unref();
 
   const routes = [];
-  const route = (method, pattern, handler, { auth = true } = {}) => {
+  const route = (method, pattern, handler, { auth = true, maxBody = 16 * 1024 } = {}) => {
     const keys = [];
     const regex = new RegExp(
       '^' + pattern.replace(/:([a-z]+)/g, (_, key) => (keys.push(key), '([^/]+)')) + '$'
     );
-    routes.push({ method, regex, keys, handler, auth });
+    routes.push({ method, regex, keys, handler, auth, maxBody });
   };
 
   const self = (session) => ({ token: () => accessToken(session) });
@@ -280,7 +282,7 @@ export function createApi(deps) {
           state,
           nonce: login.nonce,
           verifier: login.verifier,
-          loginHint: session?.username,
+          loginHint: session?.loginName ?? session?.username,
           action: PURPOSES[purpose].action
         })
       );
@@ -362,6 +364,8 @@ export function createApi(deps) {
       if (old) endSession(old);
       const session = sessions.create({
         username: claims.sub,
+        // What the customer types to sign in. Online sign-ups have a generated subject, so this differs.
+        loginName: typeof claims.preferred_username === 'string' ? claims.preferred_username : claims.sub,
         clientId,
         displayName: client.displayName || [claims.given_name, claims.family_name].filter(Boolean).join(' ') || claims.sub,
         email: isEmail(claims.email) ? claims.email : null,
@@ -423,7 +427,7 @@ export function createApi(deps) {
     const pin = store.pinStatus(session.username);
     return {
       stage: 'ready',
-      customer: { name: session.displayName, username: session.username },
+      customer: { name: session.displayName, username: session.username, loginName: session.loginName ?? session.username },
       security: { pinSet: pin.set, pinLocked: pin.locked, biometrics: store.passkeys(session.username).length },
       expiresAt: new Date(sessions.expiresAt(session)).toISOString()
     };
@@ -680,8 +684,10 @@ export function createApi(deps) {
     ]);
     const savingsById = new Map(all.savings.map((a) => [a.id, a]));
     const loansById = new Map(all.loans.map((a) => [a.id, a]));
+    // Joint accounts this customer owns need the other holder too: payments from them are instructions.
+    const restricted = new Set(hub ? (await hub.restricted(session.clientId).catch(() => ({ accountIds: [] }))).accountIds : []);
     const from = (own?.fromAccountOptions ?? [])
-      .filter((o) => o.accountType?.id === 2 && savingsById.get(o.accountId)?.active)
+      .filter((o) => o.accountType?.id === 2 && savingsById.get(o.accountId)?.active && !restricted.has(o.accountId))
       .map((o) => ({ option: o, account: savingsById.get(o.accountId) }));
     const ownTargets = (own?.toAccountOptions ?? [])
       .map((o) => {
@@ -716,9 +722,30 @@ export function createApi(deps) {
   function parseTransfer(body) {
     const requestId = typeof body?.requestId === 'string' && UUID.test(body.requestId) ? body.requestId.toLowerCase() : null;
     if (!requestId) throw invalid('This transfer is missing its reference. Reload the page and try again.');
-    const kind = body?.kind === 'own' || body?.kind === 'beneficiary' ? body.kind : null;
+    const kind = KINDS.includes(body?.kind) ? body.kind : null;
     if (!kind) throw invalid('Choose who to send money to.', 'kind');
+    if (kind === 'approve') {
+      const instructionId = typeof body?.instructionId === 'string' && UUID.test(body.instructionId) ? body.instructionId.toLowerCase() : null;
+      if (!instructionId) throw invalid('That payment is not valid.', 'instructionId');
+      return { requestId, kind, instructionId };
+    }
     const fromAccountId = positiveId(body?.fromAccountId, 'fromAccountId');
+    if (kind === 'external' || kind === 'instruction') {
+      const bankCode = text(body?.bankCode, 'bankCode', { min: 1, max: 12, label: 'the bank' });
+      const accountNumber = String(body?.accountNumber ?? '').replace(/\s+/g, '');
+      if (!/^\d{6,12}$/.test(accountNumber)) throw invalid('Enter the account number.', 'accountNumber');
+      const value = amount(body?.amount, 'amount');
+      const narration = text(body?.narration ?? '', 'narration', { max: 100, label: 'the description' });
+      return { requestId, kind, fromAccountId, bankCode, accountNumber, value, narration };
+    }
+    if (kind === 'bill') {
+      const id = (v, field, label) => text(v, field, { min: 1, max: 60, label });
+      const value = amount(body?.amount, 'amount');
+      const customerId = String(body?.customerId ?? '').replace(/\s+/g, '');
+      if (!/^[0-9A-Za-z-]{6,20}$/.test(customerId)) throw invalid('Enter the number to pay for.', 'customerId');
+      const phone = body?.phone ? String(body.phone).replace(/\D/g, '').slice(0, 11) : null;
+      return { requestId, kind, fromAccountId, category: id(body?.category, 'category', 'the category'), billerId: id(body?.billerId, 'billerId', 'who to pay'), itemId: id(body?.itemId, 'itemId', 'what to buy'), customerId, phone, value };
+    }
     const toAccountId = positiveId(body?.toAccountId, 'toAccountId');
     const toKind = kind === 'beneficiary' ? 'savings' : body?.toKind === 'loan' ? 'loan' : 'savings';
     const value = amount(body?.amount, 'amount');
@@ -727,8 +754,7 @@ export function createApi(deps) {
   }
 
   /** Fingerprint of a transfer's details: a biometric approval is only good for the exact transfer it was asked for. */
-  const transferDigest = (t) =>
-    createHash('sha256').update(JSON.stringify([t.requestId, t.kind, t.fromAccountId, t.toAccountId, t.toKind, t.value, t.narration])).digest('base64url');
+  const transferDigest = (t) => createHash('sha256').update(JSON.stringify(t)).digest('base64url');
 
   route('POST', '/api/transfers/challenge', ({ session, body }) => {
     const transfer = parseTransfer(body);
@@ -744,6 +770,12 @@ export function createApi(deps) {
       userVerification: 'required',
       timeout: LIMITS.challengeMs
     };
+  });
+
+  /** What the compliance checks need beyond the payment itself: the selfie check, and when this customer was activated. */
+  const proofOf = (session, body) => ({
+    livenessId: typeof body?.authorisation?.livenessId === 'string' ? body.authorisation.livenessId.slice(0, 40) : null,
+    activatedAt: store.activatedAt(session.username)
   });
 
   /** Approves one transfer with the PIN or a biometric, or throws. Returns how it was approved. */
@@ -806,7 +838,16 @@ export function createApi(deps) {
       }
       const s = source.option;
       const t = target.option;
-      const result = await fineract.post(
+      // KYC-tier limits (per transfer and per day), new-beneficiary cooling-off and restrictions.
+      const verdict = compliance
+        ? await compliance.assess({ clientId: session.clientId, kind, amount: Number(value), toClientId: t.clientId, toAccountId: t.accountId, actor: session.loginName ?? session.username, ...proofOf(session, body) })
+        : { decision: 'allow', assessmentId: null };
+      if (verdict.decision !== 'allow') {
+        throw new ClientError(verdict.decision === 'hold' ? 409 : 422, verdict.message, { code: verdict.code ?? 'NOT_ALLOWED' });
+      }
+      let result;
+      try {
+        result = await fineract.post(
         kind === 'beneficiary' ? 'self/accounttransfers?type=tpt' : 'self/accounttransfers',
         {
           fromOfficeId: s.officeId,
@@ -824,7 +865,14 @@ export function createApi(deps) {
           transferDescription: narration || (kind === 'own' ? 'Own account transfer' : 'Transfer')
         },
         { ...self(session), idempotencyKey: requestId }
-      );
+        );
+      } catch (error) {
+        if (verdict.assessmentId) compliance.release(verdict.assessmentId).catch(() => {});
+        throw error;
+      }
+      if (verdict.assessmentId) {
+        compliance.confirm(verdict.assessmentId, { reference: String(result?.resourceId ?? requestId) }).catch((error) => log(`limit confirm failed: ${error.message}`));
+      }
       log(`transfer ok user=${session.username} kind=${kind} approved=${method}`);
       store.record(session.username, 'transfer_approved', `${method} ${requestId}`);
       return {
@@ -849,6 +897,8 @@ export function createApi(deps) {
       throw error;
     }
   });
+
+  registerChannels({ compliance, proofOf, pinCheck, route, hub, authorise, parseTransfer, invalid, ClientError, store, log });
 
   // -------- beneficiaries
 
@@ -980,9 +1030,26 @@ export function createApi(deps) {
 
   route('POST', '/api/loans', async ({ session, body }) => {
     const { application } = await loanApplication(session, body);
+    // The credit check comes first, so a loan the bank would refuse is never put on file.
+    let credit = null;
+    if (hub) {
+      if (body?.creditConsent !== true) throw invalid('Please agree to a credit bureau check.', 'creditConsent');
+      const monthlyIncome = Number(amount(body?.monthlyIncome, 'monthlyIncome'));
+      const schedule = await fineract.post('self/loans?command=calculateLoanSchedule', application, self(session));
+      const total = Number(schedule?.totalRepaymentExpected ?? 0);
+      const perMonth = { 0: 365 / 12, 1: 52 / 12, 2: 1, 3: 1 / 12 }[application.loanTermFrequencyType] ?? 1;
+      const months = Math.max(1, Math.round(application.loanTermFrequency / perMonth));
+      credit = await hub.creditCheck(session.clientId, { principal: Number(application.principal), months, instalment: total / months, monthlyIncome, consent: true, actor: session.loginName ?? session.username });
+      if (credit.decision === 'decline') {
+        log(`loan application declined user=${session.username}`);
+        return { loanId: null, decision: 'decline', reasons: credit.reasons };
+      }
+    }
     const result = await fineract.post('self/loans', application, self(session));
+    const loanId = result?.loanId ?? result?.resourceId ?? null;
+    if (credit && loanId) await hub.creditAttach(session.clientId, { decisionId: credit.id, loanId }).catch((error) => log(`credit decision not attached to loan ${loanId}: ${error.message}`));
     log(`loan application ok user=${session.username}`);
-    return { loanId: result?.loanId ?? result?.resourceId ?? null };
+    return { loanId, decision: credit?.decision ?? 'refer', reasons: credit?.reasons ?? [] };
   });
 
   // -------- profile
@@ -1002,27 +1069,31 @@ export function createApi(deps) {
 
   // ---------------------------------------------------------------- dispatch
 
+  // Over HTTPS the names carry the browser-enforced prefixes, so another host on the domain cannot plant a cookie.
+  const cookieName = (name) => (!secureCookie ? name : name === COOKIE ? `__Host-${name}` : `__Secure-${name}`);
+
   function setCookie(res, name, value, { maxAge, sameSite = 'Strict', path = '/' }) {
-    const parts = [`${name}=${value}`, `Path=${path}`, 'HttpOnly', `SameSite=${sameSite}`, `Max-Age=${maxAge}`];
+    const parts = [`${cookieName(name)}=${value}`, `Path=${path}`, 'HttpOnly', `SameSite=${sameSite}`, `Max-Age=${maxAge}`];
     if (secureCookie) parts.push('Secure');
     res.appendHeader('Set-Cookie', parts.join('; '));
   }
 
   function clientIp(req) {
     if (trustProxy) {
-      const forwarded = String(req.headers['x-forwarded-for'] ?? '').split(',')[0].trim();
+      // The last entry is the one our own proxy wrote; anything before it is whatever the visitor claimed.
+      const forwarded = String(req.headers['x-forwarded-for'] ?? '').split(',').at(-1).trim();
       if (forwarded) return forwarded;
     }
     return req.socket.remoteAddress ?? 'unknown';
   }
 
-  function readBody(req) {
+  function readBody(req, limit = 16 * 1024) {
     return new Promise((resolve, reject) => {
       const chunks = [];
       let size = 0;
       req.on('data', (chunk) => {
         size += chunk.length;
-        if (size > 16 * 1024) {
+        if (size > limit) {
           reject(new ClientError(413, 'That request is too large.'));
           req.destroy();
           return;
@@ -1056,7 +1127,7 @@ export function createApi(deps) {
     const header = String(req.headers.cookie ?? '');
     for (const part of header.split(';')) {
       const [name, ...rest] = part.trim().split('=');
-      if (name === wanted) return rest.join('=');
+      if (name === cookieName(wanted)) return rest.join('=');
     }
     return null;
   }
@@ -1064,6 +1135,7 @@ export function createApi(deps) {
   /** Writes rules a cross-site page cannot meet: our own origin, JSON, and a custom header. */
   function crossSiteProblem(req) {
     if (req.method === 'GET' || req.method === 'HEAD') return null;
+    if (req.headers['sec-fetch-site'] === 'cross-site') return 'Cross-site request refused.';
     if (req.headers['x-requested-with'] !== 'xmylo') return 'Missing request header.';
     const origin = req.headers.origin;
     if (origin) {
@@ -1088,6 +1160,8 @@ export function createApi(deps) {
     const started = Date.now();
     let status = 500;
     try {
+      const ip = clientIp(req);
+      limiter.address(ip, pathname);
       const match = routes
         .map((r) => ({ r, m: r.regex.exec(pathname) }))
         .filter(({ m }) => m);
@@ -1100,7 +1174,12 @@ export function createApi(deps) {
       const problem = crossSiteProblem(req);
       if (problem) throw new ClientError(403, problem);
       const { r, m } = found;
-      const params = Object.fromEntries(r.keys.map((k, i) => [k, decodeURIComponent(m[i + 1])]));
+      let params;
+      try {
+        params = Object.fromEntries(r.keys.map((k, i) => [k, decodeURIComponent(m[i + 1])]));
+      } catch {
+        throw new ClientError(400, 'That address could not be read.');
+      }
       let session = null;
       if (r.auth) {
         session = sessions.touch(cookieValue(req, COOKIE));
@@ -1108,11 +1187,12 @@ export function createApi(deps) {
           setCookie(res, COOKIE, '', { maxAge: 0 });
           throw new ClientError(401, 'Please sign in.', { code: 'SIGNED_OUT' });
         }
+        limiter.session(session.id, req.method, pathname);
       }
-      const body = req.method === 'POST' || req.method === 'PUT' ? await readBody(req) : undefined;
+      const body = req.method === 'POST' || req.method === 'PUT' ? await readBody(req, r.maxBody) : undefined;
       const query = new URL(req.url ?? '/', 'http://localhost').searchParams;
       try {
-        const result = await r.handler({ req, res, body, params, query, session, ip: clientIp(req) });
+        const result = await r.handler({ req, res, body, params, query, session, ip });
         if (result instanceof Redirect) {
           status = 303;
           res.writeHead(status, { Location: result.location, 'Cache-Control': 'no-store' });
@@ -1135,6 +1215,11 @@ export function createApi(deps) {
       if (error instanceof ClientError) {
         status = error.status;
         send(res, status, { error: { message: error.message, ...error.extra } });
+      } else if (error instanceof ServiceError) {
+        status = error.status;
+        if (status >= 500) log(`service unavailable: ${error.extra?.cause ?? error.message}`);
+        const { cause: _cause, ...extra } = error.extra ?? {};
+        send(res, status, { error: { message: error.message, ...extra } });
       } else if (error instanceof UpstreamError) {
         if (error.status === 404) {
           status = 404;

@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { goToSignIn } from '../api';
 import { useAuth } from '../App';
+import { InstallButton } from '../pwa';
 import { Notice, Wordmark } from '../ui';
 
 // Why Keycloak sent the customer back here (see /api/auth/callback on the server).
@@ -56,8 +57,13 @@ export function LoginPage() {
           >
             {leaving ? 'Opening secure sign-in…' : 'Sign in securely'}
           </button>
+          <InstallButton className="button button-quiet button-block" />
           <div className="login-steps">
-            <h2>First time?</h2>
+            <h2>New here?</h2>
+            <p>
+              <Link to="/open-account">Open an account online</Link> with your BVN or NIN.
+            </p>
+            <h2>Signing in for the first time?</h2>
             <ol>
               <li>Install an authenticator app: Google Authenticator, Microsoft Authenticator or FreeOTP.</li>
               <li>Sign in with the username and password your branch gave you.</li>

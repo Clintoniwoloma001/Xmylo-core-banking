@@ -28,6 +28,12 @@
       <fa-icon icon="eye" size="sm"></fa-icon>
     </ng-template>
 
+    <!-- Xmylo: BVN / NIN first; the verified record fills in the general step -->
+    <mat-step>
+      <ng-template matStepLabel>BVN / NIN</ng-template>
+      <xmylo-identity-step #identityStep (verified)="useIdentity($event)"></xmylo-identity-step>
+    </mat-step>
+
     <mat-step [stepControl]="clientGeneralForm">
       <ng-template matStepLabel>{{ 'labels.inputs.GENERAL' | translate }}</ng-template>
 

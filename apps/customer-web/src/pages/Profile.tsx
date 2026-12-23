@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, ApiError, goToSignIn, type Security } from '../api';
 import { useAuth } from '../App';
 import { formatDate } from '../format';
+import { LimitControls } from '../limits';
+import { InstallButton } from '../pwa';
 import { PIN_LENGTH, PinField, SetPinForm } from '../security';
 import { Dialog, ErrorNotice, Loading, Notice, PageHeader } from '../ui';
 import { biometricProblem, biometricsSupported, createDeviceKey, deviceLabel, rememberDeviceKey, syncDeviceKeys } from '../webauthn';
@@ -268,7 +270,16 @@ export function ProfilePage() {
               <dd>{formatDate(profile.data.memberSince)}</dd>
             </div>
           </dl>
-          <p className="muted small">To change your name, phone number or address, visit your branch with a valid ID.</p>
+          <div className="button-row button-row-start">
+            <Link to="/kyc" className="button button-quiet">
+              Account level and address
+            </Link>
+            <Link to="/managed" className="button button-quiet">
+              Accounts you manage
+            </Link>
+            <InstallButton />
+          </div>
+          <p className="muted small">To change your name or phone number, visit your branch with a valid ID.</p>
         </section>
       )}
       <h2 className="section-title" id="security">
@@ -283,6 +294,7 @@ export function ProfilePage() {
           <PinSecurity security={security.data} onChange={updateSecurity} />
           <BiometricSecurity security={security.data} onChange={updateSecurity} />
           <SignInSecurity />
+          {security.data.pin.set && <LimitControls />}
         </>
       )}
     </div>

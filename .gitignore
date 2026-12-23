@@ -24,3 +24,5 @@ coverage/
 apps/customer-web/.data/
 # Angular build cache (staff console)
 .angular/
+# Sample report files made on this machine
+samples/

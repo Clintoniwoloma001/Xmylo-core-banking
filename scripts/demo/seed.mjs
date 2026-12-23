@@ -10,11 +10,16 @@
 // Env: FINERACT_URL (default https://localhost:8443), XMYLO_TENANT (default), KEYCLOAK_URL (default
 //      http://localhost:4203), XMYLO_OPS_CLIENT_SECRET, KEYCLOAK_ADMIN_USER / KEYCLOAK_ADMIN_PASSWORD,
 //      FINERACT_ADMIN_USER / FINERACT_ADMIN_PASSWORD (the bank's own administrator sign-in),
-//      XMYLO_DB_CONTAINER (default xmylo-fineract-db, used for the demo beneficiary only).
+//      XMYLO_DB_CONTAINER (default xmylo-fineract-db, used for the demo beneficiary only),
+//      XMYLO_COMPLIANCE_CLIENT_SECRET / XMYLO_COMPLIANCE_HOOK_KEY (the compliance service's login and webhook),
+//      XMYLO_HUB_CLIENT_SECRET (the integration hub's login).
 import https from 'node:https';
+import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { pbkdf2Sync, randomBytes } from 'node:crypto';
+import { createHmac, pbkdf2Sync, randomBytes } from 'node:crypto';
 import * as demo from './demo-data.mjs';
+import { CODES, DATATABLES, HOOK_EVENTS, IDENTIFIER_TYPES, SERVICE_PERMISSIONS } from '../../apps/compliance/server/schema.mjs';
+import { FEE_CHARGE, GL_ACCOUNTS as HUB_GL_ACCOUNTS, HUB_PERMISSIONS, HUB_TABLES, ID_DOCUMENTS, PAYMENT_TYPES as HUB_PAYMENT_TYPES } from '../../apps/hub/server/schema.mjs';
 
 const LOCAL = ['localhost', '127.0.0.1', '[::1]', 'fineract', 'keycloak'];
 const base = new URL(process.env.FINERACT_URL ?? 'https://localhost:8443');
@@ -30,6 +35,9 @@ const need = (name) => process.env[name] || (console.error(`${name} is not set. 
 const opsSecret = need('XMYLO_OPS_CLIENT_SECRET');
 const kcAdmin = [process.env.KEYCLOAK_ADMIN_USER || 'admin', need('KEYCLOAK_ADMIN_PASSWORD')];
 const bankAdmin = [process.env.FINERACT_ADMIN_USER || 'xmylo', need('FINERACT_ADMIN_PASSWORD')];
+const complianceSecret = need('XMYLO_COMPLIANCE_CLIENT_SECRET');
+const hookMaster = need('XMYLO_COMPLIANCE_HOOK_KEY');
+const hubSecret = need('XMYLO_HUB_CLIENT_SECRET');
 const tenant = process.env.XMYLO_TENANT ?? 'default';
 const dbContainer = process.env.XMYLO_DB_CONTAINER ?? 'xmylo-fineract-db';
 const agent = new https.Agent({ rejectUnauthorized: false, keepAlive: true }); // local self-signed certificate
@@ -106,7 +114,12 @@ function hashedPassword(password) {
 }
 
 /** A Fineract password nobody knows: Fineract still wants one on every user, but sign-in happens in Keycloak. */
-const unusedPassword = () => `Xm-${randomBytes(18).toString('base64url')}-9a`;
+function unusedPassword() {
+  for (;;) {
+    const p = `Xm-${randomBytes(18).toString('base64url')}-9a`;
+    if (!/(.)\1/.test(p)) return p; // Fineract's policy refuses repeated characters such as "aa"
+  }
+}
 
 const fmt = { locale: 'en', dateFormat: 'yyyy-MM-dd' };
 const iso = (a) => a.map((n, i) => String(n).padStart(i ? 2 : 4, '0')).join('-');
@@ -136,6 +149,12 @@ for (const a of demo.glAccounts) {
   gl[a.glCode] = await ensure('GL account', `${a.glCode} ${a.name}`, glList, (g) => g.glCode === a.glCode,
     () => post('glaccounts', { name: a.name, glCode: a.glCode, type: a.type, usage: 1, manualEntriesAllowed: true }));
 }
+// Settlement accounts for interbank transfers and bills: what NIBSS or the provider owes the bank, or the
+// bank owes them, until the day's settlement.
+for (const a of HUB_GL_ACCOUNTS) {
+  gl[a.glCode] = await ensure('GL account', `${a.glCode} ${a.name}`, glList, (g) => g.glCode === a.glCode,
+    () => post('glaccounts', { name: a.name, glCode: a.glCode, type: a.type, usage: 1, manualEntriesAllowed: true }));
+}
 for (const code of ['1000', '1100', '1200', '2000', '3000', '3100', '3200', '4000', '4200']) {
   if (!gl[code]) throw new Error(`GL account ${code} is missing; load the chart of accounts first.`);
 }
@@ -145,23 +164,44 @@ await ensure('financial activity', 'Liability transfer', await get('financialact
 
 const ptList = await get('paymenttypes');
 const paymentType = {};
-for (const p of demo.paymentTypes) {
+for (const p of [...demo.paymentTypes, ...HUB_PAYMENT_TYPES.map(({ gl: _gl, ...t }) => t)]) {
   paymentType[p.name] = await ensure('payment type', p.name, ptList, (x) => x.name === p.name, () => post('paymenttypes', p));
 }
+// Postings with these payment types go to the settlement accounts instead of the cash account.
+const fundSourceMappings = HUB_PAYMENT_TYPES.map((t) => ({ paymentTypeId: paymentType[t.name], fundSourceAccountId: gl[t.gl] }));
+
+// The interbank transfer fee, added to the account by the hub for each transfer (amount set per transfer).
+const chargeList = await get('charges');
+await ensure('charge', FEE_CHARGE.name, chargeList, (c) => c.name === FEE_CHARGE.name, () => post('charges', {
+  locale: 'en', name: FEE_CHARGE.name, currencyCode: 'NGN', chargeAppliesTo: 2, chargeTimeType: 2, chargeCalculationType: 1,
+  amount: FEE_CHARGE.amount, active: true, penalty: false
+}));
 
 // --- products --------------------------------------------------------------------------------
 console.log('Products');
 const spList = await get('savingsproducts');
 const savingsProduct = {};
+const savingsAccounting = {
+  accountingRule: 2,
+  savingsReferenceAccountId: gl['1000'], overdraftPortfolioControlId: gl['1250'], savingsControlAccountId: gl['2000'],
+  transfersInSuspenseAccountId: gl['2300'], interestOnSavingsAccountId: gl['4000'], writeOffAccountId: gl['4200'],
+  incomeFromFeeAccountId: gl['3100'], incomeFromPenaltyAccountId: gl['3200'], incomeFromInterestId: gl['3000'],
+  paymentChannelToFundSourceMappings: fundSourceMappings
+};
 for (const p of demo.savingsProducts) {
+  const existing = spList.find((x) => x.name === p.name);
   savingsProduct[p.key] = await ensure('savings product', p.name, spList, (x) => x.name === p.name, () => post('savingsproducts', {
     locale: 'en', name: p.name, shortName: p.shortName, description: p.description, currencyCode: 'NGN', digitsAfterDecimal: 2, inMultiplesOf: 0,
     nominalAnnualInterestRate: p.rate, interestCompoundingPeriodType: 1, interestPostingPeriodType: 4, interestCalculationType: 1,
-    interestCalculationDaysInYearType: 365, accountingRule: 2,
-    savingsReferenceAccountId: gl['1000'], overdraftPortfolioControlId: gl['1250'], savingsControlAccountId: gl['2000'],
-    transfersInSuspenseAccountId: gl['2300'], interestOnSavingsAccountId: gl['4000'], writeOffAccountId: gl['4200'],
-    incomeFromFeeAccountId: gl['3100'], incomeFromPenaltyAccountId: gl['3200'], incomeFromInterestId: gl['3000']
+    interestCalculationDaysInYearType: 365, ...savingsAccounting
   }));
+  if (existing) {
+    const mapped = new Set(((await get(`savingsproducts/${existing.id}`)).paymentChannelToFundSourceMappings ?? []).map((m) => m.paymentType?.id));
+    if (!fundSourceMappings.every((m) => mapped.has(m.paymentTypeId))) {
+      await put(`savingsproducts/${existing.id}`, { locale: 'en', ...savingsAccounting });
+      log('settlement accounts on', p.name, true);
+    }
+  }
 }
 const lp = demo.loanProduct;
 const loanProductId = await ensure('loan product', lp.name, await get('loanproducts'), (x) => x.name === lp.name, () => post('loanproducts', {
@@ -176,6 +216,64 @@ const loanProductId = await ensure('loan product', lp.name, await get('loanprodu
   incomeFromFeeAccountId: gl['3100'], incomeFromPenaltyAccountId: gl['3200'], incomeFromRecoveryAccountId: gl['3300'],
   writeOffAccountId: gl['4200'], transfersInSuspenseAccountId: gl['1500'], overpaymentLiabilityAccountId: gl['2400']
 }));
+
+// --- compliance setup ------------------------------------------------------------------------
+// What the compliance service (apps/compliance) keeps in Fineract: BVN / NIN identifier types, the
+// officer's decision and KYC tier lists, three datatables on the customer, and Fineract's own check that
+// refuses to activate a customer until the service has cleared them.
+console.log('Compliance setup');
+const codeList = await get('codes');
+async function ensureCodeValues(codeId, values) {
+  const existing = await get(`codes/${codeId}/codevalues`);
+  const ids = {};
+  for (const [i, v] of values.entries()) {
+    ids[v] = await ensure('code value', v, existing, (x) => x.name === v, () => post(`codes/${codeId}/codevalues`, { name: v, position: i + 1, isActive: true }));
+  }
+  return ids;
+}
+// BVN and NIN, and the ID documents customers can show for KYC Tier 2.
+const identifierType = await ensureCodeValues(codeList.find((c) => c.name === 'Customer Identifier').id, [...Object.values(IDENTIFIER_TYPES), ...ID_DOCUMENTS]);
+const codeValue = {};
+for (const c of Object.values(CODES)) {
+  const id = await ensure('code', c.name, codeList, (x) => x.name === c.name, () => post('codes', { name: c.name }));
+  codeValue[c.name] = await ensureCodeValues(id, c.values);
+}
+const tableNames = (await get('datatables')).map((d) => ({ name: d.registeredTableName }));
+for (const t of Object.values(DATATABLES)) {
+  await ensure('datatable', t.name, tableNames, (x) => x.name === t.name, async () => {
+    await post('datatables', { datatableName: t.name, apptableName: 'm_client', entitySubType: 'PERSON', multiRow: false, columns: t.columns });
+    return {};
+  });
+}
+// The hub's: who operates a child's account (on the child), and the mandate on joint and corporate accounts.
+for (const t of Object.values(HUB_TABLES)) {
+  await ensure('datatable', t.name, tableNames, (x) => x.name === t.name, async () => {
+    await post('datatables', { datatableName: t.name, apptableName: t.apptable, ...(t.apptable === 'm_client' ? { entitySubType: 'PERSON' } : {}), multiRow: false, columns: t.columns });
+    return {};
+  });
+}
+const checks = (await get('entityDatatableChecks?offset=0&limit=200')).pageItems ?? [];
+await ensure('activation check', `needs ${DATATABLES.clearance.name}`, checks,
+  (c) => c.datatableName === DATATABLES.clearance.name && (c.status?.id ?? c.status) === 300,
+  () => post('entityDatatableChecks', { entity: 'm_client', status: 300, datatableName: DATATABLES.clearance.name }));
+
+/** Adds the customer's BVN and NIN as Fineract customer identifiers. */
+async function ensureIdentifiers(clientId, c) {
+  const existing = await get(`clients/${clientId}/identifiers`);
+  for (const [type, number] of [[IDENTIFIER_TYPES.bvn, c.bvn], [IDENTIFIER_TYPES.nin, c.nin]]) {
+    if (!number) continue;
+    await ensure(type, `•••••••${number.slice(-4)}`, existing, (x) => x.documentType?.name === type, () =>
+      post(`clients/${clientId}/identifiers`, { documentTypeId: identifierType[type], documentKey: number, status: 'Active', description: 'Demo data' }));
+  }
+}
+
+/** The KYC tier a compliance officer would set after checking documents. */
+async function ensureKycTier(clientId, tier) {
+  if (!tier) return;
+  const rows = await get(`datatables/${DATATABLES.review.name}/${clientId}?genericResultSet=false`);
+  if (!rows?.length) await post(`datatables/${DATATABLES.review.name}/${clientId}`, { [`${CODES.tier.name}_cd_kyc_tier`]: codeValue[CODES.tier.name][tier], locale: 'en' });
+  log('KYC tier', tier, !rows?.length);
+}
 
 // --- staff -----------------------------------------------------------------------------------
 console.log('Staff');
@@ -192,6 +290,12 @@ for (const r of Object.values(demo.staffRoles)) {
   const id = await ensure('role', r.name, roles, (x) => x.name === r.name, () => post('roles', { name: r.name, description: r.description }));
   await setPermissions(id, r.permissions);
 }
+const svc = demo.complianceService;
+const svcRole = await ensure('role', svc.roleName, roles, (x) => x.name === svc.roleName, () => post('roles', { name: svc.roleName, description: svc.roleDescription }));
+await setPermissions(svcRole, SERVICE_PERMISSIONS);
+const hub = demo.hubService;
+const hubRole = await ensure('role', hub.roleName, roles, (x) => x.name === hub.roleName, () => post('roles', { name: hub.roleName, description: hub.roleDescription }));
+await setPermissions(hubRole, HUB_PERMISSIONS);
 roles = await get('roles');
 const roleId = (name) => roles.find((r) => r.name === name).id;
 
@@ -202,6 +306,15 @@ for (const u of demo.staffUsers) {
     email: `${u.username}@xmylo.test`, sendPasswordToEmail: false, officeId: u.role === 'Super user' ? 1 : officeId, roles: [roleId(u.role)]
   }));
 }
+await ensure('service login', svc.username, users, (x) => x.username === svc.username, () => post('users', {
+  username: svc.username, firstname: 'Xmylo', lastname: 'Compliance service', ...(() => { const p = unusedPassword(); return { password: p, repeatPassword: p }; })(),
+  email: `${svc.username}@xmylo.test`, sendPasswordToEmail: false, officeId: 1, roles: [svcRole]
+}));
+
+await ensure('service login', hub.username, users, (x) => x.username === hub.username, () => post('users', {
+  username: hub.username, firstname: 'Xmylo', lastname: 'Integration hub', ...(() => { const p = unusedPassword(); return { password: p, repeatPassword: p }; })(),
+  email: `${hub.username}@xmylo.test`, sendPasswordToEmail: false, officeId: 1, roles: [hubRole]
+}));
 
 // --- customers -------------------------------------------------------------------------------
 const ssRole = roles.find((r) => r.name === 'Self Service User');
@@ -214,11 +327,21 @@ for (const c of demo.customers) {
   const name = `${c.firstname} ${c.lastname}`;
   console.log(`Customer ${name}`);
   const clients = (await get(`clients?externalId=${c.externalId}`)).pageItems;
-  const clientId = await ensure('customer', c.externalId, clients, (x) => x.externalId === c.externalId, () => post('clients', {
-    ...fmt, officeId, legalFormId: 1, firstname: c.firstname, lastname: c.lastname, externalId: c.externalId, mobileNo: c.mobileNo, dateOfBirth: c.dateOfBirth,
-    emailAddress: c.email,
-    active: true, activationDate: c.activationDate, submittedOnDate: c.activationDate
-  }));
+  const clientId = await ensure('customer', c.externalId, clients, (x) => x.externalId === c.externalId, async () => {
+    const made = await post('clients', {
+      ...fmt, officeId, legalFormId: 1, firstname: c.firstname, lastname: c.lastname, externalId: c.externalId, mobileNo: c.mobileNo, dateOfBirth: c.dateOfBirth,
+      emailAddress: c.email, active: false, submittedOnDate: c.activationDate
+    });
+    // Fineract only activates a customer the compliance service has cleared. These customers are fictional,
+    // so the seed clears them itself; the service screens them right afterwards like anyone else.
+    await post(`datatables/${DATATABLES.clearance.name}/${made.clientId}`, {
+      cleared_at: `${c.activationDate} 09:00:00`, basis: 'Demo data loaded by the seed', ...fmt, dateTimeFormat: 'yyyy-MM-dd HH:mm:ss'
+    });
+    await post(`clients/${made.clientId}?command=activate`, { ...fmt, activationDate: c.activationDate });
+    return made;
+  });
+  await ensureIdentifiers(clientId, c);
+  await ensureKycTier(clientId, c.kycTier);
   const accounts = await get(`clients/${clientId}/accounts`);
 
   for (const s of c.savings) {
@@ -270,6 +393,29 @@ for (const c of demo.customers) {
   }));
 }
 
+// A pending applicant who is on the simulator's PEP list: the compliance officer's review queue.
+const rc = demo.reviewCase;
+console.log(`Applicant ${rc.firstname} ${rc.lastname} (pending review)`);
+const rcId = await ensure('applicant', rc.externalId, (await get(`clients?externalId=${rc.externalId}`)).pageItems, (x) => x.externalId === rc.externalId, () => post('clients', {
+  ...fmt, officeId, legalFormId: 1, firstname: rc.firstname, lastname: rc.lastname, externalId: rc.externalId, mobileNo: rc.mobileNo, dateOfBirth: rc.dateOfBirth,
+  active: false, submittedOnDate: rc.submittedOnDate
+}));
+await ensureIdentifiers(rcId, rc);
+
+// Fineract tells the compliance service about new customers, ID changes and officers' decisions straight away.
+// The key in the URL works for this bank only (see tenantKey in apps/compliance/server/index.mjs).
+console.log('Compliance webhook');
+const hookKey = createHmac('sha256', hookMaster).update(`xmylo-tenant:${tenant}`).digest('hex').slice(0, 40); // hookPathKey: Fineract keeps at most 100 characters of the address
+const hookConfig = {
+  name: 'Web', isActive: true, displayName: 'Xmylo compliance',
+  config: { 'Content Type': 'json', 'Payload URL': `http://compliance:8080/hooks/fineract/${tenant}/${hookKey}/` },
+  events: HOOK_EVENTS.map(([entityName, actionName]) => ({ entityName, actionName }))
+};
+const existingHook = (await get('hooks')).find((h) => h.displayName === hookConfig.displayName);
+if (existingHook) await put(`hooks/${existingHook.id}`, hookConfig);
+else await post('hooks', hookConfig);
+log('webhook', hookConfig.displayName, !existingHook);
+
 // Saved beneficiaries are the customer's own records and Fineract only lets the customer add them; the
 // seed cannot sign in as a customer (that needs their authenticator app), so it writes the row directly.
 console.log('Beneficiaries');
@@ -297,6 +443,60 @@ const people = [
   ...demo.staffUsers.map((u) => ({ username: u.username, password: u.password, firstName: u.firstname, lastName: u.lastname, email: `${u.username}@xmylo.test`, role: 'staff' })),
   ...demo.customers.map((c) => ({ username: c.login.username, password: c.login.password, firstName: c.firstname, lastName: c.lastname, email: c.email, role: 'customer' }))
 ];
+// The compliance service's machine login. Its token's subject is the Fineract user xmylo-compliance.
+const [svcClient] = await keycloakAdmin('GET', '/clients?clientId=xmylo-compliance');
+if (!svcClient) {
+  await keycloakAdmin('POST', '/partialImport', {
+    ifResourceExists: 'SKIP',
+    clients: [{
+      clientId: 'xmylo-compliance', name: 'Xmylo compliance service', description: 'Machine login for the compliance service. Client credentials only.',
+      enabled: true, protocol: 'openid-connect', publicClient: false, clientAuthenticatorType: 'client-secret', secret: complianceSecret,
+      standardFlowEnabled: false, implicitFlowEnabled: false, directAccessGrantsEnabled: false, serviceAccountsEnabled: true, fullScopeAllowed: false,
+      attributes: { 'access.token.lifespan': '600' }, defaultClientScopes: ['basic'], optionalClientScopes: [],
+      protocolMappers: [{ name: 'fineract audience', protocol: 'openid-connect', protocolMapper: 'oidc-audience-mapper',
+        config: { 'included.custom.audience': 'fineract', 'access.token.claim': 'true', 'id.token.claim': 'false', 'introspection.token.claim': 'true' } }]
+    }],
+    users: [{ id: svc.username, username: `service-account-${svc.username}`, enabled: true, serviceAccountClientId: 'xmylo-compliance' }]
+  });
+} else if (svcClient.secret !== complianceSecret) {
+  await keycloakAdmin('PUT', `/clients/${svcClient.id}`, { ...svcClient, secret: complianceSecret });
+}
+log('service sign-in', 'xmylo-compliance (Keycloak client)', !svcClient);
+
+// The integration hub's machine login. Its token's subject is the Fineract user xmylo-hub; it may also
+// create customers' sign-ins in Keycloak (users only: no realm, client or role administration).
+const [hubClient] = await keycloakAdmin('GET', '/clients?clientId=xmylo-hub');
+if (!hubClient) {
+  await keycloakAdmin('POST', '/partialImport', {
+    ifResourceExists: 'SKIP',
+    clients: [{
+      clientId: 'xmylo-hub', name: 'Xmylo integration hub', description: 'Machine login for the integration hub. Client credentials only.',
+      enabled: true, protocol: 'openid-connect', publicClient: false, clientAuthenticatorType: 'client-secret', secret: hubSecret,
+      standardFlowEnabled: false, implicitFlowEnabled: false, directAccessGrantsEnabled: false, serviceAccountsEnabled: true,
+      fullScopeAllowed: true, // the token must carry the service account's realm-management roles for the admin API
+      attributes: { 'access.token.lifespan': '600' }, defaultClientScopes: ['basic', 'roles'], optionalClientScopes: [],
+      protocolMappers: [{ name: 'fineract audience', protocol: 'openid-connect', protocolMapper: 'oidc-audience-mapper',
+        config: { 'included.custom.audience': 'fineract', 'access.token.claim': 'true', 'id.token.claim': 'false', 'introspection.token.claim': 'true' } }]
+    }],
+    users: [{ id: hub.username, username: `service-account-${hub.username}`, enabled: true, serviceAccountClientId: 'xmylo-hub',
+      clientRoles: { 'realm-management': ['manage-users', 'view-users', 'query-users'] } }]
+  });
+} else if (hubClient.secret !== hubSecret) {
+  await keycloakAdmin('PUT', `/clients/${hubClient.id}`, { ...hubClient, secret: hubSecret });
+}
+log('service sign-in', 'xmylo-hub (Keycloak client)', !hubClient);
+
+// The console's tokens carry the "staff" role, which the compliance and payment screens insist on. New installs get this
+// from the realm file; an installation made before it is brought up to date here.
+const consoleClient = (await keycloakAdmin('GET', '/clients?clientId=xmylo-staff-console'))[0];
+if (consoleClient && !(consoleClient.protocolMappers ?? []).some((m) => m.name === 'staff role')) {
+  const realmFile = JSON.parse(readFileSync(new URL('../../infrastructure/keycloak/realm/xmylo-realm.json', import.meta.url), 'utf8'));
+  const mapper = realmFile.clients.find((c) => c.clientId === 'xmylo-staff-console').protocolMappers.find((m) => m.name === 'staff role');
+  await keycloakAdmin('POST', `/clients/${consoleClient.id}/scope-mappings/realm`, [await keycloakAdmin('GET', '/roles/staff')]);
+  await keycloakAdmin('POST', `/clients/${consoleClient.id}/protocol-mappers/models`, mapper);
+  log('staff role in console tokens', 'xmylo-staff-console', true);
+}
+
 const existing = new Set((await keycloakAdmin('GET', '/users?briefRepresentation=true&max=1000')).map((u) => u.username));
 const fresh = people.filter((p) => !existing.has(p.username));
 if (fresh.length) {

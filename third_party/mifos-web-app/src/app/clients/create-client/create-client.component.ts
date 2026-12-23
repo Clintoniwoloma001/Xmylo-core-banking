@@ -36,6 +36,8 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { ClientPreviewStepComponent } from '../client-stepper/client-preview-step/client-preview-step.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { Datatables } from 'app/core/utils/datatables';
+import { IdentityStepComponent, VerifiedIdentity } from 'app/xmylo/identity-step.component';
+import { catchError, concat, defer, map, of, switchMap, toArray } from 'rxjs';
 
 /**
  * Create Client Component.
@@ -55,7 +57,8 @@ import { Datatables } from 'app/core/utils/datatables';
     ClientFamilyMembersStepComponent,
     ClientAddressStepComponent,
     ClientDatatableStepComponent,
-    ClientPreviewStepComponent
+    ClientPreviewStepComponent,
+    IdentityStepComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -81,6 +84,10 @@ export class CreateClientComponent {
   @ViewChild('clientAddress') clientAddressStep: ClientAddressStepComponent;
   /** Get handle on dtclient tags in the template */
   @ViewChildren('dtclient') clientDatatables: QueryList<ClientDatatableStepComponent>;
+
+  /** Xmylo: the BVN / NIN step, and what it confirmed. */
+  @ViewChild('identityStep') identityStep: IdentityStepComponent;
+  private identity: VerifiedIdentity | null = null;
 
   datatables: any = [];
   legalFormType = 1;
@@ -163,7 +170,85 @@ export class CreateClientComponent {
 
   legalFormChange(eventData: { legalForm: number }) {
     this.legalFormType = eventData.legalForm;
+    // The form puts empty name fields back when the customer type changes, so fill them in again.
+    if (eventData.legalForm === 1 && this.identity) queueMicrotask(() => this.useIdentity(this.identity));
     this.setDatatables();
+  }
+
+  /**
+   * Xmylo: fills the form from the verified BVN / NIN record. Name, date of birth and gender are locked, because
+   * they must match the record; phone stays editable. null unlocks everything.
+   */
+  useIdentity(identity: VerifiedIdentity | null) {
+    this.identity = identity;
+    const form = this.clientGeneralForm;
+    const locked = [
+      'firstname',
+      'middlename',
+      'lastname',
+      'dateOfBirth',
+      'genderId'
+    ];
+    locked.forEach((name) => form.get(name)?.enable({ emitEvent: false }));
+    if (!identity) return;
+    const p = identity.person;
+    const gender = (this.clientTemplate.genderOptions ?? []).find(
+      (g: any) => g.name.toLowerCase() === p.gender?.toLowerCase()
+    );
+    const [
+      y,
+      m,
+      d
+    ] = (p.dateOfBirth ?? '').split('-').map(Number);
+    const values: Record<string, any> = {
+      firstname: p.firstName,
+      middlename: p.middleName ?? '',
+      lastname: p.lastName,
+      dateOfBirth: y ? new Date(y, m - 1, d) : '',
+      genderId: gender?.id ?? ''
+    };
+    form.patchValue({ ...values, mobileNo: form.value.mobileNo || (p.phone ?? '') });
+    locked.filter((name) => values[name] !== '').forEach((name) => form.get(name)?.disable({ emitEvent: false }));
+    this.cdr.markForCheck();
+  }
+
+  /** Xmylo: saves the verified BVN / NIN and the address on the new customer. A failed one is shown by the console and the rest still run. */
+  private saveIdentity(clientId: string) {
+    const identity = this.identity;
+    if (!identity || this.legalFormType !== 1) return of([]);
+    const { line, city, state } = this.identityStep.address;
+    return this.clientsService.getClientIdentifierTemplate(clientId).pipe(
+      switchMap((template: any) => {
+        const typeId = (name: string) =>
+          template.allowedDocumentTypes.find((t: any) => t.name.toUpperCase() === name)?.id;
+        const calls = ([
+            'bvn',
+            'nin'
+          ] as const)
+          .filter((key) => identity[key] && typeId(key.toUpperCase()))
+          .map((key) =>
+            this.clientsService.addClientIdentifier(clientId, {
+              documentTypeId: typeId(key.toUpperCase()),
+              documentKey: identity[key],
+              status: 'Active',
+              description: 'Checked by staff at opening'
+            } as any)
+          );
+        if (line.trim()) {
+          calls.push(
+            this.clientsService.addClientDatatableEntry(clientId, 'xmylo_kyc_profile', {
+              residential_address: line.trim(),
+              city: city.trim(),
+              state: state.trim(),
+              locale: 'en',
+              dateFormat: 'yyyy-MM-dd'
+            })
+          );
+        }
+        return concat(...calls.map((call) => defer(() => call).pipe(catchError(() => of(null))))).pipe(toArray());
+      }),
+      catchError(() => of([]))
+    );
   }
 
   datatableLabel(datatable: any): string {
@@ -202,23 +287,26 @@ export class CreateClientComponent {
       }
     }
 
-    this.clientsService.createClient(clientData, this.submitIdempotencyKey).subscribe({
-      next: (response: any) => {
-        this.submitIdempotencyKey = undefined;
-        this.router.navigate(
-          [
-            '../',
-            response.resourceId
-          ],
-          { relativeTo: this.route }
-        );
-      },
-      error: () => {
-        // Fineract replays the stored response for a reused key, so a corrected form needs a new key.
-        this.submitIdempotencyKey = undefined;
-        this.isSubmitting = false;
-        this.cdr.markForCheck();
-      }
-    });
+    this.clientsService
+      .createClient(clientData, this.submitIdempotencyKey)
+      .pipe(switchMap((response: any) => this.saveIdentity(response.resourceId).pipe(map(() => response))))
+      .subscribe({
+        next: (response: any) => {
+          this.submitIdempotencyKey = undefined;
+          this.router.navigate(
+            [
+              '../',
+              response.resourceId
+            ],
+            { relativeTo: this.route }
+          );
+        },
+        error: () => {
+          // Fineract replays the stored response for a reused key, so a corrected form needs a new key.
+          this.submitIdempotencyKey = undefined;
+          this.isSubmitting = false;
+          this.cdr.markForCheck();
+        }
+      });
   }
 }

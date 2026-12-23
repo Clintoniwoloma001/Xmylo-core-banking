@@ -535,15 +535,15 @@ describe('ClientsComponent — status filter', () => {
     expect(component.totalRows).toBe(220);
   });
 
-  it('rejects duplicates across status-filter pages even when their lengths agree with the count', () => {
+  it('shows a customer once when the server repeats them across status-filter pages', () => {
     const rows = Array.from({ length: 1000 }, (_, index) => statusRow(index + 1, 'clientStatusType.active'));
     clientsService.searchByText.mockImplementation((_text, page) =>
       of({ content: page === 0 ? rows : rows.slice(0, 1), totalElements: 1001 })
     );
 
     component.onStatusFilterChange(['active']);
-    expect(component.loadError).toBe(true);
-    expect(component.existsClientsToFilter).toBe(false);
+    expect(component.loadError).toBe(false);
+    expect(component.totalRows).toBe(1000);
   });
 
   it('invalidates a complete status result when the tenant changes', () => {

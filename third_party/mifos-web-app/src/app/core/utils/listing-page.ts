@@ -11,7 +11,8 @@ export function validateListingPage<T extends { id: number }>(
   total: number,
   offset: number,
   limit: number,
-  expectedTotal = total
+  expectedTotal = total,
+  repeatsAllowed = false
 ): T[] {
   if (
     !Number.isSafeInteger(total) ||
@@ -20,11 +21,20 @@ export function validateListingPage<T extends { id: number }>(
     !Array.isArray(rows) ||
     rows.length !== Math.max(0, Math.min(limit, total - offset)) ||
     rows.some((row) => !Number.isSafeInteger(row?.id) || row.id <= 0) ||
-    new Set(rows.map((row) => row.id)).size !== rows.length
+    (!repeatsAllowed && new Set(rows.map((row) => row.id)).size !== rows.length)
   ) {
     throw new Error('Invalid listing page');
   }
   return rows;
+}
+
+/**
+ * Xmylo: Fineract's client search joins the identity documents, so a customer with both BVN and NIN comes back once
+ * for each. The list used to refuse such an answer as a whole ("Failed to load"); now each customer shows once.
+ */
+export function uniqueRows<T extends { id: number }>(rows: T[]): T[] {
+  const seen = new Set<number>();
+  return rows.filter(({ id }) => !seen.has(id) && !!seen.add(id));
 }
 
 export function addListingIds(seen: Set<number>, rows: { id: number }[]) {

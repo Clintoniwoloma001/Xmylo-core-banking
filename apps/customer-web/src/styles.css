@@ -1779,3 +1779,27 @@ a.list-row:hover {
   text-decoration: none;
   cursor: default;
 }
+
+/* Account opening, KYC, selfie check */
+.steps { display: flex; gap: 0.5rem; flex-wrap: wrap; list-style: none; padding: 0; margin: 1rem 0 1.5rem; font-size: 0.85rem; color: var(--text-3); }
+.steps li { padding: 0.25rem 0.7rem; border-radius: 99px; background: var(--page); }
+.steps li[aria-current] { background: var(--indigo-wash); color: var(--indigo-strong); font-weight: 600; }
+.login-card.wide { max-width: 36rem; }
+.locked-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0 1rem; }
+.field input[readonly] { background: var(--page); color: var(--text-2); }
+.verified-ids { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-bottom: 1rem; font-size: 0.9rem; }
+.code-field input { font-size: 1.5rem; letter-spacing: 0.35em; }
+.with-action { position: relative; }
+.with-action .link-button { position: absolute; right: 0; top: 0; }
+.plain-steps { padding-left: 1.25rem; }
+.plain-steps li + li { margin-top: 0.5rem; }
+.reason-list { padding-left: 1.1rem; }
+.reason-list li + li { margin-top: 0.75rem; }
+.reason-list .sub { display: block; color: var(--text-2); }
+.token-value { font-size: 1.4rem; font-weight: 650; letter-spacing: 0.05em; overflow-wrap: anywhere; }
+.selfie { text-align: center; }
+.selfie-frame { position: relative; width: min(17rem, 80vw); aspect-ratio: 1; margin: 0.5rem auto 1rem; border-radius: 50%; overflow: hidden; background: var(--ink); border: 4px solid var(--line-strong); display: grid; place-items: center; }
+.selfie-frame.is-on { border-color: var(--brass); }
+.selfie-frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); opacity: 0; }
+.selfie-frame.is-on video { opacity: 1; }
+.selfie-hint { color: #fff; padding: 1rem; }

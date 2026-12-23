@@ -71,6 +71,7 @@ export function openSecurityStore({ file, pepper, now = () => Date.now() }) {
     addPasskey: db.prepare('INSERT INTO passkeys (id, username, public_key, alg, sign_count, label, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'),
     usedPasskey: db.prepare('UPDATE passkeys SET sign_count = ?, last_used_at = ? WHERE id = ? AND username = ?'),
     removePasskey: db.prepare('DELETE FROM passkeys WHERE username = ? AND id = ? RETURNING label'),
+    activated: db.prepare("SELECT at FROM security_events WHERE username = ? AND event IN ('pin_set', 'pin_reset') ORDER BY at DESC LIMIT 1"),
     event: db.prepare('INSERT INTO security_events (at, username, event, detail) VALUES (?, ?, ?, ?)')
   };
 
@@ -136,6 +137,10 @@ export function openSecurityStore({ file, pepper, now = () => Date.now() }) {
       return q.removePasskey.get(username, id)?.label ?? null;
     },
 
+    /** When the PIN was last set for the first time or reset: the start of CBN's 24-hour activation limit. */
+    activatedAt(username) {
+      return q.activated.get(username)?.at ?? null;
+    },
     record(username, event, detail = null) {
       q.event.run(now(), username, event, detail);
     },

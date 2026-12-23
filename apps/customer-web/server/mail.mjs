@@ -1,4 +1,5 @@
-// Sends plain-text email over SMTP with Node's standard library (no dependencies).
+// Sends email with Node's standard library (no dependencies), through Brevo's API or any SMTP server
+// (Brevo's own relay included: smtp-relay.brevo.com, port 587).
 // Used for security emails (PIN and device changes). Supports plain SMTP (local test mailbox), STARTTLS and implicit TLS.
 import net from 'node:net';
 import tls from 'node:tls';
@@ -75,10 +76,20 @@ export function createSmtpMailer({ host, port, security, user, password, from, t
     };
   }
 
-  function message({ to, subject, text }) {
-    const body = Buffer.from(text.replace(/\r?\n/g, '\r\n'), 'utf8')
-      .toString('base64')
-      .replace(/.{76}/g, '$&\r\n');
+  function message({ to, subject, text, html, attachments = [] }) {
+    const wrap = (data) => data.toString('base64').replace(/.{76}/g, '$&\r\n');
+    const part = (type, value) => `Content-Type: ${type}; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n${wrap(Buffer.from(value.replace(/\r?\n/g, '\r\n'), 'utf8'))}`;
+    const join = (kind, parts) => {
+      const mark = `=_${randomUUID()}`;
+      return `Content-Type: multipart/${kind}; boundary="${mark}"\r\n\r\n${parts.map((p) => `--${mark}\r\n${p}\r\n`).join('')}--${mark}--`;
+    };
+    let body = html ? join('alternative', [part('text/plain', text), part('text/html', html)]) : part('text/plain', text);
+    if (attachments.length) {
+      body = join('mixed', [body, ...attachments.map((a) => {
+        const name = a.name.replace(/[^A-Za-z0-9._-]/g, '_');
+        return `Content-Type: application/octet-stream; name="${name}"\r\nContent-Disposition: attachment; filename="${name}"\r\nContent-Transfer-Encoding: base64\r\n\r\n${wrap(Buffer.from(a.content, 'base64'))}`;
+      })]);
+    }
     return [
       `From: ${from}`,
       `To: <${to}>`,
@@ -86,15 +97,13 @@ export function createSmtpMailer({ host, port, security, user, password, from, t
       `Date: ${new Date().toUTCString().replace('GMT', '+0000')}`,
       `Message-ID: <${randomUUID()}@${fromAddress.split('@')[1]}>`,
       'MIME-Version: 1.0',
-      'Content-Type: text/plain; charset=UTF-8',
-      'Content-Transfer-Encoding: base64',
-      '',
       body,
       ''
     ].join('\r\n');
   }
 
-  async function send({ to, subject, text }) {
+  /** attachments: [{ name, content }], content in base64. */
+  async function send({ to, subject, text, html, attachments }) {
     if (!isEmail(to)) throw new Error('Refusing to send to an invalid address');
     let socket = await connect();
     let reader = replies(socket);
@@ -126,19 +135,55 @@ export function createSmtpMailer({ host, port, security, user, password, from, t
       await step(`MAIL FROM:<${fromAddress}>`, [250], 'MAIL FROM');
       await step(`RCPT TO:<${to}>`, [250, 251], 'RCPT TO');
       await step('DATA', [354], 'DATA');
-      await step(`${message({ to, subject, text })}.`, [250], 'message');
+      await step(`${message({ to, subject, text, html, attachments })}.`, [250], 'message');
       socket.write('QUIT\r\n');
     } finally {
       socket.end();
     }
   }
 
-  return { send };
+  return { label: `SMTP (${host})`, send };
+}
+
+/**
+ * Brevo's transactional email API (https://developers.brevo.com/reference/sendtransacemail).
+ * The sender address must be verified in the Brevo account.
+ * @param {{ apiKey: string, from: string, baseUrl?: string, timeoutMs?: number, fetchImpl?: typeof fetch }} options
+ */
+export function createBrevoMailer({ apiKey, from, baseUrl = 'https://api.brevo.com', timeoutMs = 30_000, fetchImpl = fetch }) {
+  if (!apiKey) throw new Error('BREVO_API_KEY is not set.');
+  const address = (/<([^>]+)>/.exec(from) || [, from])[1].trim();
+  if (!isEmail(address)) throw new Error('XMYLO_MAIL_FROM must contain a valid email address.');
+  const name = from.includes('<') ? from.slice(0, from.indexOf('<')).trim().replace(/^"|"$/g, '').slice(0, 70) : '';
+  const escape = (v) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return {
+    label: 'Brevo',
+    async send({ to, subject, text, html, attachments = [] }) {
+      if (!isEmail(to)) throw new Error('Refusing to send to an invalid address');
+      const res = await fetchImpl(new URL('/v3/smtp/email', baseUrl), {
+        method: 'POST',
+        headers: { 'api-key': apiKey, 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          sender: { email: address, ...(name ? { name } : {}) },
+          to: [{ email: to }],
+          subject,
+          textContent: text,
+          htmlContent: html ?? `<!doctype html><html lang="en"><body style="font-family:Arial,sans-serif;font-size:14px;white-space:pre-line">${escape(text)}</body></html>`,
+          ...(attachments.length ? { attachment: attachments.map((a) => ({ name: a.name, content: a.content })) } : {})
+        }),
+        signal: AbortSignal.timeout(timeoutMs)
+      });
+      const body = await res.json().catch(() => ({}));
+      if (res.status !== 201 && res.status !== 202) throw new Error(`Brevo refused the email (${res.status}${body.code ? ` ${body.code}` : ''}${body.message ? `: ${String(body.message).slice(0, 160)}` : ''})`);
+      return { messageId: body.messageId ?? null };
+    }
+  };
 }
 
 /** Development only: prints the message instead of sending it. */
 export function createLogMailer(log = console.log) {
   return {
+    label: 'console',
     async send({ to, subject, text }) {
       log(`[dev mail] to ${to} | ${subject}\n${text}`);
     }

@@ -7,10 +7,43 @@
  */
 
 import { Injectable, inject } from '@angular/core';
-import { HttpEvent, HttpInterceptor, HttpHandler, HttpRequest } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { HttpEvent, HttpInterceptor, HttpHandler, HttpRequest, HttpErrorResponse } from '@angular/common/http';
+import { Observable, throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { AuthService } from './auth.service';
 import { environment } from '../../environments/environment';
+
+/** Fineract accepts a token up to a minute after it expires. */
+const CLOCK_SKEW_MS = 60_000;
+
+/**
+ * Xmylo: Fineract 1.12.1 answers an expired token with a bare 500 instead of a 401 (its translation library fails while
+ * wording the refusal), so the session was never renewed and screens failed after a few minutes. It counts as a 401
+ * only when the token was already past the time Fineract accepts when it was SENT: the request was then refused before
+ * any banking code ran, so sending it again cannot repeat a payment.
+ */
+export function refusedAsExpired(error: unknown, token: string, sentAt: number, method: string): boolean {
+  if (!(error instanceof HttpErrorResponse) || error.status !== 500) return false;
+  let expires: number;
+  try {
+    expires = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).exp * 1000;
+  } catch {
+    return false;
+  }
+  if (!(sentAt > expires + CLOCK_SKEW_MS)) return false;
+  const body = error.error;
+  if (body instanceof Blob || body instanceof ArrayBuffer) return method === 'GET';
+  return body?.error === 'Internal Server Error' && typeof body.path === 'string' && !body.developerMessage;
+}
+
+const asUnauthorized = (e: HttpErrorResponse) =>
+  new HttpErrorResponse({
+    status: 401,
+    statusText: 'Unauthorized',
+    url: e.url ?? undefined,
+    headers: e.headers,
+    error: e.error
+  });
 
 /**
  * Adds the OIDC bearer token and tenant header to requests.
@@ -41,6 +74,17 @@ export class TokenInterceptor implements HttpInterceptor {
       headersConfig['Authorization'] = `Bearer ${token}`;
     }
 
-    return next.handle(req.clone({ setHeaders: headersConfig }));
+    const sentAt = Date.now();
+    return next
+      .handle(req.clone({ setHeaders: headersConfig }))
+      .pipe(
+        catchError((error) =>
+          throwError(() =>
+            headersConfig['Authorization'] && refusedAsExpired(error, token, sentAt, req.method)
+              ? asUnauthorized(error)
+              : error
+          )
+        )
+      );
   }
 }

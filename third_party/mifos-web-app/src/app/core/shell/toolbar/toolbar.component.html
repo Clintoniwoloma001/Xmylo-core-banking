@@ -67,6 +67,16 @@
         <fa-icon class="mr-05" icon="money-bill-alt" size="lg"></fa-icon>
         {{ 'labels.menus.Accounting' | translate }}
       </a>
+      <!-- Xmylo: compliance and audit -->
+      <a
+        class="tab-link"
+        [routerLink]="['/compliance']"
+        tabindex="0"
+        *mifosxHasPermission="'READ_xmylo_compliance_review'"
+      >
+        <fa-icon class="mr-05" icon="shield-alt" size="lg"></fa-icon>
+        Compliance
+      </a>
       <a
         #reports
         class="tab-link"
@@ -168,6 +178,13 @@
   <button mat-menu-item routerLink="/loans" tabindex="0" *mifosxHasPermission="'READ_LOAN'">
     {{ 'labels.menus.Loans' | translate }}
   </button>
+  <!-- Xmylo: digital payments and settlement -->
+  <button mat-menu-item routerLink="/payments" tabindex="0" *mifosxHasPermission="['READ_JOURNALENTRY', 'READ_AUDIT']">
+    Payments
+  </button>
+  <button mat-menu-item routerLink="/scheduled-reports" tabindex="0" *mifosxHasPermission="'READ_REPORTMAILINGJOB'">
+    Scheduled reports
+  </button>
   <button mat-menu-item routerLink="/groups" tabindex="0" *mifosxHasPermission="'READ_GROUP'">
     {{ 'labels.menus.Groups' | translate }}
   </button>
@@ -175,6 +192,9 @@
     {{ 'labels.menus.Centers' | translate }}
   </button>
   <span class="hide-lt-md">
+    <button mat-menu-item routerLink="/compliance" tabindex="0" *mifosxHasPermission="'READ_xmylo_compliance_review'">
+      Compliance
+    </button>
     <button
       mat-menu-item
       [routerLink]="['/accounting']"

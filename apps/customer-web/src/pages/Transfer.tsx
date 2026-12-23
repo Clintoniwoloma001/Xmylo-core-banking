@@ -1,15 +1,26 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, ApiError, newRequestId, type Approval, type Receipt, type Security, type TransferRequest } from '../api';
-import { useAuth } from '../App';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { api, ApiError, newRequestId, type PaymentReceipt, type PaymentRequest, type Receipt, type TransferRequest } from '../api';
+import { Approve } from '../approve';
 import { amountInput, formatDate, formatMoney, groupDigits, withCommas } from '../format';
-import { PIN_LENGTH, PinField, SetPinForm } from '../security';
+import { PaymentReceiptView, RecentPayments } from '../payments';
 import { ErrorNotice, Field, Loading, Money, Notice, PageHeader, SelectField } from '../ui';
-import { approveWithDevice, biometricProblem, biometricsSupported, deviceKeys } from '../webauthn';
 
 type Step = 'details' | 'review' | 'done';
-type Kind = 'own' | 'beneficiary';
+type Kind = 'own' | 'beneficiary' | 'external';
+
+/** Looks up who owns an account at another bank as soon as the bank and a 10-digit number are in. */
+function useNameEnquiry(bankCode: string, accountNumber: string) {
+  const ready = !!bankCode && /^\d{10}$/.test(accountNumber);
+  return useQuery({
+    queryKey: ['name-enquiry', bankCode, accountNumber],
+    queryFn: () => api.nameEnquiry(bankCode, accountNumber),
+    enabled: ready,
+    staleTime: 10 * 60_000,
+    retry: false
+  });
+}
 
 function ReceiptView({ receipt, onAgain }: { receipt: Receipt; onAgain: () => void }) {
   return (
@@ -65,138 +76,6 @@ function ReceiptView({ receipt, onAgain }: { receipt: Receipt; onAgain: () => vo
   );
 }
 
-/**
- * The last step: every transfer is approved with the transfer PIN, or with the fingerprint / face of a
- * device the customer set up. Customers without a PIN set one here first.
- */
-function Approve({ request, label, onSent }: { request: TransferRequest; label: string; onSent: (r: Receipt) => void }) {
-  const { session, refresh } = useAuth();
-  const client = useQueryClient();
-  const username = session?.customer.username ?? '';
-  const security = useQuery({ queryKey: ['security'], queryFn: api.security });
-  const [pin, setPin] = useState('');
-  const [pinError, setPinError] = useState<string | null>(null);
-  const [problem, setProblem] = useState<ApiError | null>(null);
-  const [canUseDevice, setCanUseDevice] = useState(false);
-  const [waiting, setWaiting] = useState(false);
-
-  const send = useMutation({
-    mutationFn: (approval: Approval) => api.transfer(request, approval),
-    onSuccess: onSent,
-    onError: (error) => {
-      setPin('');
-      const e = error instanceof ApiError ? error : new ApiError(0, 'Something went wrong. Please try again.');
-      if (e.code === 'PIN_WRONG') setPinError(e.message);
-      else setProblem(e);
-      if (e.code === 'PIN_LOCKED' || e.code === 'PIN_REQUIRED') client.invalidateQueries({ queryKey: ['security'] });
-    }
-  });
-
-  const keys = security.data?.biometrics.map((d) => d.id) ?? [];
-  useEffect(() => {
-    const mine = deviceKeys(username).filter((id) => keys.includes(id));
-    if (!mine.length) return setCanUseDevice(false);
-    biometricsSupported().then(setCanUseDevice);
-    // keys is derived from the query data
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [username, security.data]);
-
-  if (security.isPending) return <Loading label="Checking your PIN" />;
-  if (security.isError) return <ErrorNotice error={security.error} retry={() => security.refetch()} />;
-  const status = security.data.pin;
-  const busy = send.isPending || waiting;
-
-  if (!status.set) {
-    return (
-      <div className="approve">
-        <h2>Set up your transfer PIN</h2>
-        <p className="muted">You need a {PIN_LENGTH}-digit PIN to send money. You'll use it to approve every transfer.</p>
-        <SetPinForm
-          mode="first"
-          submitLabel="Save PIN and continue"
-          onDone={(s: Security) => {
-            client.setQueryData(['security'], s);
-            refresh().catch(() => {});
-          }}
-        />
-      </div>
-    );
-  }
-  if (status.locked) {
-    return (
-      <Notice tone="error">
-        Your transfer PIN is locked after too many wrong tries. <Link to="/profile#security">Reset it in your profile</Link>, then come back.
-      </Notice>
-    );
-  }
-
-  function withPin(e: FormEvent) {
-    e.preventDefault();
-    setProblem(null);
-    if (pin.length !== PIN_LENGTH) return setPinError(`Enter your ${PIN_LENGTH}-digit transfer PIN.`);
-    setPinError(null);
-    send.mutate({ method: 'pin', pin });
-  }
-
-  async function withDevice() {
-    setProblem(null);
-    setPinError(null);
-    setWaiting(true);
-    try {
-      const options = await api.transferChallenge(request);
-      const credential = await approveWithDevice(options, deviceKeys(username));
-      send.mutate({ method: 'biometric', credential });
-    } catch (err) {
-      if (err instanceof ApiError) setProblem(err);
-      else {
-        const why = biometricProblem(err);
-        if (why) setProblem(new ApiError(0, why));
-      }
-    } finally {
-      setWaiting(false);
-    }
-  }
-
-  return (
-    <form className="approve" onSubmit={withPin} noValidate>
-      <PinField
-        label="Transfer PIN"
-        value={pin}
-        onChange={setPin}
-        error={pinError}
-        hint={`Enter your ${PIN_LENGTH}-digit PIN to approve this transfer.`}
-        autoFocus
-      />
-      {problem && (
-        <Notice tone="error">
-          {problem.message}
-          {problem.code === 'PIN_LOCKED' && (
-            <>
-              {' '}
-              <Link to="/profile#security">Reset your PIN</Link>
-            </>
-          )}
-        </Notice>
-      )}
-      <div className="button-row">
-        <button type="submit" className="button" disabled={busy}>
-          {send.isPending ? 'Sending…' : label}
-        </button>
-      </div>
-      {canUseDevice && (
-        <>
-          <p className="or-divider">
-            <span>or</span>
-          </p>
-          <button type="button" className="button button-quiet button-block" onClick={withDevice} disabled={busy}>
-            {waiting ? 'Waiting for your device…' : 'Approve with fingerprint or face'}
-          </button>
-        </>
-      )}
-    </form>
-  );
-}
-
 export function TransferPage() {
   const [params] = useSearchParams();
   const client = useQueryClient();
@@ -209,6 +88,13 @@ export function TransferPage() {
   const [narration, setNarration] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [request, setRequest] = useState<TransferRequest | null>(null);
+  const [payment, setPayment] = useState<PaymentRequest | null>(null);
+  const [bankCode, setBankCode] = useState('');
+  const [accountNumber, setAccountNumber] = useState('');
+  const [fee, setFee] = useState<number | null>(null);
+  const [paid, setPaid] = useState<PaymentReceipt | null>(null);
+  const banks = useQuery({ queryKey: ['banks'], queryFn: api.banks, staleTime: 3_600_000, enabled: kind === 'external' });
+  const payee = useNameEnquiry(bankCode, accountNumber);
 
   // Pre-select from the link that opened the page (?from=3, ?to=loan-1, ?beneficiary=<saved beneficiary id>).
   useEffect(() => {
@@ -219,6 +105,7 @@ export function TransferPage() {
     setFromId(from && data.from.some((a) => String(a.id) === from) ? from : first ? String(first.id) : '');
     const to = params.get('to');
     const beneficiary = params.get('beneficiary');
+    if (params.get('kind') === 'external') setKind('external');
     const saved = beneficiary ? data.beneficiaries.find((b) => String(b.id) === beneficiary) : undefined;
     if (saved) {
       setKind('beneficiary');
@@ -251,6 +138,24 @@ export function TransferPage() {
   if (options.isError) return <ErrorNotice error={options.error} retry={() => options.refetch()} />;
   if (!data) return null;
 
+  if (step === 'done' && paid) {
+    return (
+      <div className="narrow">
+        <PaymentReceiptView
+          receipt={paid}
+          againLabel="Make another transfer"
+          onAgain={() => {
+            setPaid(null);
+            setAmount('');
+            setNarration('');
+            setPayment(null);
+            setStep('details');
+          }}
+        />
+      </div>
+    );
+  }
+
   if (step === 'done' && receipt) {
     return (
       <div className="narrow">
@@ -277,11 +182,33 @@ export function TransferPage() {
     );
   }
 
-  function review(e: FormEvent) {
+  async function review(e: FormEvent) {
     e.preventDefault();
     const next: Record<string, string> = {};
     const value = Number(amount || 0);
     if (!from) next.from = 'Choose an account to pay from.';
+    if (kind === 'external') {
+      if (!bankCode) next.bank = 'Choose the bank.';
+      if (!/^\d{10}$/.test(accountNumber)) next.accountNumber = 'Account numbers have 10 digits.';
+      else if (payee.isError) next.accountNumber = payee.error instanceof ApiError ? payee.error.message : "We couldn't confirm this account.";
+      else if (!payee.data) next.accountNumber = 'Wait for the account name to show.';
+      if (!amount || !(value > 0)) next.amount = 'Enter an amount.';
+      setErrors(next);
+      if (Object.keys(next).length) return;
+      try {
+        const f = await api.fee('transfer', amount);
+        if (from && value + f.total > from.balance) {
+          setErrors({ amount: `With the ${formatMoney(f.total)} fee you need ${formatMoney(value + f.total)}; this account has ${formatMoney(from.balance)}.` });
+          return;
+        }
+        setFee(f.total);
+      } catch {
+        setFee(null);
+      }
+      setPayment({ requestId: newRequestId(), kind: 'external', fromAccountId: from!.id, bankCode, accountNumber, amount, narration: narration.trim() });
+      setStep('review');
+      return;
+    }
     if (kind === 'own' && !ownTarget) next.to = 'Choose an account to pay into.';
     if (kind === 'beneficiary' && !beneficiary) next.to = 'Choose a beneficiary.';
     if (!amount || !(value > 0)) next.amount = 'Enter an amount.';
@@ -303,6 +230,71 @@ export function TransferPage() {
       narration: narration.trim()
     });
     setStep('review');
+  }
+
+  if (step === 'review' && payment && payment.kind === 'external' && from && payee.data) {
+    const total = Number(payment.amount) + (fee ?? 0);
+    return (
+      <div className="narrow">
+        <PageHeader title="Check and confirm" />
+        <section className="panel form-panel review" aria-live="polite">
+          <p className="review-amount">
+            <Money amount={Number(payment.amount)} />
+          </p>
+          <dl className="summary-list">
+            <div>
+              <dt>To</dt>
+              <dd>
+                {payee.data.accountName}
+                <span className="sub tnum">
+                  {payee.data.bankName} · {groupDigits(payment.accountNumber)}
+                </span>
+              </dd>
+            </div>
+            <div>
+              <dt>From</dt>
+              <dd>
+                {from.product}
+                <span className="sub tnum">{groupDigits(from.accountNo)}</span>
+              </dd>
+            </div>
+            <div>
+              <dt>Fee</dt>
+              <dd>{fee === null ? 'Shown on your receipt' : `${formatMoney(fee)} (incl. 7.5% VAT)`}</dd>
+            </div>
+            <div className="summary-total">
+              <dt>Total</dt>
+              <dd>
+                <Money amount={total} />
+              </dd>
+            </div>
+            {payment.narration && (
+              <div>
+                <dt>Description</dt>
+                <dd>{payment.narration}</dd>
+              </div>
+            )}
+          </dl>
+          <p className="muted small">Money sent to another bank can't be called back. Check the name: it comes from the receiving bank.</p>
+          <button type="button" className="link-button" onClick={() => setStep('details')}>
+            Edit details
+          </button>
+          <Approve
+            label={`Send ${formatMoney(Number(payment.amount))}`}
+            amount={Number(payment.amount)}
+            submit={(approval) => api.pay(payment, approval)}
+            challenge={() => api.challenge(payment)}
+            onDone={(r: PaymentReceipt) => {
+              setPaid(r);
+              setStep('done');
+              client.invalidateQueries({ queryKey: ['overview'] });
+              client.invalidateQueries({ queryKey: ['transfer-options'] });
+              client.invalidateQueries({ queryKey: ['payments'] });
+            }}
+          />
+        </section>
+      </div>
+    );
   }
 
   if (step === 'review' && request && from) {
@@ -351,9 +343,11 @@ export function TransferPage() {
             Edit details
           </button>
           <Approve
-            request={request}
             label={`${ownTarget?.kind === 'loan' && kind === 'own' ? 'Repay' : 'Send'} ${formatMoney(Number(request.amount))}`}
-            onSent={sent}
+            amount={Number(request.amount)}
+            submit={(approval) => api.transfer(request, approval)}
+            challenge={() => api.challenge(request)}
+            onDone={sent}
           />
         </section>
       </div>
@@ -381,8 +375,47 @@ export function TransferPage() {
             <button type="button" aria-pressed={kind === 'beneficiary'} onClick={() => (setKind('beneficiary'), setToKey(''))}>
               A beneficiary
             </button>
+            <button type="button" aria-pressed={kind === 'external'} onClick={() => (setKind('external'), setToKey(''))}>
+              Another bank
+            </button>
           </div>
-          {kind === 'own' ? (
+          {kind === 'external' ? (
+            banks.isPending ? (
+              <Loading label="Loading banks" />
+            ) : banks.isError ? (
+              <ErrorNotice error={banks.error} retry={() => banks.refetch()} />
+            ) : (
+              <>
+                {banks.data.simulated && <Notice tone="warning">Test mode: transfers to other banks are simulated and no money leaves the bank.</Notice>}
+                <SelectField label="Bank" value={bankCode} onChange={setBankCode} error={errors.bank}>
+                  <option value="">Choose the bank</option>
+                  {banks.data.banks.filter((b) => !b.own).map((b) => (
+                    <option key={b.code} value={b.code}>
+                      {b.name}
+                    </option>
+                  ))}
+                </SelectField>
+                <Field
+                  label="Account number"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  maxLength={10}
+                  value={accountNumber}
+                  onChange={(e) => setAccountNumber(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                  error={errors.accountNumber ?? (payee.isError ? (payee.error instanceof ApiError ? payee.error.message : "We couldn't confirm this account.") : null)}
+                  hint={
+                    payee.isFetching ? (
+                      'Checking the account name…'
+                    ) : payee.data ? (
+                      <strong className="payee-name">✓ {payee.data.accountName}</strong>
+                    ) : (
+                      'The account name shows here once the bank confirms it.'
+                    )
+                  }
+                />
+              </>
+            )
+          ) : kind === 'own' ? (
             ownTargets.length === 0 ? (
               <p className="muted">You have no other account to pay into.</p>
             ) : (
@@ -430,6 +463,8 @@ export function TransferPage() {
               <button type="button" className="link-button" onClick={() => setAmount(ownTarget.balance.toFixed(2))}>
                 Pay off in full: {formatMoney(ownTarget.balance)}
               </button>
+            ) : kind === 'external' ? (
+              'A fee of ₦10 to ₦50 plus VAT applies, shown before you approve.'
             ) : kind === 'beneficiary' && beneficiary?.transferLimit ? (
               `Limit ${formatMoney(beneficiary.transferLimit)} per transfer`
             ) : from ? (
@@ -442,6 +477,7 @@ export function TransferPage() {
           Continue
         </button>
       </form>
+      {kind === 'external' && <RecentPayments kind="transfer" />}
     </div>
   );
 }

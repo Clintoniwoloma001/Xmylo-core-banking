@@ -8,7 +8,8 @@ import { createFineract } from './fineract.mjs';
 import { createOidc } from './oidc.mjs';
 import { createSessionStore } from './sessions.mjs';
 import { openSecurityStore } from './security-store.mjs';
-import { createLogMailer, createSmtpMailer } from './mail.mjs';
+import { createBrevoMailer, createLogMailer, createSmtpMailer } from './mail.mjs';
+import { createCompliance, createHub } from './services.mjs';
 
 const flag = (value) => /^(1|true|yes)$/i.test(String(value ?? ''));
 
@@ -36,10 +37,14 @@ export function loadConfig(env = process.env) {
       clientSecret: env.XMYLO_OIDC_CLIENT_SECRET || ''
     },
     pinPepper: env.XMYLO_PIN_PEPPER || '',
+    // The integration hub and the compliance service, each called with this bank's own key.
+    hub: env.XMYLO_HUB_URL ? { url: env.XMYLO_HUB_URL, key: env.XMYLO_HUB_KEY || '' } : null,
+    compliance: env.XMYLO_COMPLIANCE_URL ? { url: env.XMYLO_COMPLIANCE_URL, key: env.XMYLO_COMPLIANCE_KEY || '' } : null,
     dataDir: env.XMYLO_DATA_DIR || fileURLToPath(new URL('../.data', import.meta.url)),
-    // Security emails (PIN changed or locked, devices added). smtp sends real email; log prints them
+    // Security emails (PIN changed or locked, devices added). smtp and brevo send real email; log prints them
     // to the console and only works outside production.
     mailDelivery: env.XMYLO_MAIL_DELIVERY || 'smtp',
+    brevoKey: env.BREVO_API_KEY || '',
     production: env.NODE_ENV === 'production',
     smtp: {
       host: env.XMYLO_SMTP_HOST || '',
@@ -58,6 +63,7 @@ export function createMailer(config, log = console.log) {
     if (config.production) throw new Error('XMYLO_MAIL_DELIVERY=log prints security emails and is not allowed in production.');
     return createLogMailer(log);
   }
+  if (config.mailDelivery === 'brevo') return createBrevoMailer({ apiKey: config.brevoKey, from: config.smtp.from });
   if (config.mailDelivery !== 'smtp') throw new Error(`Unknown XMYLO_MAIL_DELIVERY: ${config.mailDelivery}`);
   if (!config.smtp.host) {
     log('Security emails are OFF: set XMYLO_SMTP_HOST to tell customers about PIN and device changes.');
@@ -83,12 +89,12 @@ const TYPES = {
 
 const SECURITY_HEADERS = {
   'Content-Security-Policy':
-    "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; " +
+    "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; manifest-src 'self'; worker-src 'self'; font-src 'self'; connect-src 'self'; " +
     "object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'no-referrer',
-  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), publickey-credentials-create=(self), publickey-credentials-get=(self)',
+  'Permissions-Policy': 'camera=(self), microphone=(), geolocation=(), payment=(), publickey-credentials-create=(self), publickey-credentials-get=(self)',
   'Cross-Origin-Opener-Policy': 'same-origin',
   'Cross-Origin-Resource-Policy': 'same-origin'
 };
@@ -132,7 +138,7 @@ function serveStatic(req, res, pathname, root) {
   else createReadStream(file).pipe(res);
 }
 
-export function createServer(config = loadConfig(), { serveFiles = true, log, mailer, now, oidc, store } = {}) {
+export function createServer(config = loadConfig(), { serveFiles = true, log, mailer, now, oidc, store, limits } = {}) {
   if (!oidc && !config.oidc.clientSecret) throw new Error('XMYLO_OIDC_CLIENT_SECRET is not set.');
   const fineract = createFineract({ baseUrl: config.fineractUrl, tenant: config.tenant, allowSelfSigned: config.allowSelfSigned });
   const sessions = createSessionStore({ idleMs: config.idleMs, absoluteMs: config.absoluteMs });
@@ -145,10 +151,13 @@ export function createServer(config = loadConfig(), { serveFiles = true, log, ma
     store: security,
     mailer: mailer === undefined ? createMailer(config, log) : mailer,
     publicUrl: config.publicUrl,
+    hub: config.hub ? createHub({ ...config.hub, tenant: config.tenant }) : null,
+    compliance: config.compliance ? createCompliance({ ...config.compliance, tenant: config.tenant }) : null,
     secureCookie: config.secureCookie,
     trustProxy: config.trustProxy,
     idleMs: config.idleMs,
     absoluteMs: config.absoluteMs,
+    limits,
     log,
     now
   });
@@ -160,6 +169,7 @@ export function createServer(config = loadConfig(), { serveFiles = true, log, ma
     let pathname;
     try {
       pathname = new URL(req.url ?? '/', 'http://localhost').pathname;
+      decodeURIComponent(pathname); // malformed escapes are a bad request, not a server error
     } catch {
       res.writeHead(400);
       res.end();
@@ -183,6 +193,9 @@ export function createServer(config = loadConfig(), { serveFiles = true, log, ma
       res.end();
     }
   });
+  // Slow senders do not hold connections open. A selfie over a weak mobile connection still fits.
+  server.headersTimeout = 15_000;
+  server.requestTimeout = 60_000;
   server.on('close', () => {
     sessions.close();
     api.close();

@@ -100,6 +100,19 @@ const routes: Routes = [
     path: 'appusers',
     loadChildren: () => import('./users/users.module').then((m) => m.UsersModule)
   },
+  // Xmylo: compliance and audit; digital payments and settlement.
+  {
+    path: 'compliance',
+    loadChildren: () => import('./xmylo/xmylo.routes').then((m) => m.COMPLIANCE_ROUTES)
+  },
+  {
+    path: 'payments',
+    loadChildren: () => import('./xmylo/xmylo.routes').then((m) => m.PAYMENTS_ROUTES)
+  },
+  {
+    path: 'scheduled-reports',
+    loadChildren: () => import('./xmylo/xmylo.routes').then((m) => m.SCHEDULED_REPORTS_ROUTES)
+  },
   {
     path: 'callback',
     component: CallbackComponent

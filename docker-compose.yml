@@ -12,6 +12,7 @@ name: xmylo-banking
 #   staff     - Xmylo staff / back-office console http://localhost:4201
 #   mailbox   - test mailbox for security emails  http://localhost:4202
 #   keycloak  - sign-in for staff and customers   http://localhost:4203 (password + authenticator app)
+#   compliance - Prembly sanctions / PEP screening, BVN / NIN checks, KYC tiers, transfer limits (internal only)
 #
 # Sign-in: both web apps send people to Keycloak, which asks for the password and a 6-digit code from an
 # authenticator app (set up with a QR code on first sign-in). Fineract trusts only Keycloak's tokens:
@@ -27,9 +28,20 @@ name: xmylo-banking
 # Starting without it used to leave the database password empty and crash-loop Fineract;
 # the ":?" guards below now make that an immediate, readable error instead.
 #
+# Least privilege: no Linux capabilities, no way to gain any, and a limit on processes.
+x-hardened: &hardened
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  pids_limit: 256
+x-hardened-java: &hardened-java
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  pids_limit: 1024
+
 services:
   db:
     container_name: xmylo-fineract-db
+    security_opt: ["no-new-privileges:true"]
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: root
@@ -76,6 +88,7 @@ services:
     # The realm (clients, sign-in flows, password and lockout rules) is imported from
     # infrastructure/keycloak/realm on first start only; later changes are made in the admin console.
     container_name: xmylo-identity
+    <<: *hardened-java
     image: quay.io/keycloak/keycloak:26.8.2
     command: ["start", "--import-realm"]
     depends_on:
@@ -97,12 +110,20 @@ services:
       KC_HEALTH_ENABLED: "true"
       KC_BOOTSTRAP_ADMIN_USERNAME: "${KEYCLOAK_ADMIN_USER:-admin}"
       KC_BOOTSTRAP_ADMIN_PASSWORD: "${KEYCLOAK_ADMIN_PASSWORD:?set KEYCLOAK_ADMIN_PASSWORD in .env.fineract}"
-      JAVA_OPTS_KC_HEAP: "-Xms128m -Xmx768m"
+      JAVA_OPTS_KC_HEAP: "-Xms96m -Xmx${XMYLO_KEYCLOAK_HEAP:-384m}"
       # Read by the realm file on first import.
       XMYLO_IB_URL: "${XMYLO_IB_URL:-http://localhost:4200}"
       XMYLO_STAFF_URL: "${XMYLO_STAFF_URL:-http://localhost:4201}"
       XMYLO_IB_CLIENT_SECRET: "${XMYLO_IB_CLIENT_SECRET:?set XMYLO_IB_CLIENT_SECRET in .env.fineract}"
       XMYLO_OPS_CLIENT_SECRET: "${XMYLO_OPS_CLIENT_SECRET:?set XMYLO_OPS_CLIENT_SECRET in .env.fineract}"
+      # Keycloak's own emails. Read on first import too; docker-compose.prod.yml sets the real mail server.
+      XMYLO_KC_SMTP_HOST: mailbox
+      XMYLO_KC_SMTP_PORT: "1025"
+      XMYLO_KC_SMTP_FROM: no-reply@xmylo.test
+      XMYLO_KC_SMTP_AUTH: "false"
+      XMYLO_KC_SMTP_STARTTLS: "false"
+      XMYLO_KC_SMTP_USER: none
+      XMYLO_KC_SMTP_PASSWORD: none
     volumes:
       - ./infrastructure/keycloak/realm:/opt/keycloak/data/import:ro
       - ./infrastructure/keycloak/themes/xmylo:/opt/keycloak/themes/xmylo:ro
@@ -125,6 +146,7 @@ services:
 
   fineract:
     container_name: xmylo-fineract
+    <<: *hardened-java
     image: apache/fineract:1.12.1
     depends_on:
       db:
@@ -148,7 +170,7 @@ services:
       FINERACT_DEFAULT_TENANTDB_PORT: 5432
       FINERACT_DEFAULT_TENANTDB_UID: postgres
       FINERACT_DEFAULT_TENANTDB_PWD: "${FINERACT_DB_PASSWORD:?pass --env-file .env.fineract}"
-      FINERACT_DEFAULT_MASTER_PASSWORD: fineract
+      FINERACT_DEFAULT_MASTER_PASSWORD: "${FINERACT_MASTER_PASSWORD:-fineract}"
       # Customer internet banking runs on Fineract's self-service API (off by default upstream).
       FINERACT_MODULE_SELF_SERVICE_ENABLED: "true"
       # Every API call carries a Keycloak access token (Bearer). Fineract checks its signature against
@@ -163,9 +185,12 @@ services:
       FINERACT_SECURITY_2FA_ENABLED: "false"
       FINERACT_MANAGEMENT_ENDPOINT_WEB_EXPOSURE_INCLUDE: health,info,prometheus
       SPRING_PROFILES_ACTIVE: test,diagnostics
-      JAVA_TOOL_OPTIONS: "-Xmx1G -XX:MaxRAMPercentage=80 -XX:+UseContainerSupport -XX:+UseStringDeduplication"
+      # Sized for a shared laptop: with a 1 GB heap Docker's VM ran out of memory and Linux kept killing Fineract
+      # (every client, loan and report request failed until it had rebooted). Give it more in production.
+      JAVA_TOOL_OPTIONS: "-Xms256m -Xmx${XMYLO_FINERACT_HEAP:-768m} -XX:+UseSerialGC -XX:ReservedCodeCacheSize=160m -XX:+ExitOnOutOfMemoryError"
+    # Ready means the API answers, not just that the port is open (it opens well before).
     healthcheck:
-      test: ["CMD-SHELL", "nc -z localhost 8443"]
+      test: ["CMD-SHELL", "wget -q --no-check-certificate -O /dev/null https://localhost:8443/fineract-provider/actuator/health"]
       interval: 10s
       timeout: 5s
       retries: 60
@@ -180,6 +205,7 @@ services:
     # Test mailbox: catches security emails (transfer PIN changed, fingerprint or face sign-off added)
     # and Keycloak's emails. Local demo only; in production use a real provider.
     container_name: xmylo-mailbox
+    <<: *hardened
     image: node:22-bookworm-slim
     command: ["node", "/srv/mailbox/mailbox.mjs"]
     user: node
@@ -197,13 +223,176 @@ services:
       - xmylo-banking-net
     restart: unless-stopped
 
+  compliance:
+    # Sanctions / PEP screening through Prembly (or a local simulator when PREMBLY_API_KEY is empty), BVN and
+    # NIN checks, KYC tiers and internet banking transfer limits. Internal only: no port on the host.
+    container_name: xmylo-compliance
+    <<: *hardened
+    image: xmylo/compliance:local
+    build:
+      context: .
+      dockerfile: Dockerfile.compliance
+    depends_on:
+      keycloak:
+        condition: service_healthy
+      fineract:
+        condition: service_healthy
+    environment:
+      FINERACT_UPSTREAM: https://fineract:8443
+      FINERACT_ALLOW_SELF_SIGNED: "true"
+      # Banks (Fineract tenants) this service looks after. Each has its own records and keys.
+      XMYLO_TENANTS: "${XMYLO_TENANTS:-default}"
+      XMYLO_OIDC_TOKEN_URL: http://keycloak:8080/realms/xmylo/protocol/openid-connect/token
+      XMYLO_COMPLIANCE_CLIENT_SECRET: "${XMYLO_COMPLIANCE_CLIENT_SECRET:?set XMYLO_COMPLIANCE_CLIENT_SECRET in .env.fineract}"
+      XMYLO_COMPLIANCE_API_KEY: "${XMYLO_COMPLIANCE_API_KEY:?set XMYLO_COMPLIANCE_API_KEY in .env.fineract}"
+      XMYLO_COMPLIANCE_HOOK_KEY: "${XMYLO_COMPLIANCE_HOOK_KEY:?set XMYLO_COMPLIANCE_HOOK_KEY in .env.fineract}"
+      XMYLO_COMPLIANCE_DATA_KEY: "${XMYLO_COMPLIANCE_DATA_KEY:?set XMYLO_COMPLIANCE_DATA_KEY in .env.fineract}"
+      # Prembly secret key (test_sk_... for the sandbox, live_sk_... for live). Empty: the local simulator.
+      PREMBLY_API_KEY: "${PREMBLY_API_KEY:-}"
+      PREMBLY_BASE_URL: "${PREMBLY_BASE_URL:-}"
+      # Other identity, screening and face-check providers. Each duty takes "auto" (every provider with keys,
+      # each backing up the one before) or the bank's own order, such as "prembly,qoreid".
+      QOREID_CLIENT_ID: "${QOREID_CLIENT_ID:-}"
+      QOREID_SECRET: "${QOREID_SECRET:-}"
+      QOREID_BASE_URL: "${QOREID_BASE_URL:-}"
+      QOREID_TOKEN_PATH: "${QOREID_TOKEN_PATH:-}"
+      DOJAH_APP_ID: "${DOJAH_APP_ID:-}"
+      DOJAH_SECRET_KEY: "${DOJAH_SECRET_KEY:-}"
+      DOJAH_BASE_URL: "${DOJAH_BASE_URL:-}"
+      KORAPAY_SECRET_KEY: "${KORAPAY_SECRET_KEY:-}"
+      XMYLO_IDENTITY_PROVIDER: "${XMYLO_IDENTITY_PROVIDER:-auto}"
+      XMYLO_LIVENESS_PROVIDER: "${XMYLO_LIVENESS_PROVIDER:-auto}"
+      XMYLO_FACE_PROVIDER: "${XMYLO_FACE_PROVIDER:-auto}"
+      XMYLO_REQUIRE_LIVE_PROVIDERS: "${XMYLO_REQUIRE_LIVE_PROVIDERS:-false}"
+      # Sanctions lists downloaded daily: "un,ofac" in production. Off here: real lists would flag demo customers.
+      XMYLO_WATCHLIST_SOURCES: "${XMYLO_WATCHLIST_SOURCES:-}"
+      XMYLO_SCREENING_MODE: "${XMYLO_SCREENING_MODE:-first}"
+      # CBN's NGN 20,000 cap for 24 hours after activation. 0 switches it off for demos; production uses 24.
+      XMYLO_NEW_ACTIVATION_HOURS: "${XMYLO_NEW_ACTIVATION_HOURS:-0}"
+      XMYLO_SCREENING_PROVIDER: "${XMYLO_SCREENING_PROVIDER:-auto}"
+      # Set to true in production so the service refuses to start without Prembly.
+      XMYLO_REQUIRE_PREMBLY: "${XMYLO_REQUIRE_PREMBLY:-false}"
+      XMYLO_ADVERSE_MEDIA: "${XMYLO_ADVERSE_MEDIA:-false}"
+      # Optional JSON overrides for limits and thresholds; see apps/compliance/server/engine.mjs.
+      XMYLO_COMPLIANCE_POLICY: "${XMYLO_COMPLIANCE_POLICY:-}"
+    read_only: true
+    tmpfs:
+      - /tmp
+    volumes:
+      - xmylo-compliance-data:/data
+    networks:
+      - xmylo-banking-net
+    restart: unless-stopped
+
+  hub:
+    # Integration hub: online account opening (BVN / NIN first, CBN KYC tiers), children's, joint and
+    # corporate accounts, interbank transfers and bills through NIBSS NIP, Paystack, Flutterwave, Korapay and
+    # Interswitch. Internal only: internet banking and the staff console call it; providers post to /hooks.
+    # With no provider keys it runs the payment SIMULATOR and no money leaves the bank.
+    container_name: xmylo-hub
+    <<: *hardened
+    image: xmylo/hub:local
+    build:
+      context: .
+      dockerfile: Dockerfile.hub
+    depends_on:
+      compliance:
+        condition: service_healthy
+      mailbox:
+        condition: service_started
+    environment:
+      FINERACT_UPSTREAM: https://fineract:8443
+      FINERACT_ALLOW_SELF_SIGNED: "true"
+      XMYLO_TENANTS: "${XMYLO_TENANTS:-default}"
+      XMYLO_OIDC_INTERNAL_URL: http://keycloak:8080/realms/xmylo
+      # Issuer of staff console tokens (what the browser sees), for /staff calls.
+      XMYLO_OIDC_ISSUER: "${XMYLO_IDENTITY_URL:-http://localhost:4203}/realms/xmylo"
+      XMYLO_HUB_CLIENT_SECRET: "${XMYLO_HUB_CLIENT_SECRET:?set XMYLO_HUB_CLIENT_SECRET in .env.fineract}"
+      XMYLO_HUB_API_KEY: "${XMYLO_HUB_API_KEY:?set XMYLO_HUB_API_KEY in .env.fineract}"
+      XMYLO_HUB_HOOK_KEY: "${XMYLO_HUB_HOOK_KEY:?set XMYLO_HUB_HOOK_KEY in .env.fineract}"
+      XMYLO_HUB_DATA_KEY: "${XMYLO_HUB_DATA_KEY:?set XMYLO_HUB_DATA_KEY in .env.fineract}"
+      XMYLO_COMPLIANCE_URL: http://compliance:8080
+      XMYLO_HUB_COMPLIANCE_KEY: "${XMYLO_IB_COMPLIANCE_KEY:?run ./scripts/xmylo.sh up to derive XMYLO_IB_COMPLIANCE_KEY}"
+      XMYLO_BANK_NAME: "${XMYLO_BANK_NAME:-Xmylo Demo MFB}"
+      # The bank's NIBSS institution code once it has one (also its code in the bank list).
+      XMYLO_BANK_CODE: "${XMYLO_BANK_CODE:-own}"
+      XMYLO_PUBLIC_URL: "${XMYLO_IB_URL:-http://localhost:4200}"
+      # Branch that online customers belong to (the demo's Yaba branch).
+      XMYLO_OFFICE_EXTERNAL_ID: "${XMYLO_OFFICE_EXTERNAL_ID:-YAB-001}"
+      # "smtp" (here the test mailbox) or "brevo" (BREVO_API_KEY, and a sender verified at Brevo in XMYLO_BREVO_FROM).
+      XMYLO_MAIL_DELIVERY: "${XMYLO_MAIL_DELIVERY:-smtp}"
+      BREVO_API_KEY: "${BREVO_API_KEY:-}"
+      XMYLO_SMTP_HOST: mailbox
+      XMYLO_SMTP_PORT: "1025"
+      XMYLO_SMTP_SECURITY: none
+      XMYLO_MAIL_FROM: "${XMYLO_BREVO_FROM:-Xmylo <no-reply@xmylo.test>}"
+      # Domains that scheduled reports may be emailed to, such as "bank.ng". Empty: any (demo only).
+      XMYLO_REPORT_EMAIL_DOMAINS: "${XMYLO_REPORT_EMAIL_DOMAINS:-}"
+      XMYLO_TRANSACTION_ALERTS: "${XMYLO_TRANSACTION_ALERTS:-true}"
+      # One-time codes by SMS: "mailbox" puts them in the test mailbox as <phone>@sms.xmylo.test;
+      # "termii" sends real SMS (TERMII_API_KEY, TERMII_SENDER_ID).
+      XMYLO_SMS_PROVIDER: "${XMYLO_SMS_PROVIDER:-mailbox}"
+      TERMII_API_KEY: "${TERMII_API_KEY:-}"
+      TERMII_SENDER_ID: "${TERMII_SENDER_ID:-}"
+      # Transfer rails in order of preference: simulator, nip, easypay, paystack, flutterwave, korapay, interswitch.
+      XMYLO_TRANSFER_RAILS: "${XMYLO_TRANSFER_RAILS:-simulator}"
+      # In order of preference: simulator, interswitch, flutterwave (such as "interswitch,flutterwave")
+      XMYLO_BILLS_PROVIDER: "${XMYLO_BILLS_PROVIDER:-simulator}"
+      XMYLO_FEES: "${XMYLO_FEES:-}"
+      XMYLO_NIP_URL: "${XMYLO_NIP_URL:-}"
+      XMYLO_NIP_API_KEY: "${XMYLO_NIP_API_KEY:-}"
+      XMYLO_NIP_INSTITUTION_CODE: "${XMYLO_NIP_INSTITUTION_CODE:-}"
+      PAYSTACK_SECRET_KEY: "${PAYSTACK_SECRET_KEY:-}"
+      FLUTTERWAVE_SECRET_KEY: "${FLUTTERWAVE_SECRET_KEY:-}"
+      FLUTTERWAVE_SECRET_HASH: "${FLUTTERWAVE_SECRET_HASH:-}"
+      KORAPAY_SECRET_KEY: "${KORAPAY_SECRET_KEY:-}"
+      KORAPAY_PAYOUT_EMAIL: "${KORAPAY_PAYOUT_EMAIL:-}"
+      # NIBSS EasyPay. Paths and field names come from NIBSS with the sandbox credentials.
+      EASYPAY_BASE_URL: "${EASYPAY_BASE_URL:-}"
+      EASYPAY_TOKEN_URL: "${EASYPAY_TOKEN_URL:-}"
+      EASYPAY_CLIENT_ID: "${EASYPAY_CLIENT_ID:-}"
+      EASYPAY_CLIENT_SECRET: "${EASYPAY_CLIENT_SECRET:-}"
+      EASYPAY_INSTITUTION_CODE: "${EASYPAY_INSTITUTION_CODE:-}"
+      EASYPAY_BILLER_ID: "${EASYPAY_BILLER_ID:-}"
+      EASYPAY_MANDATE_REFERENCE: "${EASYPAY_MANDATE_REFERENCE:-}"
+      EASYPAY_DEBIT_ACCOUNT: "${EASYPAY_DEBIT_ACCOUNT:-}"
+      EASYPAY_DEBIT_ACCOUNT_NAME: "${EASYPAY_DEBIT_ACCOUNT_NAME:-}"
+      # Credit bureaus for loan origination: "auto" uses every provider with keys, in this order.
+      CREDITCHEK_SECRET_KEY: "${CREDITCHEK_SECRET_KEY:-}"
+      CREDITCHEK_BASE_URL: "${CREDITCHEK_BASE_URL:-}"
+      DOJAH_APP_ID: "${DOJAH_APP_ID:-}"
+      DOJAH_SECRET_KEY: "${DOJAH_SECRET_KEY:-}"
+      DOJAH_BASE_URL: "${DOJAH_BASE_URL:-}"
+      XMYLO_CREDIT_PROVIDER: "${XMYLO_CREDIT_PROVIDER:-auto}"
+      XMYLO_CREDIT_POLICY: "${XMYLO_CREDIT_POLICY:-}"
+      XMYLO_REQUIRE_LIVE_PROVIDERS: "${XMYLO_REQUIRE_LIVE_PROVIDERS:-false}"
+      INTERSWITCH_CLIENT_ID: "${INTERSWITCH_CLIENT_ID:-}"
+      INTERSWITCH_SECRET: "${INTERSWITCH_SECRET:-}"
+      INTERSWITCH_TERMINAL_ID: "${INTERSWITCH_TERMINAL_ID:-}"
+      INTERSWITCH_BASE_URL: "${INTERSWITCH_BASE_URL:-}"
+      INTERSWITCH_PASSPORT_URL: "${INTERSWITCH_PASSPORT_URL:-}"
+    read_only: true
+    tmpfs:
+      - /tmp
+    volumes:
+      - xmylo-hub-data:/data
+    networks:
+      - xmylo-banking-net
+    restart: unless-stopped
+
   customer:
     container_name: xmylo-customer-web
+    <<: *hardened
+    read_only: true
+    tmpfs:
+      - /tmp
     image: xmylo/customer-web:local
     build:
       context: .
       dockerfile: Dockerfile.customer
     depends_on:
+      hub:
+        condition: service_healthy
       mailbox:
         condition: service_started
       keycloak:
@@ -231,10 +420,18 @@ services:
       XMYLO_DATA_DIR: /data
       # Security emails go to the address on the customer's record. Locally they land in the
       # test mailbox; in production use a real provider (port 587 with starttls, or 465 with tls).
+      XMYLO_MAIL_DELIVERY: "${XMYLO_MAIL_DELIVERY:-smtp}"
+      BREVO_API_KEY: "${BREVO_API_KEY:-}"
       XMYLO_SMTP_HOST: mailbox
       XMYLO_SMTP_PORT: "1025"
       XMYLO_SMTP_SECURITY: none
-      XMYLO_MAIL_FROM: "Xmylo <no-reply@xmylo.test>"
+      XMYLO_MAIL_FROM: "${XMYLO_BREVO_FROM:-Xmylo <no-reply@xmylo.test>}"
+      # The integration hub (account opening, KYC, other banks, bills, managed accounts) and the
+      # compliance service (limits), each with this bank's own key.
+      XMYLO_HUB_URL: http://hub:8080
+      XMYLO_HUB_KEY: "${XMYLO_IB_HUB_KEY:?run ./scripts/xmylo.sh up to derive XMYLO_IB_HUB_KEY}"
+      XMYLO_COMPLIANCE_URL: http://compliance:8080
+      XMYLO_COMPLIANCE_KEY: "${XMYLO_IB_COMPLIANCE_KEY:?run ./scripts/xmylo.sh up to derive XMYLO_IB_COMPLIANCE_KEY}"
     volumes:
       # Transfer PINs (hashed) and registered fingerprint / face sign-off keys.
       - xmylo-customer-data:/data
@@ -244,6 +441,9 @@ services:
 
   staff:
     container_name: xmylo-staff-web
+    <<: *hardened
+    # nginx starts as root to open port 80, then runs its workers as an ordinary user.
+    cap_add: [CHOWN, SETGID, SETUID, NET_BIND_SERVICE]
     image: xmylo/staff-web:local
     build:
       context: .
@@ -270,6 +470,8 @@ services:
       FINERACT_PLUGIN_OIDC_SCOPE: openid profile email
       # Always ask for the password and authenticator code, even inside an existing Keycloak session.
       FINERACT_PLUGIN_OIDC_PROMPT: login
+      # BVN / NIN lookup on the new-customer form goes through the hub as the signed-in staff member.
+      XMYLO_HUB_UPSTREAM: http://hub:8080
     networks:
       - xmylo-banking-net
     restart: unless-stopped
@@ -278,6 +480,8 @@ volumes:
   xmylo-pgdata:
   xmylo-fineract-logs:
   xmylo-customer-data:
+  xmylo-compliance-data:
+  xmylo-hub-data:
 
 networks:
   xmylo-banking-net:

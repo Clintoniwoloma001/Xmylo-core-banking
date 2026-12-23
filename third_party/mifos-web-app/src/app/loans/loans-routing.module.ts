@@ -12,6 +12,7 @@ import { anpaAccountingGuard } from './loans-view/anpa-accounting/anpa-accountin
 import { loanApprovalActionGuard } from '../tasks/checker-inbox-and-tasks-tabs/loan-approval/loan-approval.guard';
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
+import { CreditCheckComponent } from 'app/xmylo/credit-check.component';
 
 /** Custom Components */
 import { LoansViewComponent } from './loans-view/loans-view.component';
@@ -343,6 +344,12 @@ const routes: Routes = [
             resolve: {
               loanDocuments: LoanDocumentsResolver
             }
+          },
+          // Xmylo: credit bureau check, scorecard and override.
+          {
+            path: 'credit-check',
+            component: CreditCheckComponent,
+            data: { title: 'Credit check', breadcrumb: 'Credit check', routeParamBreadcrumb: false }
           },
           {
             path: 'notes',

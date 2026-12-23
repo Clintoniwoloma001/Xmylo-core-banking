@@ -1,0 +1,42 @@
+# TLS for the three public addresses. Certificates come from Let's Encrypt and renew by themselves.
+# Caddy replaces any X-Forwarded-For a visitor sends, so the apps can trust the address they see.
+(common) {
+	encode gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+	log {
+		output stdout
+		format json
+	}
+}
+
+{$XMYLO_IB_DOMAIN} {
+	import common
+	# Payment providers' notifications (each is signature-checked by the hub).
+	handle /hooks/* {
+		reverse_proxy hub:8080
+	}
+	handle {
+		reverse_proxy customer:8080
+	}
+}
+
+{$XMYLO_STAFF_DOMAIN} {
+	import common
+	@outside not remote_ip {$XMYLO_STAFF_ALLOW}
+	respond @outside "The staff console opens only from the bank's network." 403
+	reverse_proxy staff:80
+}
+
+{$XMYLO_IDENTITY_DOMAIN} {
+	import common
+	# Keycloak's admin console and admin API, and its master realm, only from the bank's network.
+	@admin {
+		path /admin* /realms/master*
+		not remote_ip {$XMYLO_STAFF_ALLOW}
+	}
+	respond @admin 403
+	reverse_proxy keycloak:8080
+}

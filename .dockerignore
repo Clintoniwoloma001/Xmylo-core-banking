@@ -11,5 +11,7 @@
 !nginx-staff.conf
 !apps/customer-web
 apps/customer-web/node_modules
+!apps/compliance
+!apps/hub
 apps/customer-web/dist
 **/.DS_Store

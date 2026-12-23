@@ -19,6 +19,8 @@ export function ApplyLoanPage() {
   const [preview, setPreview] = useState<LoanPreview | null>(null);
   const [fieldError, setFieldError] = useState<{ field?: string; message: string } | null>(null);
   const [agreed, setAgreed] = useState(false);
+  const [income, setIncome] = useState('');
+  const [consent, setConsent] = useState(false);
 
   useEffect(() => {
     if (products.data?.products.length === 1 && !product) choose(products.data.products[0]);
@@ -42,7 +44,7 @@ export function ApplyLoanPage() {
   });
 
   const apply = useMutation({
-    mutationFn: () => api.applyForLoan({ productId: product!.id, principal, repayments }),
+    mutationFn: () => api.applyForLoan({ productId: product!.id, principal, repayments, monthlyIncome: income, creditConsent: consent }),
     onSuccess: () => {
       client.invalidateQueries({ queryKey: ['overview'] });
     }
@@ -50,6 +52,31 @@ export function ApplyLoanPage() {
 
   if (products.isPending) return <Loading label="Loading loan options" />;
   if (products.isError) return <ErrorNotice error={products.error} retry={() => products.refetch()} />;
+
+  if (apply.isSuccess && apply.data.decision === 'decline') {
+    return (
+      <div className="narrow">
+        <PageHeader title="We can't offer this loan right now" back={{ to: '/loans', label: 'Loans' }} />
+        <section className="panel form-panel">
+          <p>No application was put on file. Here is why, and what can help:</p>
+          <ul className="reason-list">
+            {apply.data.reasons.map((r) => (
+              <li key={r.code}>
+                <strong>{r.message}</strong>
+                <span className="sub">{r.advice}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="muted small">You can ask for a person to look at this decision at any branch.</p>
+          <div className="button-row">
+            <button type="button" className="button" onClick={() => (apply.reset(), setPreview(null))}>
+              Try a different amount
+            </button>
+          </div>
+        </section>
+      </div>
+    );
+  }
 
   if (apply.isSuccess) {
     return (
@@ -60,8 +87,8 @@ export function ApplyLoanPage() {
           </span>
           <h1>Application sent</h1>
           <p>
-            You asked for <strong>{formatMoney(Number(principal), product!.currency)}</strong> over {plural(repayments, product!.frequency)}. Your
-            branch will review it, usually within two working days, and may call you to confirm details.
+            You asked for <strong>{formatMoney(Number(principal), product!.currency)}</strong> over {plural(repayments, product!.frequency)}. {' '}
+            {apply.data.decision === 'approve' ? 'It passed our credit check. Your branch will confirm it and pay it out.' : 'A loan officer will look at it, usually within two working days, and may call you.'}
           </p>
           <div className="button-row">
             <Link to={apply.data.loanId ? `/loans/${apply.data.loanId}` : '/loans'} className="button">
@@ -206,13 +233,18 @@ export function ApplyLoanPage() {
                 <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
                 <span>I understand these repayments and want to apply.</span>
               </label>
+              <Field label="Your monthly income" hint="After tax. Include salary and business income." prefix="₦" inputMode="decimal" value={withCommas(income)} onChange={(e) => setIncome(amountInput(e.target.value))} />
+              <label className="check">
+                <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+                <span>I agree to the bank getting my credit report from the credit bureaus (CRC, FirstCentral, CreditRegistry) to decide on this loan.</span>
+              </label>
               {apply.isError && <ErrorNotice error={apply.error} />}
               <div className="button-row">
                 <button type="button" className="button button-quiet" onClick={() => setPreview(null)}>
                   Change amount
                 </button>
-                <button type="button" className="button" disabled={!agreed || apply.isPending} onClick={() => apply.mutate()}>
-                  {apply.isPending ? 'Sending…' : 'Send application'}
+                <button type="button" className="button" disabled={!agreed || !consent || !Number(income) || apply.isPending} onClick={() => apply.mutate()}>
+                  {apply.isPending ? 'Checking your credit…' : 'Send application'}
                 </button>
               </div>
             </section>

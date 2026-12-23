@@ -1,0 +1,12 @@
+{
+  "name": "xmylo-hub",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Xmylo hub: online account opening, KYC upgrades, minors' and multi-signatory accounts, interbank transfers and bill payments through NIBSS, Paystack, Flutterwave, Korapay and Interswitch",
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node server/index.mjs",
+    "test": "node --test server/*.test.mjs server/payments/*.test.mjs"
+  }
+}

@@ -223,15 +223,26 @@ export class TableAndSmsComponent implements OnChanges {
    */
   downloadCSV(fileName: string, delimiter: string) {
     const headers = this.displayedColumns;
-    let csv = this.csvData.map((object: any) => object.row.map((cell: any) => sanitizeCsvValue(cell)).join(delimiter));
-    csv.unshift(`data:text/csv;charset=utf-8,${headers.map(sanitizeCsvValue).join(delimiter)}`);
-    csv = csv.join('\r\n');
-    const link = document.createElement('a');
-    link.setAttribute('href', encodeURI(csv));
-    link.setAttribute('download', fileName);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    // Xmylo: values that hold the delimiter, quotes or line breaks are quoted, and the file is a Blob. The
+    // upstream data: link cut the file off at the first "#" and shifted columns at every comma.
+    const cell = (value: any) => {
+      const text = String(sanitizeCsvValue(value) ?? '');
+      return text.includes(delimiter) || /["\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+    };
+    const lines = [
+      headers,
+      ...this.csvData.map((object: any) => object.row)
+    ].map((row: any[]) => row.map(cell).join(delimiter));
+    downloadBlob(
+      new Blob(
+        [
+          '\ufeff',
+          lines.join('\r\n')
+        ],
+        { type: 'text/csv;charset=utf-8' }
+      ),
+      fileName
+    );
   }
 
   /**

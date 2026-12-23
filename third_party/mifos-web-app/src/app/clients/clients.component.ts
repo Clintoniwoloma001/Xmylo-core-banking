@@ -33,7 +33,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { DateFormatPipe } from '../pipes/date-format.pipe';
 import { nameInitials } from 'app/core/utils/name-initials';
 import { PageLoaderComponent } from '../shared/page-loader/page-loader.component';
-import { addListingIds, validateListingPage } from 'app/core/utils/listing-page';
+import { uniqueRows, validateListingPage } from 'app/core/utils/listing-page';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { isSearchTooShort, MIN_SEARCH_LENGTH, searchQuery } from 'app/core/utils/search-text';
@@ -429,7 +429,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
             this.currentPage = Math.max(0, Math.ceil(total / this.pageSize) - 1);
             this.getClients();
           } else {
-            this.showRows(rows, total);
+            // The server counts repeats too. On one page the exact number is known; over several it stays as counted.
+            const unique = uniqueRows(rows);
+            this.showRows(unique, total <= this.pageSize ? unique.length : total);
           }
         },
         error: () => {
@@ -444,7 +446,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
   private fetchClients(page: number, size: number, expectedTotal?: number) {
     return this.clientService.searchByText(this.filterText, page, size, this.sortAttribute, this.sortDirection).pipe(
       map((result: any) => ({
-        rows: validateListingPage(result?.content, result?.totalElements, page * size, size, expectedTotal),
+        rows: validateListingPage(result?.content, result?.totalElements, page * size, size, expectedTotal, true),
         total: result.totalElements as number
       }))
     );
@@ -455,7 +457,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
     return this.fetchClients(0, FILTER_PAGE_SIZE).pipe(
       switchMap(({ rows, total }) => {
         const pageCount = Math.ceil(total / FILTER_PAGE_SIZE);
-        if (pageCount <= 1) return of({ rows, total });
+        if (pageCount <= 1) return of({ rows: uniqueRows(rows), total });
         const pages = Array.from({ length: pageCount - 1 }, (_, index) => index + 1);
         return from(pages).pipe(
           mergeMap(
@@ -465,8 +467,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
           ),
           toArray(),
           map((chunks) => {
-            const allRows = rows.concat(chunks.sort((a, b) => a.page - b.page).flatMap((chunk) => chunk.rows));
-            addListingIds(new Set(), allRows);
+            const allRows = uniqueRows(
+              rows.concat(chunks.sort((a, b) => a.page - b.page).flatMap((chunk) => chunk.rows))
+            );
             return { rows: allRows, total };
           })
         );

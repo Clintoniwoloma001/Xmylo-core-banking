@@ -1,0 +1,26 @@
+# Xmylo compliance service: Prembly sanctions / PEP screening, BVN and NIN checks, KYC tiers and
+# transfer limits. Node standard library only, so the image needs no node_modules.
+
+FROM node:22-bookworm-slim AS test
+WORKDIR /app
+COPY apps/compliance/package.json ./
+COPY apps/compliance/server ./server
+RUN node --test server/*.test.mjs
+
+FROM node:22-bookworm-slim
+ENV NODE_ENV=production \
+    PORT=8080 \
+    HOST=0.0.0.0 \
+    XMYLO_DATA_DIR=/data
+WORKDIR /app
+COPY --from=test /app/package.json ./package.json
+COPY --from=test /app/server ./server
+RUN rm -f server/*.test.mjs \
+ && mkdir -p /data && chown node:node /data && chmod 700 /data
+# Screening results, identity-check answers (keyed by an HMAC of the ID number, never the number) and the audit log.
+VOLUME /data
+USER node
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
+  CMD node -e "fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
+CMD ["node", "server/index.mjs"]

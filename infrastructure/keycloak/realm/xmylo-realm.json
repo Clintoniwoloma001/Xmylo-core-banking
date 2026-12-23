@@ -34,14 +34,20 @@
   "offlineSessionIdleTimeout": 2592000,
   "revokeRefreshToken": true,
   "refreshTokenMaxReuse": 0,
+  "eventsEnabled": true,
+  "eventsExpiration": 31536000,
+  "adminEventsEnabled": true,
+  "adminEventsDetailsEnabled": true,
   "smtpServer": {
-    "host": "mailbox",
-    "port": "1025",
-    "from": "no-reply@xmylo.test",
+    "host": "${XMYLO_KC_SMTP_HOST}",
+    "port": "${XMYLO_KC_SMTP_PORT}",
+    "from": "${XMYLO_KC_SMTP_FROM}",
     "fromDisplayName": "Xmylo",
-    "auth": "false",
+    "auth": "${XMYLO_KC_SMTP_AUTH}",
     "ssl": "false",
-    "starttls": "false"
+    "starttls": "${XMYLO_KC_SMTP_STARTTLS}",
+    "user": "${XMYLO_KC_SMTP_USER}",
+    "password": "${XMYLO_KC_SMTP_PASSWORD}"
   },
   "roles": {
     "realm": [
@@ -521,6 +527,20 @@
             "id.token.claim": "true",
             "introspection.token.claim": "true"
           }
+        },
+        {
+          "name": "staff role",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "realm_access.roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
         }
       ]
     },
@@ -580,6 +600,14 @@
       "username": "service-account-xmylo-ops",
       "enabled": true,
       "serviceAccountClientId": "xmylo-ops"
+    }
+  ],
+  "scopeMappings": [
+    {
+      "client": "xmylo-staff-console",
+      "roles": [
+        "staff"
+      ]
     }
   ]
 }

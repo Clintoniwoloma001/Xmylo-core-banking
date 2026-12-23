@@ -19,6 +19,9 @@ const PEOPLE = {
   chidi: { clientId: 8, name: 'Chidi Eze', email: 'chidi@xmylo.test' },
   dayo: { clientId: 10, name: 'Dayo Ola', email: 'dayo@xmylo.test' },
   emeka: { clientId: 12, name: 'Emeka Obi', email: 'emeka@xmylo.test' },
+  fola: { clientId: 14, name: 'Fola Bello', email: 'fola@xmylo.test' }, // over the KYC-tier limit (compliance holds)
+  gbenga: { clientId: 16, name: 'Gbenga Ade', email: 'gbenga@xmylo.test' }, // account 4 is a joint account
+  hauwa: { clientId: 18, name: 'Hauwa Musa', email: 'hauwa@xmylo.test' }, // pays other banks and bills
   teller: { clientId: null, name: 'Sade Teller', email: 'teller@xmylo.test' }
 };
 
@@ -146,9 +149,45 @@ function fakeFineract(req, res) {
   });
 }
 
+// ---------------------------------------------------------------- fake hub and compliance service
+
+const serviceCalls = [];
+function fakeServices(req, res) {
+  let raw = '';
+  req.on('data', (c) => (raw += c));
+  req.on('end', () => {
+    const url = new URL(req.url, 'http://x');
+    const body = raw ? JSON.parse(raw) : null;
+    serviceCalls.push({ method: req.method, path: url.pathname, body, key: req.headers.authorization, tenant: req.headers['x-xmylo-tenant'] });
+    const json = (status, b) => {
+      res.writeHead(status, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify(b));
+    };
+    const path = url.pathname;
+    if (path === '/compliance/internal/transfers/assess') {
+      if (body.clientId === 14) return json(200, { decision: 'hold', code: 'DAILY_LIMIT', message: 'This is over your Tier 1 daily limit of ₦50,000.' });
+      return json(200, { decision: 'allow', assessmentId: `as-${randomUUID()}` });
+    }
+    if (path.startsWith('/compliance/internal/transfers/')) return json(200, { ok: true });
+    let m;
+    if ((m = /^\/hub\/internal\/customers\/(\d+)\/restricted$/.exec(path))) return json(200, { accountIds: m[1] === '16' ? [4] : [] });
+    if (path === '/hub/internal/onboarding/start') {
+      if (!body.bvn && !body.nin) return json(400, { error: 'Enter your BVN, your NIN or both.', code: 'INVALID', field: 'bvn' });
+      return json(200, { ok: true, applicationId: randomUUID(), sentTo: '0803•••0401', verified: ['bvn'] });
+    }
+    if ((m = /^\/hub\/internal\/customers\/(\d+)\/transfers$/.exec(path))) {
+      return json(200, { reference: 'XMY261222000001', kind: 'transfer', status: 'successful', amount: body.amount, fee: 26.88, to: { name: 'TOLA ADE', bank: 'GTBank', accountNo: body.accountNumber } });
+    }
+    if ((m = /^\/hub\/internal\/customers\/(\d+)\/bills$/.exec(path))) return json(200, { reference: 'XMY261222000002', kind: 'bill', status: 'successful', amount: body.amount, token: '1234-5678-9012-3456-7890' });
+    if (path === '/hub/internal/banks') return json(200, { banks: [{ code: '058', name: 'GTBank' }], rails: [{ name: 'simulator', mode: 'simulator' }] });
+    return json(404, { error: 'Not found.' });
+  });
+}
+
 // ---------------------------------------------------------------- servers
 
 let bank;
+let services;
 let keycloak;
 let app;
 let appUrl;
@@ -164,6 +203,8 @@ before(async () => {
   const bankUrl = await start(bank);
   keycloak = http.createServer(fakeKeycloak);
   kcUrl = await start(keycloak);
+  services = http.createServer(fakeServices);
+  const servicesUrl = await start(services);
   store = openSecurityStore({ file: ':memory:', pepper: 'p'.repeat(40), now: clock });
   app = createServer(
     {
@@ -178,10 +219,13 @@ before(async () => {
       absoluteMs: 3_600_000,
       staticDir: '/nonexistent',
       publicUrl: PUBLIC_URL,
-      oidc: { issuer: `${kcUrl}${REALM}`, clientId: CLIENT.id, clientSecret: CLIENT.secret }
+      oidc: { issuer: `${kcUrl}${REALM}`, clientId: CLIENT.id, clientSecret: CLIENT.secret },
+      hub: { url: `${servicesUrl}/hub/`, key: 'hub-key' },
+      compliance: { url: `${servicesUrl}/compliance/`, key: 'compliance-key' }
     },
     {
       log: () => {},
+      limits: { open: 100_000, sensitive: 100_000, session: 100_000, ip: 100_000 }, // every test comes from one address
       mailer: { send: async (m) => void outbox.push(m) },
       now: () => new Date(clock()),
       store,
@@ -194,6 +238,7 @@ before(async () => {
 after(() => {
   app.close();
   bank.close();
+  services.close();
   keycloak.close();
   store.close();
 });
@@ -332,7 +377,7 @@ test('sign-in goes through Keycloak with PKCE and ends with an httpOnly, SameSit
   assert.match(sid, /HttpOnly; SameSite=Strict/);
   const session = await b.call('GET', '/api/session');
   assert.equal(session.status, 200);
-  assert.deepEqual(session.body.customer, { name: 'Ada Obi', username: 'ada' });
+  assert.deepEqual(session.body.customer, { name: 'Ada Obi', username: 'ada', loginName: 'ada' });
   assert.equal(session.body.security.pinSet, false);
   assert.ok(!JSON.stringify(session.body).includes('at-'), 'tokens never reach the browser');
   assert.equal((await b.call('GET', '/api/overview')).status, 200);
@@ -618,4 +663,59 @@ test('account actions (password, authenticator) go to Keycloak and come back to 
   const totp = await b.keycloakRound('/api/auth/login?purpose=authenticator', 'bola');
   assert.equal(totp.to.searchParams.get('kc_action'), 'CONFIGURE_TOTP');
   assert.ok(LIMITS.reauthMs > 0);
+});
+
+// ================================================================ hub: other banks, bills, account opening, KYC limits
+
+test('a transfer to another bank needs the PIN, then goes to the hub with this bank\'s key', async () => {
+  const b = await withPin('hauwa');
+  const pay = { requestId: randomUUID(), kind: 'external', fromAccountId: 3, bankCode: '058', accountNumber: '0123456781', amount: '1500', narration: 'Rent' };
+  const before = serviceCalls.length;
+  const noPin = await b.call('POST', '/api/payments', { ...pay, authorisation: { method: 'pin', pin: '0000' } });
+  assert.equal(noPin.status, 422);
+  assert.equal(noPin.body.error.code, 'PIN_WRONG');
+  assert.equal(serviceCalls.slice(before).filter((c) => c.path.endsWith('/transfers')).length, 0, 'nothing reaches the hub without the PIN');
+  const ok = await b.call('POST', '/api/payments', { ...pay, authorisation: { method: 'pin', pin: '2580' } });
+  assert.equal(ok.status, 200);
+  assert.equal(ok.body.status, 'successful');
+  const sent = serviceCalls.at(-1);
+  assert.equal(sent.path, '/hub/internal/customers/18/transfers');
+  assert.equal(sent.key, 'Bearer hub-key');
+  assert.equal(sent.tenant, 'default');
+  assert.deepEqual([sent.body.bankCode, sent.body.accountNumber, sent.body.amount, sent.body.fromAccountId], ['058', '0123456781', 1500, 3]);
+  const bill = await b.call('POST', '/api/payments', {
+    requestId: randomUUID(), kind: 'bill', fromAccountId: 3, category: 'electricity', billerId: 'sim-ikedc-pre', itemId: 'any', customerId: '45012345671', amount: '5000',
+    authorisation: { method: 'pin', pin: '2580' }
+  });
+  assert.equal(bill.body.token, '1234-5678-9012-3456-7890');
+});
+
+test('transfers inside the bank respect KYC-tier limits from the compliance service', async () => {
+  const b = await withPin('fola');
+  const posts = transferPosts();
+  const res = await b.call('POST', '/api/transfers', { ...transferTo(), authorisation: { method: 'pin', pin: '2580' } });
+  assert.equal(res.status, 409);
+  assert.equal(res.body.error.code, 'DAILY_LIMIT');
+  assert.match(res.body.error.message, /Tier 1/);
+  assert.equal(transferPosts(), posts, 'Fineract is not asked');
+  const ada = await withPin('ada');
+  assert.equal((await ada.call('POST', '/api/transfers', { ...transferTo(), authorisation: { method: 'pin', pin: '2580' } })).status, 200);
+  assert.ok(serviceCalls.some((c) => c.path.endsWith('/confirm')), 'the limit use is confirmed');
+});
+
+test('a joint account is not offered for transfers on one signature', async () => {
+  const b = await signedIn('gbenga');
+  const options = await b.call('GET', '/api/transfers/options');
+  assert.deepEqual(options.body.from.map((a) => a.id), [3]);
+});
+
+test('opening an account needs no session; the hub\'s field errors come back as they are', async () => {
+  const b = browser();
+  const bad = await b.call('POST', '/api/open/start', {});
+  assert.equal(bad.status, 400);
+  assert.deepEqual(bad.body.error, { message: 'Enter your BVN, your NIN or both.', code: 'INVALID', field: 'bvn' });
+  const ok = await b.call('POST', '/api/open/start', { bvn: '22233344401' });
+  assert.equal(ok.body.sentTo, '0803•••0401');
+  assert.equal(serviceCalls.at(-1).body.ip, '127.0.0.1');
+  assert.equal((await b.call('GET', '/api/banks')).status, 401, 'the rest needs a session');
 });

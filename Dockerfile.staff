@@ -26,6 +26,12 @@ COPY third_party/mifos-web-app/dist/web-app/browser /bundle
 
 FROM ${STAFF_BUNDLE} AS bundle
 
+# Hashes of the page's inline scripts, for the content security policy.
+FROM node:22-bookworm-slim AS csp
+COPY --from=bundle /bundle/index.html /index.html
+COPY docker/nginx/csp.mjs /csp.mjs
+RUN node /csp.mjs /index.html /xmylo-csp.conf
+
 FROM nginx:1.29-alpine
 
 # PDF.js loads its worker as an ES module; nginx otherwise serves .mjs as octet-stream.
@@ -33,6 +39,7 @@ RUN sed -i 's#application/javascript[[:space:]]*js;#application/javascript js mj
 
 COPY --from=bundle /bundle /usr/share/nginx/html
 COPY third_party/mifos-web-app/LICENSE /usr/share/nginx/html/licenses/staff-console-MPL-2.0.txt
+COPY --from=csp /xmylo-csp.conf /etc/nginx/xmylo-csp.conf
 COPY nginx-staff.conf /etc/nginx/templates/default.conf.template
 COPY docker/nginx/40-staff-env.sh /docker-entrypoint.d/40-staff-env.sh
 RUN chmod +x /docker-entrypoint.d/40-staff-env.sh

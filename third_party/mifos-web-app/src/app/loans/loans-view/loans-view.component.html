@@ -671,6 +671,21 @@
         >
           {{ 'labels.inputs.Loan Documents' | translate }}
         </a>
+        <!-- Xmylo: credit bureau check -->
+        @if (loanProductService.isLoanProduct && loanDetailsData.clientId) {
+          <a
+            mat-tab-link
+            [routerLink]="['./credit-check']"
+            [queryParams]="{
+              productType: loanProductService.productType.value
+            }"
+            routerLinkActive
+            #creditCheck="routerLinkActive"
+            [active]="creditCheck.isActive"
+          >
+            Credit check
+          </a>
+        }
         <a
           mat-tab-link
           *mifosxHasPermission="'READ_LOANNOTE'"

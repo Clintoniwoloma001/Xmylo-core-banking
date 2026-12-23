@@ -12,6 +12,11 @@ import { BeneficiariesPage } from './pages/Beneficiaries';
 import { LoansPage } from './pages/Loans';
 import { ApplyLoanPage } from './pages/ApplyLoan';
 import { ProfilePage } from './pages/Profile';
+import { OpenAccountPage } from './pages/OpenAccount';
+import { KycPage } from './pages/Kyc';
+import { BillsPage } from './pages/Bills';
+import { ManagedPage } from './pages/Managed';
+import { InstallButton } from './pwa';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -143,7 +148,8 @@ function IdleGuard() {
 const NAV = [
   { to: '/', label: 'Home', icon: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z', end: true },
   { to: '/transfer', label: 'Transfer', icon: 'M4 8h13l-3.5-3.5M20 16H7l3.5 3.5' },
-  { to: '/beneficiaries', label: 'Beneficiaries', icon: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 10a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.6' },
+  { to: '/bills', label: 'Bills', icon: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6' },
+  { to: '/beneficiaries', label: 'Beneficiaries', topOnly: true, icon: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 10a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.6' },
   { to: '/loans', label: 'Loans', icon: 'M3 7h18v12H3zM3 11h18M7 15h4' },
   { to: '/profile', label: 'Profile', icon: 'M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm-8 9a8 8 0 0 1 16 0' }
 ];
@@ -193,15 +199,16 @@ function Shell({ children }: { children: ReactNode }) {
         {children}
       </main>
       <nav className="tabbar" aria-label="Main">
-        {NAV.map((item) => (
+        {NAV.filter((item) => !item.topOnly).map((item) => (
           <NavLink key={item.to} to={item.to} end={item.end}>
             <NavIcon d={item.icon} />
-            <span>{item.label === 'Beneficiaries' ? 'Payees' : item.label}</span>
+            <span>{item.label}</span>
           </NavLink>
         ))}
       </nav>
       <footer className="footer">
         <p>Xmylo Internet Banking. Never share your password, authenticator codes or transfer PIN with anyone, including bank staff.</p>
+        <InstallButton className="link-button" />
       </footer>
       <IdleGuard />
     </div>
@@ -233,6 +240,10 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={session ? <Navigate to="/" replace /> : <LoginPage />} />
+      <Route path="/open-account" element={session ? <Navigate to="/" replace /> : <OpenAccountPage />} />
+      <Route path="/kyc" element={p(<KycPage />)} />
+      <Route path="/bills" element={p(<BillsPage />)} />
+      <Route path="/managed" element={p(<ManagedPage />)} />
       <Route path="/" element={p(<OverviewPage />)} />
       <Route path="/accounts/:id" element={p(<SavingsPage />)} />
       <Route path="/loans" element={p(<LoansPage />)} />

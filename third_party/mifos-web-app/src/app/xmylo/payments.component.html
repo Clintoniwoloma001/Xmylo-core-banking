@@ -1,0 +1,139 @@
+<h1>Payments and settlement</h1>
+@if (error()) {
+  <p class="msg bad" role="alert">{{ error() }}</p>
+}
+@if (access() && !access()!.payments) {
+  <p class="msg">Your role does not include payments. It needs permission to read journal entries.</p>
+}
+@if (access()?.payments) {
+  <div class="row">
+    <mat-form-field><mat-label>From</mat-label><input matInput type="date" [(ngModel)]="from" /></mat-form-field>
+    <mat-form-field><mat-label>To</mat-label><input matInput type="date" [(ngModel)]="to" /></mat-form-field>
+    <button mat-raised-button color="primary" (click)="show()" [disabled]="busy()">Show</button>
+    <button mat-raised-button (click)="save()" [disabled]="busy()">Download CSV</button>
+  </div>
+  @if (data(); as d) {
+    <h2>Payment networks</h2>
+    <div class="row">
+      @for (r of d.rails; track r.name) {
+        <span class="pill" [ngClass]="r.resting ? 'bad' : r.mode === 'simulator' ? 'wait' : 'good'"
+          >{{ r.label }}:
+          {{ r.resting ? 'not answering, using the next one' : r.mode === 'simulator' ? 'test mode' : 'working' }}</span
+        >
+      }
+    </div>
+    <h2>Totals by provider</h2>
+    <div class="scroll">
+      <table>
+        <tr>
+          <th>Provider</th>
+          <th class="num">Payments</th>
+          <th class="num">Paid</th>
+          <th class="num">Fees</th>
+          <th class="num">Waiting</th>
+          <th class="num">Failed</th>
+          <th class="num">To review</th>
+          <th class="num">Success</th>
+        </tr>
+        @for (s of d.summary; track s.provider) {
+          <tr>
+            <td>{{ s.provider }}</td>
+            <td class="num">{{ s.count }}</td>
+            <td class="num">{{ naira(s.successfulAmount) }}</td>
+            <td class="num">{{ naira(s.fees) }}</td>
+            <td class="num">{{ s.pending }}</td>
+            <td class="num">{{ s.failed }}</td>
+            <td class="num">{{ s.needsReview }}</td>
+            <td class="num">{{ s.successRate === null ? '' : s.successRate + '%' }}</td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="8">No payments in this period.</td>
+          </tr>
+        }
+      </table>
+    </div>
+    <div class="card">
+      <h2>Match a settlement file</h2>
+      <p class="small">
+        Download the settlement or transaction report from the provider as CSV. It needs a reference and an amount
+        column.
+      </p>
+      <div class="row">
+        <mat-form-field>
+          <mat-label>Provider</mat-label>
+          <mat-select [(ngModel)]="provider">
+            <mat-option value="">All</mat-option>
+            @for (r of d.rails; track r.name) {
+              <mat-option [value]="r.name">{{ r.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <input type="file" accept=".csv,text/csv" aria-label="Settlement CSV file" (change)="pick($event)" />
+        <button mat-raised-button color="primary" (click)="reconcile()" [disabled]="busy() || !csv">Compare</button>
+      </div>
+      @if (result(); as r) {
+        <p class="msg" [ngClass]="r.summary.differences ? 'bad' : 'good'">
+          {{ r.summary.matched }} of {{ r.summary.rows }} rows match ({{ naira(r.summary.matchedAmount) }}).
+          {{ r.summary.differences || 'No' }} difference(s).
+        </p>
+        @for (g of differences; track g.key) {
+          @if (r[g.key].length) {
+            <h2>{{ g.title }} ({{ r[g.key].length }})</h2>
+            <table>
+              @for (x of r[g.key]; track $index) {
+                <tr>
+                  <td>{{ x.reference }}</td>
+                  <td class="num">{{ naira(x.amount) }}</td>
+                  <td>{{ x.status }}</td>
+                  <td>
+                    {{ x.fileAmount ? 'File: ' + naira(x.fileAmount) : x.fileStatus ? 'File: ' + x.fileStatus : '' }}
+                  </td>
+                </tr>
+              }
+            </table>
+          }
+        }
+      }
+    </div>
+    <h2>Payments</h2>
+    <div class="scroll">
+      <table>
+        <tr>
+          <th>Reference</th>
+          <th>When</th>
+          <th>Kind</th>
+          <th class="num">Amount</th>
+          <th class="num">Fee</th>
+          <th>Status</th><th>Providers tried</th>
+        </tr>
+        @for (p of d.payments; track p.reference) {
+          <tr>
+            <td>{{ p.reference }}</td>
+            <td>{{ time(p.date) }}</td>
+            <td>{{ p.kind }}</td>
+            <td class="num">{{ naira(p.amount) }}</td>
+            <td class="num">{{ naira(p.fee) }}</td>
+            <td>
+              <span class="pill" [ngClass]="tone(p.status)">{{ p.statusText }}</span>
+              @if (p.conflict) {
+                <p class="small">{{ p.conflict.rail }} reported success after it was {{ p.conflict.was }}. Compare the provider statement with the customer account.</p>
+              }
+              @if (p.status === 'needs_review' && !p.conflict && p.kind !== 'inward') {
+                @if (p.proposal) {
+                  <p class="small">{{ p.proposal.by }} proposes: {{ p.proposal.outcome === 'paid' ? 'it was paid' : 'refund the customer' }}. {{ p.proposal.reason }}. A second person must agree.</p>
+                }
+                <div class="row">
+                  <input [attr.aria-label]="'What you checked for ' + p.reference" placeholder="What you checked" [(ngModel)]="reason[p.reference]" />
+                  <button type="button" class="link" (click)="resolve(p.reference, 'paid')" [disabled]="busy() || (reason[p.reference] || '').length < 10">It was paid</button>
+                  <button type="button" class="link" (click)="resolve(p.reference, 'refund')" [disabled]="busy() || (reason[p.reference] || '').length < 10">Refund customer</button>
+                </div>
+              }
+            </td>
+            <td class="small">{{ tries(p) }}</td>
+          </tr>
+        }
+      </table>
+    </div>
+  }
+}

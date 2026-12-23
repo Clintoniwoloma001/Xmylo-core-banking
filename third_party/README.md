@@ -30,6 +30,11 @@ The copy in `third_party/mifos-web-app` is modified. Under MPL-2.0 the modified 
   - `authentication.interceptor.ts`: sends `Authorization: Bearer` in OIDC mode.
   - `oauth.config.ts`, `environment.ts`, `environment.prod.ts`, `assets/env.template.js`, `assets/env.js`: scope and `prompt` come from `FINERACT_PLUGIN_OIDC_SCOPE` / `FINERACT_PLUGIN_OIDC_PROMPT`; HTTPS is required only for remote issuers in production builds.
   - `app.module.ts`, `users-routing.module.ts`, `withdrawal.component.ts`, and the add, edit and view role components: upstream switches to its Zitadel/plugin code whenever OIDC is on. Here that happens only when `oidcApiUrl` is set; otherwise the console keeps its normal interceptor (which adds Fineract headers only to Fineract calls, so Keycloak's discovery request isn't blocked by CORS) and its normal user and role screens.
+- **Xmylo screens.** New folder `src/app/xmylo/` (compliance and audit, payments and settlement, credit check, BVN / NIN step, scheduled reports), all talking to the integration hub at `/xmylo-hub/staff/`. Hooked in by `app-routing.module.ts`, `toolbar.component.html`, `loans-routing.module.ts`, `loans-view.component.html` and `create-client.component.*` (BVN or NIN first, then the form is filled in).
+- **Clients list.** `clients.component.ts` and `core/utils/listing-page.ts`: a customer with two identity documents comes back twice from Fineract's search, which made the whole list say "Failed to load". Each customer now shows once.
+- **Session renewal.** `zitadel/token.interceptor.ts`: Fineract answers an expired token with a 500, so the session was never renewed. It is now treated as expired when the token was already past its time when sent.
+- **Report downloads.** `table-and-sms.component.ts` saves CSV through a Blob, so large reports download.
+- **Patched packages.** `package-lock.json` was moved to fixed versions with `npm audit fix` (DOMPurify, parse5, semver, postcss-selector-parser).
 - **Small UI fixes.** Home shows the username without the tenant and a sized logo; toolbar icon contrast.
 - **Runtime config.** `src/assets/env.template.js` is filled in at container start by `docker/nginx/40-staff-env.sh`. The `MIFOS_*` variable names are upstream's and were kept.
 - Unit specs were updated to match (system info label, indigo theme, savings flag, new `credentials.model.spec.ts`).
